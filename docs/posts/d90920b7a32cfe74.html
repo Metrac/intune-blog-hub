@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to review ownerless agents with Agent 365 management rules</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 1, 2026</span>
+  </div>
+  <h1>How to review ownerless agents with Agent 365 management rules</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/agent-365-management-rules-ownerless/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p>What happens to an agent when the colleague who built it leaves the company? Take a monthly report that finance still uses. In Agent 365 it can have an empty owner field and show zero active users for the last 30 days. Before we block that agent, letâs find out when finance expects the next report.</p>
+<p>I wanted to see which of those values I could use in a rule. In my Modern Device Management tenant I opened <strong>Agents &gt; Settings &gt; Agent management rules</strong>. The reassignment rule showed zero matches. I also opened a custom Block rule and looked at its conditions. I closed the form without saving. <a href="https://techcommunity.microsoft.com/blog/agent-365-blog/whats-new-in-agent-365---september-2026/4560803">Agent 365 management rules announcement</a></p>
+<h2 id="1-find-the-reassignment-rule-in-agent-365">1. Find the reassignment rule in Agent 365</h2>
+<p>Open the <strong>Microsoft 365 admin center</strong>.</p>
+<ul>
+<li>Go to <strong>Agents &gt; Settings &gt; Agent management rules</strong>.</li>
+<li>Open the built-in rule for reassigning ownerless agents created with Agent Builder.</li>
+<li>Read the affected-agent count. In my tenant it showed <strong>0</strong>.</li>
+</ul>
+<figure class="technical-figure"><a href="/media/2026/11/batch10-agent365-rules-list-original.jpg"><img alt="Agent 365 management rules list with two Microsoft rules and zero affected agents in the demo tenant." src="assets/d90920b7a32cfe74/img_0.webp"/></a><figcaption><p>Current rule list on 2 November 2026. These are existing Microsoft rules, not rules created or
+executed for this article.</p></figcaption></figure>
+<p>Check which agents the rule names. Here the built-in reassignment applies to agents created with Agent Builder. Also check how you run it. Applying a template once and enabling a rule that checks its conditions again later are two different actions. <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-settings?view=o365-worldwide">Management settings and action scope</a></p>
+<p>When you request the change, list the Agent Builder agents this rule would reassign. Someone reviewing the request can then check those agents in the preview.</p>
+<p>If you need the surrounding portal context first, my <a href="/microsoft-agent-365-portal-overview-video/">Agent 365 portal overview</a> covers the inventory and administration views.</p>
+<h3 id="which-agents-would-the-block-rule-find">Which agents would the Block rule find?</h3>
+<p>I also opened the custom-rule form and selected <strong>Block</strong>. To see how it would find our reporting agent, I used two conditions.</p>
+<ul>
+<li>Set <strong>Owner</strong> to <strong>None</strong>.</li>
+<li>Set <strong>Active users (30 days)</strong> to <strong>exactly 0</strong>.</li>
+</ul>
+<p>The form also offered <strong>Agent tags</strong> and <strong>Risk</strong>. I closed it without saving.</p>
+<figure class="technical-figure"><a href="/media/2026/11/batch10-agent365-ownerless-rule-conditions-original.jpg"><img alt="Unsaved Agent 365 rule with Block action, no owner and exactly zero active users over 30 days as combined conditions." src="assets/d90920b7a32cfe74/img_1.webp"/></a><figcaption><p>An illustrative unsaved rule. The zero-usage condition covers the displayed 30-day metric; it
+does not prove that an agent was never used.</p></figcaption></figure>
+<p>For the first pass, export the matches or open the preview with the team that runs the agent. A report that runs once a quarter can easily look unused for a whole month.</p>
+<p>Here are two entries Iâd expect to handle differently.</p>
+<p>If finance still needs the report, write down the team and the next run date and arrange the handover. If a connector was retired and usage stopped showing up that day, first find out whether you can still see the runs. Before blocking a retired agent, ask who confirmed the retirement, who still calls it and who could recover it.</p>
+<p>These are decisions for the team reviewing the export. The rule supplies the matching records.</p>
+<h2 id="2-open-the-preview-and-review-the-matches">2. Open the preview and review the matches</h2>
+<p>Open the impact preview for the rule youâre actually reviewing. Compare its conditions with the agents in the list, then check the rule history. Save the rule version or a dated copy of those conditions alongside the count. Later you can tell which filter produced those matches.</p>
+<figure class="technical-figure"><a href="/media/2026/11/batch10-agent365-rule-impact-preview-original.jpg"><img alt="Built-in owner reassignment rule showing its Agent Builder platform condition and an empty affected-agent preview." src="assets/d90920b7a32cfe74/img_2.webp"/></a><figcaption><p>The built-in reassignment preview shows no agents to review in this demo tenant. It is evidence
+of the available view, not a successful production reassignment.</p></figcaption></figure>
+<p>Look at what the form says will happen after you save. The custom rule can run automatically whenever the conditions match. A template that you applied once wonât necessarily run again next month. <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-settings?view=o365-worldwide">Rule and template behavior</a></p>
+<p>Before you enable the rule, choose a small group, agree who approves the change and who can undo it. Decide when youâll check the first automatic run.</p>
+<h3 id="check-missing-values-in-the-export">Check missing values in the export</h3>
+<p>If you review an export, keep an empty usage field separate from an actual zero. I use the following small function to mark rows where the usage data still needs checking.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> disposition</span><span>(row):</span></span>
+<span class="line"><span>    if</span><span> row.get(</span><span>"inventory_complete"</span><span>) </span><span>is</span><span> not</span><span> True</span><span>:</span></span>
+<span class="line"><span>        return</span><span> "investigate-coverage"</span></span>
+<span class="line"><span>    if</span><span> row.get(</span><span>"owners"</span><span>):</span></span>
+<span class="line"><span>        return</span><span> "owned"</span></span>
+<span class="line"><span>    usage </span><span>=</span><span> row.get(</span><span>"active_users_30d"</span><span>)</span></span>
+<span class="line"><span>    if</span><span> not</span><span> isinstance</span><span>(usage, </span><span>int</span><span>) </span><span>or</span><span> isinstance</span><span>(usage, </span><span>bool</span><span>) </span><span>or</span><span> usage </span><span>&lt;</span><span> 0</span><span>:</span></span>
+<span class="line"><span>        return</span><span> "investigate-usage"</span></span>
+<span class="line"><span>    if</span><span> row.get(</span><span>"business_owner_confirmed_retired"</span><span>) </span><span>is</span><span> not</span><span> True</span><span>:</span></span>
+<span class="line"><span>        return</span><span> "request-business-review"</span></span>
+<span class="line"><span>    return</span><span> "candidate-for-approved-block"</span><span> if</span><span> usage </span><span>==</span><span> 0</span><span> else</span><span> "restore-ownership"</span></span></code></pre>
+<p>I chose these field names for my local review file. The function only reads a row and returns a decision. Its tests cover missing usage, Boolean values, an existing owner and a confirmed retirement.</p>
+<p>Beside the retirement decision, record who confirmed it and on what date. Youâll need that name if the team asks about its missing report.</p>
+<p>Keep the selected conditions and the reason for your decision with each row. A zero beside the monthly report and a zero beside an unused agent can look identical in the export. The date of the next finance run explains why you kept the first one.</p>
+<h2 id="3-hand-over-the-agent-and-check-the-next-run">3. Hand over the agent and check the next run</h2>
+<p>Before you block the reporting agent, find out who calls it, which schedules depend on it and who can unblock it. If it already sent work to another service, check that service too. Blocking the agent may leave that work running.</p>
+<figure class="technical-figure"><p><a aria-label="Enlarge graphic: Review an ownerless agent" class="editorial-graphic-link" href="/media/2026/11/editorial-graphics-final-20261113/jr13-batch10-lifecycle-en-desktop.webp"><picture class="editorial-graphic" data-graphic="g152-en"><source media="(max-width: 600px)" srcset="/media/2026/11/editorial-graphics-final-20261113/jr13-batch10-lifecycle-en-mobile.webp"><img alt="Four steps for ownerless agents: find candidates, confirm business ownership, approve a bounded action, and verify the service." decoding="async" src="assets/d90920b7a32cfe74/img_3.webp"/></source></picture></a></p><figcaption>Low usage starts the review. Before taking action, find out whether the monthly job is still needed.</figcaption></figure>
+<p>For reassignment, confirm that the new owner can actually administer the agent and understands its resource permissions. Do not automatically transfer a departed personâs entire set of rights just because they created the agent.</p>
+<p>After reassignment, open the rule history and the agent record, then have the new owner check the next scheduled run. If you blocked an agent, check its state in Agent 365 and review any credentials that can still reach a downstream service.</p>
+<h3 id="what-to-record-after-the-handover">What to record after the handover</h3>
+<p>After the first run, count how many agents got a new owner, how many were retired and how many were picked up by mistake. For the rows still waiting, note which team you need an answer from and since when.</p>
+<p>For our monthly report thereâs one more check I like. Let the new owner open the agent, then ask finance whether the next report actually arrived. Now you can close the handover knowing the report still runs.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

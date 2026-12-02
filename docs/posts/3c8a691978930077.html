@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Managing the approval of Windows updates using quality update policies</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Peter van der Woude</span>
+    <span class="date">November 30, 2026</span>
+  </div>
+  <h1>Managing the approval of Windows updates using quality update policies</h1>
+  <div class="orig">Saved for offline reading · <a href="https://petervanderwoude.nl/post/managing-the-approval-of-windows-updates-using-quality-update-policies/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content" itemprop="text"><p class="wp-block-paragraph">This week is all about the approval of Windows updates using Windows quality update policies. Those policies on itself are not something new, as those were already used for configuring hotpatch, as discussed in <a href="https://petervanderwoude.nl/post/working-with-the-automatic-enablement-of-windows-hotpatch-security-updates/" rel="noopener" target="_blank">this post</a>. The configuration options, however, did get a pretty substantial update. It is now possible to configure the approval per type of update. That means that the IT administrator can automatically approve the monthly security updates, while manually approving the monthly non-security preview updates and the out-of-band updates. That is especially useful for organizations that want to make sure that security updates are quickly available, but that also want to review other updates before those updates are made available to devices. Besides that, those policies now also include the supported .NET Framework updates and the Quick machine recovery updates. On top of that, those policies can be used in combination with the maintenance windows of <a href="https://petervanderwoude.nl/post/getting-started-with-maintenance-windows-for-windows-updates/" rel="noopener" target="_blank">last week</a>, to also control when the installation of those updates can start. This post will start with the approval options of Windows quality update policies, followed with the configuration, the approval of updates, and the experience.</p><p class="has-background wp-block-paragraph"><strong>Note</strong>: Windows quality update policies rely on Windows Autopatch, and requires a license that includes Windows Autopatch. Devices that are assigned to such a policy are automatically enrolled with Windows Autopatch for quality updates.</p><h2 class="wp-block-heading">Introducing the approval of Windows updates</h2><p class="wp-block-paragraph">When looking at the approval of Windows updates, it is good to know that every type of update has its own approval method. That approval method is either automatic or manual. By default, only the monthly security updates are automatically approved, and all the other updates must be manually approved. When using automatic approval, it is possible to configure the number of days before the update is made available to devices, with a maximum of 30 days. When using manual approval, the update is only made available after the IT administrator approved that update. Besides that, the approval method also applies to the supported .NET Framework updates on Windows 11 devices, with the exception of .NET Framework 3.5. On top of that, it is important to know that Quick machine recovery updates are also only applied after an approval, and that the configuration in the policy takes precedence over the settings that are configured via MDM.</p><p class="wp-block-paragraph">Keep in mind that those policies also have an impact on the existing update rings. When a device is assigned to both, the Windows quality update policy takes priority for the approval and the deferral of quality updates. The other settings of the update ring, like the deadlines and the grace periods, remain active. That means that an existing staged rollout, with different deferrals per update ring, requires a separate Windows quality update policy per ring.</p><h2 class="wp-block-heading">Configuring the approval of Windows updates</h2><p class="wp-block-paragraph">When looking at configuring the approval of Windows updates, that is done by using a <em>Windows quality update policy</em>. Microsoft recommends to automatically approve security updates, and to manually approve optional updates. Besides that, it is recommended to keep the number of days before the updates are made available under three days. Just make sure to think about the approval method upfront, as that cannot be changed for an existing policy. Luckily, the configuration itself is pretty straightforward. The following steps walk through the creation of a Windows quality update policy that automatically approves the security updates, and that requires a manual approval for the other updates.</p><ol class="wp-block-list"><li>Open the <a href="https://intune.microsoft.com/#home">Microsoft Intune admin center</a> portal and navigate to <strong>Devices</strong> &gt; <strong>Manage updates</strong> &gt; <strong>Windows updates</strong></li><li>On the <strong>Devices | Windows updates</strong> page, navigate to <strong>Quality updates</strong> and click <strong>Create</strong> &gt; <strong>Windows quality update policy</strong></li><li>On the <strong>Basics</strong> page, provide at least a unique name to distinguish it from similar policies and click <strong>Next</strong></li><li>On the <strong>Settings</strong> page, as shown below in Figure 1, specify at least the following information and click <strong>Next</strong></li></ol><ul class="wp-block-list"><li><strong>Monthly B week updates</strong>: Select <em>Automatically approve</em> and specify <em>2</em> with <strong>Make updates available after</strong>, to make the updates available two days after the release</li><li><strong>Out-of-band security updates</strong>: Select <em>Automatically approve</em> and specify <em>0</em> with <strong>Make updates available after</strong>, to make the updates directly available after the release</li><li><strong><em>Other updates</em></strong>: Select <em>Manually review and approve</em> with the non-security updates and the Quick machine recovery updates, to only make those updates available after an approval</li><li><strong>When available, apply without restarting the device (“Hotpatch”)</strong>: Select <em>Block</em> when there is the need to make sure that the approved non-security updates are made available</li></ul><figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><figure class="wp-block-image size-large"><a href="https://petervanderwoude.nl/wordpress/wp-content/uploads/WQU-ConfigurationSettings.png"><img alt="" class="wp-image-23533" data-id="23533" decoding="async" src="assets/3c8a691978930077/img_0.png"/></a><figcaption class="wp-element-caption">Figure 1: Overview of the quality update policy configuration</figcaption></figure></figure><ol class="wp-block-list" start="5"><li>On the <strong>Scope tags</strong> page, configure the required scope tags and click <strong>Next</strong></li><li>On the <strong>Assignments</strong> page, configure the assignment for the required devices and click <strong>Next</strong></li><li>On the <strong>Review + create</strong> page, verify the configuration and click <strong>Create</strong></li></ol><p class="has-background wp-block-paragraph"><strong>Note</strong>: Keep in mind that, when hotpatch is enabled in the policy, the devices will not receive the non-security updates, even when those updates are approved.</p><h2 class="wp-block-heading">Approving updates with Windows quality update policies</h2><p class="wp-block-paragraph">When looking at approving Windows updates, it is all available on the <strong>Manage quality updates</strong> page. That page shows the available releases, and the number of policies that approved those releases. Every release can be reviewed and approved independently, and that includes the supported .NET Framework updates. By clicking on the name of the release, the IT administrator can first review the details, like the severity and the included KBs. Keeping an eye on the updates that must be manually approved is a recurring task for the IT administrator. That is also applicable outside of the normal monthly schedule, as out-of-band non-security updates can be released at any moment. On top of that, the same location can be used to approve an automatically approved update before the configured number of days has passed. The following steps walk through the approval of an update.</p><ol class="wp-block-list"><li>Open the <a href="https://intune.microsoft.com/#home">Microsoft Intune admin center</a> portal and navigate to <strong>Devices</strong> &gt; <strong>Manage updates</strong> &gt; <strong>Windows updates</strong></li><li>On <strong>Devices | Windows updates</strong> page, navigate to <strong>Quality updates</strong> and click <strong>Manage updates</strong></li><li>On the <strong>Manage quality updates</strong> page, click <strong>X of Y</strong> in the <strong>Approved policies</strong> column of the required release</li><li>Select the policies that are marked as <em>Needs review</em>, as shown below in Figure 2, and click <strong>Approve</strong></li></ol><figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-2 is-layout-flex wp-block-gallery-is-layout-flex"><figure class="wp-block-image size-large"><a href="https://petervanderwoude.nl/wordpress/wp-content/uploads/WQU-ApprovalExperience.png"><img alt="" class="wp-image-23532" data-id="23532" decoding="async" src="assets/3c8a691978930077/img_1.png"/></a><figcaption class="wp-element-caption">Figure 2: Overview of the quality update approval experience</figcaption></figure></figure><p class="wp-block-paragraph">That same page can also be used to pause an approved update. That revokes the approval, and makes sure that no new devices receive that update. It does not roll back the devices that already installed the update, and it can take up to eight hours before that change is applied.</p><h2 class="wp-block-heading">Experiencing the approval of Windows updates</h2><p class="wp-block-paragraph">When the configuration is in place, the experience on the device is actually pretty limited. For the user, it is simply the familiar experience of Windows Update via <strong>Settings</strong> &gt; <strong>Windows Update</strong>. The difference is in which updates are offered to the device. An approved update is offered after the configured number of days, and is installed based on the deadlines of the update ring and, when configured, the maintenance window. An update that still needs a review is simply not offered, not even when the user clicks <strong>Check for updates</strong>. Basically, the approval only determines if, and when, the update is offered to the device. For the IT administrator, the status per device is available in the Windows Autopatch reports in Intune.</p><h2 class="wp-block-heading">More information</h2><p class="wp-block-paragraph">For more information about Windows quality update policies, refer to the following docs.</p><div class="wp-block-group has-border-color"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow"><hr class="wp-block-separator has-alpha-channel-opacity is-style-wide"/><h3 class="wp-block-heading has-text-align-center">Discover more from All about Microsoft Intune</h3><p class="has-text-align-center wp-block-paragraph">Subscribe to get the latest posts sent to your email.</p></div></div></div></div></div>
+</article>
+</body>
+</html>
