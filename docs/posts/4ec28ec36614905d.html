@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Entra Agent ID explained: Blueprints, autonomous agents and impersonation</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 2, 2026</span>
+  </div>
+  <h1>Microsoft Entra Agent ID explained: Blueprints, autonomous agents and impersonation</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/microsoft-entra-agent-id/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p>Overnight, your helpdesk agent sorts the open tickets. In the morning, an employee asks it about <code>HD-1042</code>. Same agent, same ticket API. Should the overnight job have the same access as the employee has in the morning? I would decide that before giving the agent access to its first ticket.</p>
+<h2 id="1-what-is-microsoft-entra-agent-id">1. What is Microsoft Entra Agent ID?</h2>
+<p><strong>The Agent ID is the agentâs identity in Microsoft Entra.</strong> Itâs a special type of service principal: a directory object you can grant access to. Our helpdesk agent can read the support queue. It can only close tickets if you grant that permission too. The model, prompt, and code stay wherever the agent runs.</p>
+<p><strong>The agent identity blueprint is the template for Agent IDs.</strong> It defines how agents authenticate. The <a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-blueprint">instance mode</a> determines how many Agent IDs a blueprint can have:</p>
+<ul>
+<li><strong>Multi-instance Â· 1:N:</strong> One blueprint can have several Agent IDs in the same tenant. For example, ticket triage and billing share authentication settings, but each has its own Agent ID and can receive different permissions. Each Agent ID belongs to exactly one blueprint.</li>
+<li><strong>Single-instance Â· 1:1:</strong> The blueprint has one Agent ID per tenant. They share an OAuth client ID and remain separate directory objects.</li>
+</ul>
+<p>In multi-instance mode, the <strong>blueprint principal</strong> represents the blueprint in that tenant. Thatâs where you can see which permissions the tenant granted to the blueprint.</p>
+<h2 id="2-three-ways-an-agent-can-access-a-resource">2. Three ways an agent can access a resource</h2>
+<p>The morning request and the overnight job can use the same Agent ID. What changes is the identity that the access token represents to the ticket API. Hereâs how Iâd choose for the helpdesk:</p>
+<ul>
+<li><strong>Autonomous application (app-only):</strong> Overnight, the agent reads the queue as itself. If the API supports application permissions, this is where Iâd start for an unattended job. No user account is needed.</li>
+<li><strong>Delegated access on behalf of a person (On-Behalf-Of):</strong> In the morning, an employee asks about <code>HD-1042</code>. The agent calls the API on her behalf. The API checks both the agentâs delegated scope and her access to that particular ticket.</li>
+<li><strong>Autonomous access with an agent user account:</strong> Later, the agent gets its own Exchange mailbox. That requires a user object. The agent can act as its own account without an employee signing in. The account is linked to its Agent ID and only gets access to the resources assigned to it.</li>
+</ul>
+<figure class="technical-figure"><a aria-label="Enlarge graphic: One Agent ID, three access paths" class="editorial-graphic-link" href="/media/2026/12/agent-id-flow/entra-agent-id-zugriffswege-en-desktop.webp"><picture class="editorial-graphic"><source media="(max-width: 600px)" srcset="/media/2026/12/agent-id-flow/entra-agent-id-zugriffswege-en-mobile.webp"/><img alt="One Agent ID calls the same ticket API three ways. Depending on the access path, the token represents the agent, an employee, or the agentâs own user account." decoding="async" src="assets/4ec28ec36614905d/img_0.webp"/></picture></a><figcaption>The same Agent ID calls the ticket API. The identity represented by the token depends on the access path.</figcaption></figure>
+<p>An autonomous agent can still authenticate through an impersonation flow. To understand what that means, look at which identity is acting as which.</p>
+<h2 id="3-what-happens-during-impersonation">3. What happens during impersonation</h2>
+<p>Triage and billing can run in the same environment. When triage reads tickets overnight, the API should still see only the triage Agent ID. Hereâs the <a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-autonomous-app-oauth-flow">app-only flow</a> in three steps:</p>
+<ol>
+<li><strong>Authenticate as the blueprint.</strong> The runtime authenticates to Entra as the blueprint and requests an exchange token for the triage Agent ID.</li>
+<li><strong>Exchange the token.</strong> The triage Agent ID uses the exchange token to request an access token for the ticket API. Entra checks that the exchange token is bound to the blueprint and to that specific Agent ID.</li>
+<li><strong>Call the ticket API.</strong> Only the resulting access token goes to the API. In this app-only example, the triage Agent ID is both the <strong>actor</strong> and the <strong>subject</strong>.</li>
+</ol>
+<p>In <strong>single-instance</strong> mode, the Agent ID requests an access token directly with the shared client ID. Thereâs no exchange step. Microsoft currently lists the instance modes as preview.</p>
+<p>When the agent uses its own user account, thereâs a second kind of impersonation: the Agent ID acts as its assigned account. The first exchange answers <em>Which Agent ID is calling?</em> This one adds <em>Whose identity does the call represent?</em> The token calls these the <strong>actor</strong> and the <strong>subject</strong>.</p>
+<h3 id="where-do-managed-identities-and-agent-365-fit">Where do managed identities and Agent 365 fit?</h3>
+<p>If the helpdesk agent runs on Azure, a <strong>managed identity</strong> can serve as a federated credential for its blueprint. The ticket API still sees the Agent ID in the flow weâre looking at. Permission to read the queue is a separate grant.</p>
+<p><strong>Agent 365</strong> is the management layer, including the organization-wide inventory. <strong>Entra Agent ID</strong> supplies the identity used to access resources. Iâd look in the Agent 365 inventory to see who looks after an agent. To learn whose access applies to a ticket, Iâd check the token and the APIâs authorization decision.</p>
+<h2 id="4-three-access-tokens-for-the-same-agent">4. Three access tokens for the same agent</h2>
+<p>At 2 a.m., the agent reads the ticket queue with its own user account. Its access token says <code>idtyp: user</code>, even though no employee signed in. When the agent opens a ticket for an employee the next morning, the token says <code>user</code> again. You have to read the other fields to tell which user it means.</p>
+<p>Letâs compare three access tokens for the same fictional ticket API: app-only, on behalf of an employee, and with the agentâs own user account. The JSON uses fictional IDs, not tokens captured from a tenant.</p>
+<p>A signed JWT has a header, payload, and signature, separated by dots. The header includes the algorithm and, in this case, the key ID (<code>kid</code>). The payload contains the claims. Reading those fields tells you what the token says. Before trusting them, the API verifies the signature against a trusted key and checks the issuer, audience, and lifetime. Your client treats access tokens for Microsoft Graph as opaque. The ticket API only interprets access tokens issued for itself.</p>
+<p>An illustrative header for the first payload looks like this:</p>
+<pre class="astro-code github-dark" data-language="json" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "typ"</span><span>: </span><span>"JWT"</span><span>,</span></span>
+<span class="line"><span>  "alg"</span><span>: </span><span>"RS256"</span><span>,</span></span>
+<span class="line"><span>  "kid"</span><span>: </span><span>"demo-key-not-valid"</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>The middleware finds the matching signing key in trusted issuer metadata. In a payload, <code>nbf</code> and <code>exp</code> mark the beginning and end of the validity window in Unix seconds; <code>iat</code> records when the issuer created the token. For directory lookup I use <code>oid</code>. Microsoft describes <code>sub</code> as a pairwise subject identifier, so it can differ between apps for the same identity.</p>
+<p>The payloads below are abbreviated. All three have the same Agent ID client ID in <code>azp</code> and the same ticket API in <code>aud</code>. Roles and scopes such as <code>Tickets.Queue.Read</code> belong to this fictional API, not Microsoft Graph.</p>
+<h3 id="a-the-agent-reads-the-queue-as-an-application">A. The agent reads the queue as an application</h3>
+<p>The overnight job needs read access to one queue. The API defines <code>Tickets.Queue.Read.Allowed</code> as an application role. The API also checks which queue this Agent ID can read.</p>
+<pre class="astro-code github-dark" data-language="json" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "ver"</span><span>: </span><span>"2.0"</span><span>,</span></span>
+<span class="line"><span>  "iss"</span><span>: </span><span>"https://login.microsoftonline.com/10000000-0000-4000-8000-000000000001/v2.0"</span><span>,</span></span>
+<span class="line"><span>  "aud"</span><span>: </span><span>"20000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "tid"</span><span>: </span><span>"10000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "nbf"</span><span>: </span><span>1796194800</span><span>,</span></span>
+<span class="line"><span>  "exp"</span><span>: </span><span>1796198400</span><span>,</span></span>
+<span class="line"><span>  "azp"</span><span>: </span><span>"30000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "oid"</span><span>: </span><span>"40000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "idtyp"</span><span>: </span><span>"app"</span><span>,</span></span>
+<span class="line"><span>  "roles"</span><span>: [</span><span>"Tickets.Queue.Read.Allowed"</span><span>],</span></span>
+<span class="line"><span>  "xms_act_fct"</span><span>: </span><span>"3 11"</span><span>,</span></span>
+<span class="line"><span>  "xms_sub_fct"</span><span>: </span><span>"11 3"</span><span>,</span></span>
+<span class="line"><span>  "xms_par_app_azp"</span><span>: </span><span>"50000000-0000-4000-8000-000000000001"</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>Here <code>oid</code> belongs to the agentâs service principal. <code>azp</code> is its <strong>application ID</strong>, not its object ID. A v1 token uses <code>appid</code> for the actor. In this example <code>xms_par_app_azp</code> identifies the blueprintâs <strong>application ID</strong>. That is useful for tracing the actor back to its blueprint during an investigation. I would keep the parent ID out of the allow rule: approving the parent would let multiple child agents pass that check. <a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-token-claims">Agent ID token claims</a></p>
+<h3 id="b-the-agent-reads-a-ticket-on-behalf-of-an-employee">B. The agent reads a ticket on behalf of an employee</h3>
+<p>The employee signs into the helpdesk app and asks about <code>HD-1042</code>. In <a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-on-behalf-of-oauth-flow">Microsoftâs multi-instance OBO flow</a>, the app brings the user access token <strong>Tc</strong>, issued for the blueprint. The blueprint also gets exchange token <strong>T1</strong>, bound to the selected Agent ID.</p>
+<figure class="technical-figure"><a aria-label="Enlarge graphic: Three tokens, one ticket" class="editorial-graphic-link" href="/media/2026/12/agent-id-flow/entra-agent-id-obo-overview-en-desktop.webp"><picture class="editorial-graphic"><source media="(max-width: 600px)" srcset="/media/2026/12/agent-id-flow/entra-agent-id-obo-overview-en-mobile.webp"/><img alt="Tc is the user access token for the blueprint. T1 is bound to the selected Agent ID. Entra validates both and issues TR for the ticket API." decoding="async" src="assets/4ec28ec36614905d/img_1.webp"/></picture></a><figcaption>Tc carries the user context. T1 identifies the Agent ID for the exchange. Only TR is meant for the ticket API.</figcaption></figure>
+<p>The Agent ID presents <strong>Tc and T1</strong> to Entra and gets <strong>TR</strong>, a new access token for the ticket API. Neither the original user token nor T1 goes to that API. Even with a valid TR, the API still decides whether the employee can read <code>HD-1042</code>.</p>
+<figure class="technical-figure"><a aria-label="Enlarge graphic: On-Behalf-Of token sequence" class="editorial-graphic-link" href="/media/2026/12/agent-id-flow/entra-agent-id-obo-sequence-en-desktop.webp"><picture class="editorial-graphic"><source media="(max-width: 600px)" srcset="/media/2026/12/agent-id-flow/entra-agent-id-obo-sequence-en-mobile.webp"/><img alt="The helpdesk app sends Tc to the blueprint. The blueprint requests T1. The Agent ID exchanges Tc and T1 with Entra for TR and uses it to call the ticket API." decoding="async" src="assets/4ec28ec36614905d/img_2.webp"/></picture></a><figcaption>After sign-in, the app sends Tc to the blueprint. For the exchange itself, the OAuth client changes from the blueprint to the Agent ID.</figcaption></figure>
+<p>Christian Posta asks a useful question here: who acted, and for whom? Our API can log both separately: the Agent ID as actor and the employee as subject. That tells us whose access applied. It doesnât prove the employee chose every individual tool call.</p>
+<pre class="astro-code github-dark" data-language="json" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "ver"</span><span>: </span><span>"2.0"</span><span>,</span></span>
+<span class="line"><span>  "aud"</span><span>: </span><span>"20000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "tid"</span><span>: </span><span>"10000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "azp"</span><span>: </span><span>"30000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "oid"</span><span>: </span><span>"60000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "idtyp"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span class="line"><span>  "scp"</span><span>: </span><span>"Tickets.Read"</span><span>,</span></span>
+<span class="line"><span>  "xms_act_fct"</span><span>: </span><span>"11"</span><span>,</span></span>
+<span class="line"><span>  "xms_par_app_azp"</span><span>: </span><span>"50000000-0000-4000-8000-000000000001"</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>The <code>oid</code> now belongs to the employee. The <code>scp</code> claim contains a delegated permission for the client. The API still checks whether this employee can read <code>HD-1042</code>. If the next ticket belongs to a different team, the same valid token can get a <code>403</code>. Give the right to invoke the agent and the right to read a ticket separate authorization checks.</p>
+<figure class="technical-figure"><a aria-label="Enlarge graphic: What the ticket API reads in an OBO token" class="editorial-graphic-link" href="/media/2026/12/agent-id-flow/entra-agent-id-claims-en-desktop.webp"><picture class="editorial-graphic"><source media="(max-width: 600px)" srcset="/media/2026/12/agent-id-flow/entra-agent-id-claims-en-mobile.webp"/><img alt="The ticket API reads the Agent ID in azp, the employee in oid, the target API in aud and the delegated permission in scp." decoding="async" src="assets/4ec28ec36614905d/img_3.webp"/></picture></a><figcaption>The token says who acted and for whom. The API still checks access to the individual ticket.</figcaption></figure>
+<h3 id="c-the-agent-runs-unattended-with-its-own-user-account">C. The agent runs unattended with its own user account</h3>
+<p>Suppose the helpdesk agent has its own mailbox. It processes an incoming message and calls a queue function on the ticket API that requires a user context. In this example, the service grants queue access to the agentâs user account.</p>
+<pre class="astro-code github-dark" data-language="json" tabindex="0"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "ver"</span><span>: </span><span>"2.0"</span><span>,</span></span>
+<span class="line"><span>  "aud"</span><span>: </span><span>"20000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "tid"</span><span>: </span><span>"10000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "azp"</span><span>: </span><span>"30000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "oid"</span><span>: </span><span>"70000000-0000-4000-8000-000000000001"</span><span>,</span></span>
+<span class="line"><span>  "idtyp"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span class="line"><span>  "scp"</span><span>: </span><span>"Tickets.Queue.Read"</span><span>,</span></span>
+<span class="line"><span>  "xms_act_fct"</span><span>: </span><span>"11"</span><span>,</span></span>
+<span class="line"><span>  "xms_sub_fct"</span><span>: </span><span>"13"</span><span>,</span></span>
+<span class="line"><span>  "xms_par_app_azp"</span><span>: </span><span>"50000000-0000-4000-8000-000000000001"</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>As in B, <code>idtyp</code> is <code>user</code>. This time <code>oid</code> is the directory object ID of the agentâs user account. The subject facet <code>xms_sub_fct</code> contains <code>13</code> for the account; the actor facet <code>xms_act_fct</code> contains <code>11</code> for the Agent ID. The facet claims are optional and can contain multiple space-separated values. Check individual values instead of comparing the entire string. Missing <code>13</code> does not prove that the subject is a person. If your endpoint requires an agent user account and cannot positively establish that identity type, reject the request.</p>
+<p>Mailbox access is a separate authorization decision. This token is for the ticket API, so it cannot read mail through Graph. Creating the account also grants no automatic access to other mailboxes or tickets.</p>
+<h2 id="5-what-the-ticket-api-checks-on-a-request">5. What the ticket API checks on a request</h2>
+<p>I would hand signature verification and the standard JWT checks to an established framework such as Microsoft.Identity.Web. For <code>GET /queues/helpdesk</code>, the application then needs a policy for the access path it expects.</p>
+<ol>
+<li><strong>Tenant and actor:</strong> The verified <code>tid</code> must match the queueâs tenant. For an internal agent, also require the approved Agent ID client ID from <code>azp</code> or <code>appid</code>. Display names, UPNs, and email addresses are not authorization keys.</li>
+<li><strong>App-only:</strong> Require <code>idtyp: app</code>, the exact application role, and a service principal authorized for that queue. A <code>roles</code> claim on its own does not prove app-only context: user tokens can also contain roles.</li>
+<li><strong>Delegated:</strong> Require the scope for the operation and check the subject against the ticket or queue ACL. I would use <code>(tid, oid)</code> as the key. For a dedicated agent user path, check the subject type and, if the endpoint expects one specific account, its object ID. Match individual scope names rather than substrings.</li>
+</ol>
+<p>An invalid token, including one for the wrong audience or outside its lifetime, should get <code>401</code>. A valid token with the wrong actor, subject, or permissions should get <code>403</code>. I would test these separately. A <code>200</code> with the intended agent says nothing about whether the API rejects a second Agent ID under the same blueprint. <a href="https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation">Validate claims</a></p>
+<p>In the API log, retain the time, route, outcome, your request ID, and the verified identity fields you need. For this case I would start with <code>tid</code>, actor client ID, subject object ID, subject type, and parent application ID when present. Add a decision reason such as <code>scope_missing</code> or <code>subject_not_assigned</code>. Leave the bearer token and ticket contents out. Entra sign-in logs help identify the agent and the context in which it authenticated. Check the API or workload logs to see what the request actually did.</p>
+<p>So far the helpdesk agent has called the ticket API directly. Imagine it now calls a separate ticket tool. The tool canât simply forward the token it received: that token is for the tool. The ticket API expects a token with its own audience.</p>
+<figure class="technical-figure"><a aria-label="Enlarge graphic: OAuth Token Exchange with an extra tool call" class="editorial-graphic-link" href="/media/2026/12/agent-id-flow/entra-agent-id-chain-en-desktop.webp"><picture class="editorial-graphic"><source media="(max-width: 600px)" srcset="/media/2026/12/agent-id-flow/entra-agent-id-chain-en-mobile.webp"/><img alt="The helpdesk agent calls a ticket tool. The tool calls the ticket API with a token for that API. The employee is the subject; the tool is the current actor." decoding="async" src="assets/4ec28ec36614905d/img_4.webp"/></picture></a><figcaption>The token for the ticket API identifies the ticket tool as the current actor. The helpdesk agent is recorded as a prior actor.</figcaption></figure>
+<p>This separate example shows how an issuer can represent that chain with <a href="https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1">OAuth Token Exchange under RFC 8693</a>. The outer <code>act</code> identifies the current actor. A nested <code>act</code> records a prior actor for context and grants no permissions. Donât assume those claims appear in the Entra OBO example above.</p>
+<h2 id="6-bluephishing-what-i-would-check-in-the-tenant">6. BluePhishing: What I would check in the tenant</h2>
+<p>In November 2026, Proofpoint published <strong>BluePhishing</strong>, a research demonstration of how consent abuse involving a third-party agent identity blueprint could provide access to a tenant. Proofpoint reported no in-the-wild activity when it published the analysis. The lab used legitimately issued tokens. For defenders, the useful questions are where the blueprint came from and what identities and grants appeared after the consent. <a href="https://www.proofpoint.com/us/blog/threat-insight/BluePhishing-Initial-Access-via-Third-Party-Agent-Blueprint-Consent">Proofpointâs BluePhishing analysis</a></p>
+<p>I would date one detail in the incident runbook. Proofpoint observed an implicit creation permission on the blueprint principal in its test. The Microsoft documentation I checked now describes <a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-id-creation-channels"><code>AgentIdentity.CreateAsManager</code></a> as an explicit, revocable administrator grant. Do not assume that every tenant today behaves like the research setup or that existing grants disappeared. Check the actual grants in your tenant.</p>
+<p>Start with the consent event and identify who approved the tenantâs blueprint principal. Then map the child Agent IDs and compare their creation times with audit and sign-in events. Review direct grants, app role assignments, and inheritance separately. The <code>requiredResourceAccess</code> manifest field describes requested permissions; it does not prove a grant. For inherited delegated scopes, Microsoft requires a resource configured for inheritance and a grant on the blueprint principal. Do not assume that all application roles are automatically inherited. <a href="https://learn.microsoft.com/en-us/entra/agent-id/configure-inheritable-permissions-blueprints">Inheritable permissions</a></p>
+<p>Review two controls independently: who can create internal blueprints, and who can grant consent to external apps or blueprints. Restricting creation does not replace the consent policy. In an active incident, preserve evidence and coordinate containment of the affected blueprint, child Agent IDs, and grants with your incident response team. Use workload logs to establish what resources were accessed. My walkthrough on <a href="https://jannikreinhard.com/entra-agent-blueprint-creation-controls/">blueprint creation and consent</a> shows how I would restrict these grants up front.</p>
+<h2 id="before-rollout-add-a-second-agent-to-the-test">Before rollout: Add a second agent to the test</h2>
+<p>In your demo environment, use an approved helpdesk Agent ID and a second Agent ID under the same blueprint with no queue access. Verify that only the helpdesk agent can read the queue. Then test a delegated employee call and a call as the agentâs user account separately. For each test, record the expected response, actor ID, subject ID, and allowed or denied resource. That is the evidence I would want before releasing a ticket API.</p></div></div></div>
+</article>
+</body>
+</html>

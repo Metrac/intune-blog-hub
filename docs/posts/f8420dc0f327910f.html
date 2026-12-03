@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">HTMD / Anoop C Nair</span>
+    <span class="date">December 2, 2026</span>
+  </div>
+  <h1>Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security</h1>
+  <div class="orig">Saved for offline reading · <a href="https://www.anoopcnair.com/microsoft-entra-id-to-block-new-app-passwords/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content" itemprop="text"><p class="code-block code-block-6">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><h2 class="wp-block-heading"><strong>Key Takeaways</strong></h2><ul class="wp-block-list"><li class="has-medium-font-size">Administrators can <strong>prevent </strong>applications from adding <strong>new password </strong>credentials using Baseline Security Mode.</li><li class="has-medium-font-size">Microsoft recommends using more <strong>secure authentication</strong> methods instead of client secrets to reduce the risk of credential compromise.</li><li class="has-medium-font-size">Administrators can <strong>download reports</strong> to identify applications that added passwords in the last 30 days and apps that currently use passwords.</li><li class="has-medium-font-size"><strong>Application owners </strong>should move to secure authentication methods before removing existing passwords to avoid application disruptions.</li><li class="has-medium-font-size">Administrators can remove <strong>old application </strong>passwords through the Microsoft <strong>Entra </strong>admin center, Microsoft Graph <strong>PowerShell</strong>, or Microsoft <strong>Graph API</strong>.</li></ul><p class="wp-block-paragraph">Microsoft Entra ID to <strong>Block New App Passwords and</strong> Remove Existing Client Secrets to Strengthen Security! Microsoft Entra ID now allows administrators to stop applications from creating new <a href="https://www.anoopcnair.com/entra-id-password-changes-without-current/" rel="noreferrer noopener" target="_blank">passwords </a>(<strong>client secrets</strong>). Instead of using passwords, Microsoft recommends more <strong>secure methods</strong> such as Managed Identity and certificate-based authentication. This helps protect applications from security risks.</p><details class="wp-block-details has-contrast-3-background-color has-background is-layout-flow wp-block-details-is-layout-flow"><summary><strong>Table of content</strong></summary>
+</details><h2 class="wp-block-heading"><strong>Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security</strong></h2><p class="wp-block-paragraph">Administrators can download a <strong>report </strong>to find which applications are currently using passwords. They should work with application owners to replace these passwords with <strong>secure authentication</strong> methods. Once applications are updated, <strong>old passwords</strong> can be removed. This helps improve security and reduce password management work.</p><h2 class="wp-block-heading"><strong>How to Block New Application Passwords in Microsoft Entra ID</strong></h2><p class="wp-block-paragraph">Administrators can prevent applications from<strong> creating new password</strong> credentials (client secrets) using <strong>Baseline Security Mode</strong> in the <strong>Microsoft 365 admin center</strong>. This helps organizations improve application security and reduce dependency on passwords.</p><p class="wp-block-paragraph">Steps to Block New Passwords</p><p class="code-block code-block-2">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><ol class="wp-block-list"><li class="has-medium-font-size">Sign in to the <strong><a href="https://admin.microsoft.com/" rel="noreferrer noopener nofollow" target="_blank">Microsoft 365 admin center</a>.</strong></li><li class="has-medium-font-size">Navigate to Settings → Org settings → <strong>Security and Privacy</strong>.</li><li class="has-medium-font-size">Select <strong>Baseline Security Mode</strong>.</li><li class="has-medium-font-size">Find <strong>Block addition of new password credentials to apps</strong>.</li><li class="has-medium-font-size">Turn the toggle <strong>On.</strong></li><li class="has-medium-font-size"><strong>Alternative</strong>: Administrators can also configure this setting through the Microsoft Entra admin center.</li></ol><div class="wp-block-image"><figure class="aligncenter size-large"><img alt="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security - Fig.1" class="wp-image-387674" data-lazyloaded="1" data-sizes="(max-width: 1024px) 100vw, 1024px" decoding="async" src="assets/f8420dc0f327910f/img_0.avif" title="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security 2"/><figcaption class="wp-element-caption">Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security – Fig.1</figcaption></figure></div><p class="wp-block-paragraph">Password addition can also be blocked through the Microsoft <strong>Entra </strong>admin center using Application Policies. This allows administrators to <strong>prevent </strong>users from adding new passwords to applications. To <strong>enable </strong>this restriction, follow the steps below.</p><p class="wp-block-paragraph">Steps to Block Password Addition:</p><p class="code-block code-block-2">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><ol class="wp-block-list"><li class="has-medium-font-size">Sign in to the <a href="https://entra.microsoft.com/" rel="noreferrer noopener nofollow" target="_blank">Microsoft <strong>Entra </strong>admin center</a>.</li><li class="has-medium-font-size">Navigate to Entra ID &gt; Enterprise apps &gt; <strong>Application policies</strong>.</li><li class="has-medium-font-size">Select <strong>Block password addition</strong>.</li></ol><div class="wp-block-image"><figure class="aligncenter size-large"><img alt="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security - Fig.2" class="wp-image-387675" data-lazyloaded="1" data-sizes="(max-width: 1024px) 100vw, 1024px" decoding="async" src="assets/f8420dc0f327910f/img_1.avif" title="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security 3"/><figcaption class="wp-element-caption">Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security – Fig.2</figcaption></figure></div><p class="wp-block-paragraph">Set the <strong>status </strong>to On and ensure that the Applies to field is configured as All applications. Finally, select <strong>Save </strong>to apply the settings.</p><div class="wp-block-image"><figure class="aligncenter size-large"><img alt="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security - Fig.3" class="wp-image-387678" data-lazyloaded="1" data-sizes="auto, (max-width: 1024px) 100vw, 1024px" decoding="async" src="assets/f8420dc0f327910f/img_2.avif" title="Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security 4"/><figcaption class="wp-element-caption">Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security – Fig.3</figcaption></figure></div><h2 class="wp-block-heading"><strong>How to Check Existing Password Activity</strong></h2><p class="wp-block-paragraph">Before <strong>enabling </strong>this setting, administrators can review recent password activity to understand its impact. Enabling this setting blocks <strong>new password additions </strong>to both new and existing applications. However, existing passwords will continue to work until they expire or are removed.</p><ol class="wp-block-list"><li class="has-medium-font-size">Go to Settings → Org settings → <strong>Security and Privacy</strong>.</li><li class="has-medium-font-size">Select <strong>Baseline Security Mode</strong>.</li><li class="has-medium-font-size">Find <strong>Block addition of new password credentials to apps</strong>.</li><li class="has-medium-font-size">Select <strong>Download report</strong>.</li><li class="has-medium-font-size">Review the <strong>report </strong>to identify applications that added password credentials during the last 30 days.</li></ol><h2 class="wp-block-heading"><strong>How to Identify and Remove Existing Application Passwords in Microsoft Entra ID</strong></h2><p class="wp-block-paragraph">Blocking new password credentials does not automatically remove passwords that applications are already using. Administrators must first<strong> identify applications</strong> with existing passwords and work with application owners to replace them with more secure <strong>authentication </strong>methods.</p><p class="wp-block-paragraph"><strong>Steps to Modernize and Remove Existing Passwords</strong></p><p class="code-block code-block-2">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><ol class="wp-block-list"><li class="has-medium-font-size">Identify <strong>applications </strong>that are currently using client secrets.</li><li class="has-medium-font-size">Contact the application <strong>owners or developers</strong>.</li><li class="has-medium-font-size">Replace existing client secrets with more <strong>secure authentication</strong> methods.</li><li class="has-medium-font-size">Test the applications to ensure they work correctly with the <strong>new authentication method</strong>.</li><li class="has-medium-font-size">Remove the <strong>old passwords </strong>once the migration is complete.</li></ol><figure class="wp-block-table aligncenter"><table class="has-contrast-3-background-color has-background has-fixed-layout"><thead><tr><th>Available Methods to Remove Existing Passwords</th></tr></thead><tbody><tr><td><strong>Microsoft Entra admin center</strong>: Manage application credentials through the portal.</td></tr><tr><td><strong>Microsoft Graph PowerShell</strong>: Use the Remove-MgApplicationPassword cmdlet.</td></tr><tr><td><strong>Microsoft Graph API</strong>: Use the removePassword API to remove application passwords.</td></tr></tbody></table><figcaption class="wp-element-caption">Microsoft Entra ID to Block New App Passwords and Remove Existing Client Secrets to Strengthen Security – Table 1</figcaption></figure><h2 class="wp-block-heading"><strong>Need Further Assistance or Have Technical Questions?</strong></h2><p class="has-contrast-3-background-color has-background wp-block-paragraph">Join the <a href="https://www.linkedin.com/company/how-to-manage-devices/" rel="nofollow noopener" target="_blank"><strong>LinkedIn Page</strong></a> and <a href="https://t.me/+Q9lE6G1_BO_bGq97" rel="nofollow"><strong>Telegram group</strong></a> to get the latest step-by-step guides and news updates. Join our <a href="https://www.meetup.com/htmd-community-meetup-group/" rel="nofollow noopener" target="_blank"><strong>Meetup Page</strong></a> to participate in User group meetings. Also, join the <a href="https://htmd.in/WACM2" rel="nofollow noopener" target="_blank"><strong>WhatsApp Community</strong></a>  and the <a href="https://htmd.in/whatsapp_channel" rel="nofollow noopener" target="_blank"><strong>Whatsapp channel</strong></a> to get the latest news on Microsoft Technologies. We are there on <a href="https://www.reddit.com/r/ImpMSNews/" rel="nofollow noopener" target="_blank"><strong>Reddit</strong></a> as well.</p><h2 class="wp-block-heading"><strong>Author</strong></h2><p class="wp-block-paragraph"><a href="https://www.linkedin.com/in/anoopcnair/" rel="nofollow noopener" target="_blank"><strong>Anoop C Nair</strong></a>  is Workplace Technology solution architect with 25+ years of experience in global enterprise organizations such as JP Morgan, Capgemini, etc. He is Microsoft Certified Trainer. Microsoft MVP from 2015 onwards for consecutive 11 years! He also conducts Intune and modern workplace tech training for enterprise organizations. He is Blogger, Speaker, and Founder of HTMD Community and HTMD Conference. His focus is on Device Management technologies such as Intune, Windows, Cloud PC. He writes about technologies like Intune, SCCM, Windows, Cloud PC, Windows, Entra, Microsoft Security.</p><p class="code-block code-block-8">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="1286776600" data-full-width-responsive="true"></ins>
+</p><p class="code-block code-block-9">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="8125570634" data-full-width-responsive="true"></ins>
+</p></div></div></div>
+</article>
+</body>
+</html>

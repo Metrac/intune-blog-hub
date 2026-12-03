@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robopack brings Mac apps to Intune</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 2, 2026</span>
+  </div>
+  <h1>Robopack brings Mac apps to Intune</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/robopack-macos-intune/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="post-reading"><div class="prose" data-article-body=""><p>We can finally deploy Mac apps through Intune with Robopack. If youâve ever packaged VLC for a Mac, you know the routine. Download the DMG, upload it to Intune, then do it again when the next release comes out. Thatâs the part the new macOS preview takes off your hands.</p>
+<p><a class="button" href="https://robopack.com/?utm_source=friends&amp;utm_medium=referral&amp;utm_campaign=jannikreinhard-d47f03" rel="sponsored">Visit Robopack (sponsored link)</a>
+</p><h2 id="getting-vlc-into-company-portal">Getting VLC into Company Portal</h2>
+<p>Robopack now has a Mac catalog under <strong>Instant apps â Mac Apps</strong>. I searched for <code>VLC</code> for this example. The first result, the one with the orange traffic cone, is the player. Open it and youâll see which version is ready to deploy. For VLC it was <strong>3.0.24</strong>.</p>
+<figure class="technical-figure"><a href="/media/2026/12/robopack-macos-vlc-katalog-original.png"><img alt="Robopackâs Mac catalog labeled Preview with three search results for VLC." decoding="async" fetchpriority="auto" src="assets/f3ef35fcb71c16b5/img_0.webp"/></a><figcaption>VLC media player is on the left, next to the Remote Setup Helper and VLC Streamer.</figcaption></figure>
+<p>Choose <strong>Setup Robopatch flow</strong> to decide who gets VLC. Iâd start with a small pilot group under <strong>Existing group</strong>. The assignment Iâd pick depends on what the Mac is used for. On my work Mac, <strong>Available</strong> would be enough. If someone sends me a video that QuickTime wonât play, I can get VLC from Company Portal. For a Mac in a training room, Iâd choose <strong>Required</strong>. Intune installs the player automatically, so the trainer can start the video when the class begins.</p>
+<p>Click <strong>Save and start flow</strong> and Robopack takes care of the upload. Youâll find VLC in Intune under <strong>Apps â macOS</strong>, with the group you picked in the flow.</p>
+<figure class="technical-figure"><a href="/media/2026/12/robopack-macos-vlc-pilot-original.png"><img alt="VLC flow before launch with a pilot group selected and the assignment set to Available." decoding="async" fetchpriority="auto" src="assets/f3ef35fcb71c16b5/img_1.webp"/></a><figcaption>With this setting, people in the pilot can decide whether to install VLC.</figcaption></figure>
+<h2 id="what-happens-when-vlc-gets-an-update">What happens when VLC gets an update?</h2>
+<p>When a new VLC version reaches the catalog, Robopack uploads it to Intune as a new app, assigns it to the groups in your flow and removes the previous app entry. That saves you the next DMG upload. Itâs also why Iâd add any extra groups to the flow itself. Say you add the Macs from a second training room directly to the current VLC entry in Intune. When Robopack replaces that entry, the assignment for the second room is gone.</p>
+<p>In the preview, every group on a flow gets the new assignment at the same time. Iâd open VLC on a pilot Mac and play a video we use in class before adding the training rooms to the flow. <a href="https://docs.robopack.com/docs/features/macos-apps/">How Robopack handles new macOS versions</a></p>
+<h2 id="more-from-me">More from me</h2>
+<p>Which Mac app would you deploy through Intune first?</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p>
+<p><small>I wrote this post as part of the Friends of Robopack program.</small></p></div></div></div></div>
+</article>
+</body>
+</html>
