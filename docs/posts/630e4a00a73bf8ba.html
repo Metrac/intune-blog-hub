@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">HTMD / Anoop C Nair</span>
+    <span class="date">December 4, 2026</span>
+  </div>
+  <h1>Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance</h1>
+  <div class="orig">Saved for offline reading · <a href="https://www.anoopcnair.com/windows-11-five-digit-build-revisions-intune/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content" itemprop="text"><p class="code-block code-block-6">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><h2 class="wp-block-heading"><strong>Key Takeaways</strong></h2><ul class="wp-block-list"><li class="has-medium-font-size"><strong>Windows 11 build revision</strong> numbers are now exceeding 9999 in some versions, including 25H2 and 26H2 previews.</li><li class="has-medium-font-size">Devices with <strong>five-digit revisions</strong> may be incorrectly marked as noncompliant if maximum OS version limits end in .9999.</li><li class="has-medium-font-size">Review <strong>Intune compliance policies</strong>, enrollment restrictions, device filters, dynamic groups, scripts, and reports.</li><li class="has-medium-font-size">Microsoft Intune supports revision values up to <strong>65535</strong>. Consider updating limits, for example, from 10.0.26200.9999 to <strong>10.0.26200.65535</strong>.</li><li class="has-medium-font-size">Review and update affected configurations to avoid <strong>unexpected noncompliance</strong> notifications, grace periods, and blocked access to organizational resources.</li></ul><p class="wp-block-paragraph">Microsoft has announced that <a href="https://www.anoopcnair.com/windows-11-version-numbers-build-numbers-major/" rel="noreferrer noopener" target="_blank">Windows 11</a> build revision numbers are now moving beyond <strong>four digits </strong>to five digits in some versions. This change may affect organizations using <strong>Microsoft Intune</strong> if their maximum OS version limits are configured to end in .<strong>9999</strong>. As a result, devices with newer build revisions may be incorrectly marked as noncompliant.</p><details class="wp-block-details has-contrast-3-background-color has-background is-layout-flow wp-block-details-is-layout-flow"><summary><strong>Table of Content</strong></summary>
+</details><h2 class="wp-block-heading"><strong>Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance</strong></h2><p class="wp-block-paragraph">To avoid potential <strong>compliance issues</strong> and <strong>access restrictions</strong>, administrators should review their Intune compliance policies, enrollment restrictions, device filters, dynamic groups, scripts, and reports. Microsoft recommends updating <strong>maximum OS version limits</strong> to support five-digit revisions, such as changing .9999 to .65535, where appropriate.</p><ul class="wp-block-list"><li class="has-medium-font-size">Windows 11 build revision numbers have increased beyond <strong>9999</strong>, reaching five digits in some versions.</li><li class="has-medium-font-size">The build revision is the <strong>last component</strong> of the OS version.</li><li class="has-medium-font-size">Example: <strong>10.0.26300.10075</strong>.</li><li class="has-medium-font-size">Organizations using maximum <strong>OS version limits</strong> ending in .9999 may face compatibility issues.</li><li class="has-medium-font-size">Devices with <strong>five-digit</strong> build revisions may fall outside the configured version range.</li><li class="has-medium-font-size">This can cause devices to be incorrectly marked as noncompliant in Microsoft Intune.</li></ul><figure class="wp-block-table aligncenter"><table class="has-contrast-3-background-color has-background has-fixed-layout"><thead><tr><th>Component</th><th>Example</th><th>Description</th></tr></thead><tbody><tr><td><strong>OS Build Number</strong></td><td>26300</td><td>Identifies the main Windows build.</td></tr><tr><td>Build Revision Number (<strong>Previous</strong>)</td><td>9999</td><td>Previously used four-digit revision number.</td></tr><tr><td>Build Revision Number (<strong>New</strong>)</td><td><strong>10075</strong></td><td>New five-digit revision number.</td></tr><tr><td>Complete <strong>OS Version</strong></td><td>26300.10075</td><td>Displays the Windows build and its revision number.</td></tr></tbody></table><figcaption class="wp-element-caption">Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance – Table 1</figcaption></figure><div class="wp-block-image"><figure class="aligncenter size-full"><img alt="Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance - Fig.1" class="wp-image-387871" data-lazyloaded="1" data-sizes="(max-width: 771px) 100vw, 771px" decoding="async" src="assets/630e4a00a73bf8ba/img_0.avif" title="Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance 2"/><figcaption class="wp-element-caption">Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance – Fig.1</figcaption></figure></div><h2 class="wp-block-heading"><strong>Impact on Organizations Using Microsoft Intune</strong></h2><p class="wp-block-paragraph">Microsoft <strong>Intune</strong> checks whether Windows devices meet the organization’s compliance requirements, including the configured OS version limits. If the maximum OS version is set to <strong>10.0.26200.9999</strong>, a device running a newer build, such as <strong>10.0.26200.10075</strong>, may be incorrectly marked as noncompliant because its revision number exceeds the configured limit.</p><p class="wp-block-paragraph">This could trigger a grace period, send <strong>noncompliance</strong> notifications to users, or block access to company resources such as <strong>Outlook</strong>, Teams, and Microsoft 365 if Conditional Access requires a compliant device. To prevent this issue, administrators should review and update the<strong> maximum OS</strong> version limit to support five-digit build revisions, such as 10.0.26200.65535.</p><p class="code-block code-block-2">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><div class="wp-block-image"><figure class="aligncenter size-large"><img alt="Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance - Fig.2" class="wp-image-387870" data-lazyloaded="1" data-sizes="(max-width: 1024px) 100vw, 1024px" decoding="async" src="assets/630e4a00a73bf8ba/img_1.avif" title="Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance 3"/><figcaption class="wp-element-caption">Windows 11 Five-Digit Build Revisions | Update Intune OS Version Limits to Avoid Noncompliance – Fig.2</figcaption></figure></div><h2 class="wp-block-heading"><strong>Need Further Assistance or Have Technical Questions?</strong></h2><p class="has-contrast-3-background-color has-background wp-block-paragraph">Join the <a href="https://www.linkedin.com/company/how-to-manage-devices/" rel="nofollow noopener" target="_blank"><strong>LinkedIn Page</strong></a> and <a href="https://t.me/+Q9lE6G1_BO_bGq97" rel="nofollow"><strong>Telegram group</strong></a> to get the latest step-by-step guides and news updates. Join our <a href="https://www.meetup.com/htmd-community-meetup-group/" rel="nofollow noopener" target="_blank"><strong>Meetup Page</strong></a> to participate in User group meetings. Also, join the <a href="https://htmd.in/WACM2" rel="nofollow noopener" target="_blank"><strong>WhatsApp Community</strong></a>  and the <a href="https://htmd.in/whatsapp_channel" rel="nofollow noopener" target="_blank"><strong>Whatsapp channel</strong></a> to get the latest news on Microsoft Technologies. We are there on <a href="https://www.reddit.com/r/ImpMSNews/" rel="nofollow noopener" target="_blank"><strong>Reddit</strong></a> as well.</p><h2 class="wp-block-heading"><strong>Author</strong></h2><p class="wp-block-paragraph"><a href="https://www.linkedin.com/in/anoopcnair/" rel="nofollow noopener" target="_blank"><strong>Anoop C Nair</strong></a>  is Workplace Technology solution architect with 25+ years of experience in global enterprise organizations such as JP Morgan, Capgemini, etc. He is Microsoft Certified Trainer. Microsoft MVP from 2015 onwards for consecutive 11 years! He also conducts Intune and modern workplace tech training for enterprise organizations. He is Blogger, Speaker, and Founder of HTMD Community and HTMD Conference. His focus is on Device Management technologies such as Intune, Windows, Cloud PC. He writes about technologies like Intune, SCCM, Windows, Cloud PC, Windows, Entra, Microsoft Security.</p><p class="code-block code-block-2">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="5973571089" data-full-width-responsive="true"></ins>
+</p><p class="code-block code-block-8">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="1286776600" data-full-width-responsive="true"></ins>
+</p><p class="code-block code-block-9">
+<ins class="adsbygoogle" data-ad-client="ca-pub-7680568378289021" data-ad-format="auto" data-ad-slot="8125570634" data-full-width-responsive="true"></ins>
+</p></div></div></div>
+</article>
+</body>
+</html>
