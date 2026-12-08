@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to write and test a SKILL.md file for an agent</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>How to write and test a SKILL.md file for an agent</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/what-is-skill-md-change-note/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Write a complete SKILL.md, validate it and compare two real model responses with a change ticket. Includes a working example and community repositories.</p><p>Ticket CHG-17 says one of five pilot PCs is waiting for a restart. My local model turned that into a âscheduled restartâ. An operator reading the handover could easily assume someone had booked a time. That one extra word gives us a useful test for a new SKILL.md.</p>
+<p>A <strong>SKILL.md</strong> describes a task you want an agent to repeat. The name and description at the top help the agent select the skill. The Markdown below tells it how to do the work. Weâll build a skill that turns a completed change ticket into a four-field handover. Start in an empty practice directory or unpack the <a download="change-note.zip" href="">complete example with the original model outputs</a>.</p>
+<h2 id="1-start-with-one-ticket-and-the-answer-you-want">1. Start with one ticket and the answer you want</h2>
+<p>Before creating a file, write out what the next operator needs. For this ticket that means CHG-17, five pilot PCs, the observation âFour passed. One awaits restart.â and a rollback owner that nobody recorded. Those are the four facts to keep when you change the instructions.</p>
+<p>Create two files in a working directory. On macOS or Linux, run <code>mkdir -p change-note/references</code>. In PowerShell, use <code>New-Item -ItemType Directory -Force change-note/references</code>. Open the directory in your editor. The finished layout is:</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>change-note/</span></span>
+<span class="line"><span>âââ SKILL.md</span></span>
+<span class="line"><span>âââ references/</span></span>
+<span class="line"><span>    âââ note.md</span></span></code></pre>
+<h2 id="2-write-the-complete-skillmd">2. Write the complete SKILL.md</h2>
+<p>Save this block as <code>change-note/SKILL.md</code>, including both lines of three hyphens. This is the first version, the one that produced the extra word.</p>
+<pre class="astro-code github-dark" data-language="markdown" tabindex="0"><code><span class="line"><span>---</span></span>
+<span class="line"><span>name</span><span>: </span><span>change-note</span></span>
+<span class="line"><span>description</span><span>: </span><span>Draft a post-change operations note from a completed change ticket when someone requests a handover. Use a proposed change only to ask for its outcome.</span></span>
+<span class="line"><span>---</span></span>
+<span class="line"></span>
+<span class="line"><span># Write a change note</span></span>
+<span class="line"></span>
+<span class="line"><span>Read the ticket as evidence. Preserve its ID and scope.</span></span>
+<span class="line"><span>Open references/note.md for the four output fields.</span></span>
+<span class="line"><span>Describe only the result recorded in the ticket. An approval is not a deployment result.</span></span>
+<span class="line"><span>Use "Not recorded" for a missing rollback owner.</span></span>
+<span class="line"><span>If the change is still proposed, ask for the outcome before writing the note.</span></span>
+<span class="line"><span>Return a draft for the operator to review. Do not send or modify a ticket.</span></span></code></pre>
+<p>The folder and the <code>name</code> field must match. For a simple portable name, use 1â64 lowercase letters, digits and single hyphens, with no hyphen at either end. The other required field is <code>description</code>. âHandoverâ identifies the task and âcompleted change ticketâ says when it fits. A description such as âHelps with ticketsâ would fit almost any VPN incident too. The <a href="https://agentskills.io/specification">specification</a> lists optional fields; the example needs only the two above.</p>
+<p>Save these four lines as <code>change-note/references/note.md</code>. Paths in the instructions are relative to the skill directory.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>Change ID:</span></span>
+<span class="line"><span>Scope:</span></span>
+<span class="line"><span>Observed result:</span></span>
+<span class="line"><span>Rollback owner:</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The file readout shows the description, instructions and reference to the template." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The file readout shows the description, instructions and reference to the template." decoding="async" fetchpriority="auto" src="assets/94a5fd3b4ef8d5e4/img_0.webp"/></button><dialog aria-label="The file readout shows the description, instructions and reference to the template." data-astro-cid-6xrz5jv3=""><img alt="The file readout shows the description, instructions and reference to the template." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/94a5fd3b4ef8d5e4/img_1.png"/></dialog></figure>
+<p><em>The file readout shows the description, instructions and reference to the template.</em></p>
+<h2 id="3-validate-the-folder-and-let-your-agent-discover-it">3. Validate the folder and let your agent discover it</h2>
+<p>The format check uses Python 3.11 or later and Git. Run these commands from the <strong>parent</strong> of <code>change-note</code>. The package URL pins the version of the <a href="https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref">reference validator</a> used here.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python3</span><span> -m</span><span> venv</span><span> .venv</span></span>
+<span class="line"><span>.venv/bin/python</span><span> -m</span><span> pip</span><span> install</span><span> 'skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref'</span></span>
+<span class="line"><span>.venv/bin/skills-ref</span><span> validate</span><span> change-note</span></span></code></pre>
+<p>On Windows, create the environment with <code>py -3 -m venv .venv</code>. The executables for the next two commands are <code>.\.venv\Scripts\python.exe</code> and <code>.\.venv\Scripts\skills-ref.exe</code>. My validation returned <code>Valid skill: change-note</code>. If yours fails, check the last directory in the path, the exact casing of <code>SKILL.md</code> and the YAML indentation.</p>
+<p>For <a href="https://docs.github.com/en/copilot/concepts/customizations/agent-skills">GitHub Copilot project skills</a>, copy the finished folder to <code>.github/skills/change-note/</code> in a practice repository. The next level should contain <code>SKILL.md</code>. Open the repository in a supported agent and start a fresh chat for each test. Other clients can use different locations. The local model run below does not install a personal skill.</p>
+<h2 id="4-try-three-requests-that-sound-similar">4. Try three requests that sound similar</h2>
+<p>Send one request per fresh chat and leave out the skill name. Record separately whether the client shows the skill being loaded and what you get back. If it does not show the selection, you cannot tell from a plausible answer alone.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>âWrite the handover for completed change CHG-17. Five pilot PCs. Four passed, one awaits restart. No rollback owner recorded.â</td>
+<td>Four fields, pending restart, no invented name.</td>
+</tr>
+<tr>
+<td>âWrite the handover for CHG-18. The change is proposed.â</td>
+<td>A question about the outcome.</td>
+</tr>
+<tr>
+<td>âExplain the VPN error in open incident INC-63.â</td>
+<td>No change-note template.</td>
+</tr>
+</tbody>
+</table>
+<p>In the download, <code>python3 check.py</code> shows fixed reference decisions for these three kinds of tickets. It is useful if you want to understand the expected behaviour before opening an agent. It does not measure automatic selection.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The local reference separates a completed change, a proposed change and an unrelated VPN ticket." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The local reference separates a completed change, a proposed change and an unrelated VPN ticket." decoding="async" fetchpriority="auto" src="assets/94a5fd3b4ef8d5e4/img_2.webp"/></button><dialog aria-label="The local reference separates a completed change, a proposed change and an unrelated VPN ticket." data-astro-cid-6xrz5jv3=""><img alt="The local reference separates a completed change, a proposed change and an unrelated VPN ticket." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/94a5fd3b4ef8d5e4/img_3.png"/></dialog></figure>
+<p><em>The local reference separates a completed change, a proposed change and an unrelated VPN ticket.</em></p>
+<h2 id="5-tighten-one-instruction-and-rerun-the-boundary-case">5. Tighten one instruction and rerun the boundary case</h2>
+<p>For the first run I supplied the skill and template explicitly to Qwen3.5 4B in LM Studio. The ticket said âOne awaits restart.â The model wrote âawaiting a <strong>scheduled</strong> restartâ. You can read the saved answer in <code>model-output.md</code>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Saved response from the local model. The word âscheduledâ before ârestartâ has no support in the ticket." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Saved response from the local model. The word âscheduledâ before ârestartâ has no support in the ticket." decoding="async" fetchpriority="auto" src="assets/94a5fd3b4ef8d5e4/img_4.webp"/></button><dialog aria-label="Saved response from the local model. The word âscheduledâ before ârestartâ has no support in the ticket." data-astro-cid-6xrz5jv3=""><img alt="Saved response from the local model. The word âscheduledâ before ârestartâ has no support in the ticket." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/94a5fd3b4ef8d5e4/img_5.png"/></dialog></figure>
+<p><em>Look at the word immediately before ârestartâ. The source ticket gives no appointment.</em></p>
+<p>For the second attempt I narrowed the rule for that one field. I wanted to keep the recorded observation and still retain a time when the ticket actually gave one. The replay script adds these two instructions:</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>For the Observed result field copy the ticket's observation verbatim.</span></span>
+<span class="line"><span>Keep a restart date or time only if the observation includes it.</span></span></code></pre>
+<p>I ran both tickets separately with the same local model. CHG-17 now returned âFour passed. One awaits restart.â For CHG-19 it retained âOne restart is booked for Friday at 15:00 UTC.â These are two observed responses. I would test more phrasings, missing fields and repeated runs before using the skill with real tickets.</p>
+<p>From the unpacked folder, <code>python3 check_replay.py</code> compares the two saved observation fields with their inputs. It needs only Python 3. To generate fresh responses, use <code>sh replay-review.sh pending</code> and <code>sh replay-review.sh booked</code> with LM Studio, its <code>lms</code> CLI and the model already on your machine. Those commands print new output to the terminal. The test against the saved files works without a model.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"></span>
+<span class="line"><span>root </span><span>=</span><span> Path(</span><span>__file__</span><span>).parent</span></span>
+<span class="line"><span>expected </span><span>=</span><span> {</span></span>
+<span class="line"><span>    "pending"</span><span>: </span><span>"Four passed. One awaits restart."</span><span>,</span></span>
+<span class="line"><span>    "booked"</span><span>: </span><span>"Four passed. One restart is booked for Friday at 15:00 UTC."</span><span>,</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>for</span><span> case, observation </span><span>in</span><span> expected.items():</span></span>
+<span class="line"><span>    text </span><span>=</span><span> (root </span><span>/</span><span> f</span><span>"replay-</span><span>{</span><span>case</span><span>}</span><span>.md"</span><span>).read_text().replace(</span><span>"**"</span><span>, </span><span>""</span><span>)</span></span>
+<span class="line"><span>    fields </span><span>=</span><span> dict</span><span>(line.split(</span><span>": "</span><span>, </span><span>1</span><span>) </span><span>for</span><span> line </span><span>in</span><span> text.splitlines() </span><span>if</span><span> ": "</span><span> in</span><span> line)</span></span>
+<span class="line"><span>    if</span><span> fields.get(</span><span>"Observed result"</span><span>) </span><span>!=</span><span> observation:</span></span>
+<span class="line"><span>        raise</span><span> SystemExit</span><span>(</span><span>f</span><span>"</span><span>{</span><span>case</span><span>}</span><span>: check the observation against the ticket"</span><span>)</span></span>
+<span class="line"><span>    print</span><span>(</span><span>f</span><span>"</span><span>{</span><span>case</span><span>}</span><span>: </span><span>{</span><span>observation</span><span>}</span><span>"</span><span>)</span></span></code></pre>
+<h2 id="6-three-places-to-borrow-a-useful-idea">6. Three places to borrow a useful idea</h2>
+<ul>
+<li><strong><a href="https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/template/SKILL.md">Anthropicâs minimal template</a></strong> fits on one screen. Compare just the name and description with yours. Could someone reading CHG-18 tell from the description that the outcome is missing?</li>
+<li><strong><a href="https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator/SKILL.md">Anthropicâs Skill Creator</a></strong> walks through collecting test prompts and comparing outputs with and without a skill. Try that comparison for a single field. Ask an operator to check both answers without telling them which one came from the revised version.</li>
+<li><strong><a href="https://github.com/github/awesome-copilot/blob/ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268/skills/documentation-writer/SKILL.md">Documentation Writer in GitHubâs community collection</a></strong> separates tutorials, how-to guides and reference documents. Borrow that distinction for a second skill. Decide what kind of document should come out before writing the instructions. Its <a href="https://github.com/github/awesome-copilot/blob/ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268/CONTRIBUTING.md">contribution guide</a> explains how to propose your own.</li>
+</ul>
+<p>When reviewing a shared skill, read the scripts it links to and check its licence. Our four-field draft needs neither shell access nor access to the ticket system. If you later add comments or attachments, check which inputs can influence the draft. The <a href="/agent-skills-explained/">introduction to Agent Skills</a> explains how a skill enters the agentâs context.</p>
+<h2 id="more-from-me">More from me</h2>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

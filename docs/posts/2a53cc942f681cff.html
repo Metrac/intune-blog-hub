@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to test ticket numbers with Azure LLM Speech 09-2026</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>How to test ticket numbers with Azure LLM Speech 09-2026</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/azure-speech-llm-202609-evaluation/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Compare transcripts of the same support calls in Azure Speech and check ticket numbers, product names and amounts against the original audio.</p><p>Read these two ticket numbers out loud. <code>INC-1842</code> and <code>INC-1824</code>. Both would make a perfectly good helpdesk ticket, but Iâd like to know which one a caller actually asked me to close. Thatâs the example I want to use to look at Azure LLM Speech.</p>
+<p>The <a href="https://devblogs.microsoft.com/foundry/announcing-azure-ai-speech-llm-09-2026/">October announcement</a> describes Microsoftâs September model update. To try the two transcription modes yourself, you only need a few short recordings and a Speech resource in a supported region.</p>
+<h2 id="1-check-the-region-and-prepare-three-recordings">1. Check the region and prepare three recordings</h2>
+<ul>
+<li>In Foundry, open <strong>Azure Speech &gt; Speech to Text</strong>.</li>
+<li>Select <strong>LLM Speech</strong> and check whether your resourceâs region supports it.</li>
+</ul>
+<p>My Sweden Central project showed the region restriction in the screenshot below. I stopped there without creating a second resource or running a paid transcription.</p>
+<figure class="technical-figure"><button aria-label="Enlarge image: Foundry Speech playground with LLM Speech selected and a message that the current project region does not support it." class="jr-zoom-action" popovertarget="jr-full-image-1" type="button"><img alt="Foundry Speech playground with LLM Speech selected and a message that the current project region does not support it." src="assets/2a53cc942f681cff/img_0.webp"/></button><span aria-label="Foundry Speech playground with LLM Speech selected and a message that the current project region does not support it." class="jr-image-viewer" id="jr-full-image-1" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-1" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Foundry Speech playground with LLM Speech selected and a message that the current project region does not support it." decoding="async" src="assets/2a53cc942f681cff/img_1.jpg"/></span></span><figcaption><p>Observed on 2 November 2026 in Modern Device Management. A visible LLM Speech option does not
+mean the current project region supports a run.</p></figcaption></figure>
+<p>Enhanced mode uses the existing fast-transcription endpoint. Microsoft manages the model version, so you donât pass <code>09-2026</code> as a deployment name. When I checked, the Learn overview still listed 07-2026 and the newer announcement listed 09-2026. Keep the date, region and any version information the service actually returns with your results. <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/llm-speech">API behavior and release information</a></p>
+<h3 id="record-two-ticket-numbers-and-a-silent-clip">Record two ticket numbers and a silent clip</h3>
+<p>First we need something to listen to. You can record the examples yourself or use helpdesk recordings youâre allowed to process.</p>
+<p>Iâd start with three short files.</p>
+<ul>
+<li>Record a German sentence with an English product name and <code>INC-1842</code>.</li>
+<li>Record a noisy voicemail containing <code>INC-1824</code>.</li>
+<li>Add a clip with no speech.</li>
+</ul>
+<p>Give each file a name and have someone listen to it before looking at the transcript. Write down the words and the ticket number they heard. If they canât make it out, leave the number unresolved. Add two people speaking over each other later if you also want to check who said what.</p>
+<p>Split the recordings into a tuning set and an untouched acceptance set before trying phrase lists. If the same examples are used to tune and report quality, the result says little about the next real call.</p>
+<p>The same separation is useful for a downstream agent; my <a href="/microsoft-foundry-agent-evaluations/">Foundry agent evaluation guide</a> shows how to keep acceptance cases repeatable.</p>
+<p>I havenât measured either mode in this tenant. Weâll keep the files, reference text and scoring the same so you can see what changes on your own recordings.</p>
+<h2 id="2-transcribe-the-same-files-in-both-modes">2. Transcribe the same files in both modes</h2>
+<p>Take the first file from your set and use a resource in a supported region. The REST example below reads an existing key from an environment variable. Use your approved authentication method and keep the key out of the response file.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>:</span><span> "${</span><span>AZURE_SPEECH_ENDPOINT</span><span>:?</span><span>Set</span><span> the</span><span> approved</span><span> Speech</span><span> resource</span><span> endpoint</span><span>}"</span></span>
+<span class="line"><span>:</span><span> "${</span><span>AZURE_SPEECH_KEY</span><span>:?</span><span>Set</span><span> the</span><span> existing</span><span> Speech</span><span> resource</span><span> key</span><span>}"</span></span>
+<span class="line"><span>:</span><span> "${</span><span>SPEECH_AUDIO_FILE</span><span>:?</span><span>Set</span><span> a</span><span> consented</span><span> test</span><span> audio</span><span> path</span><span>}"</span></span>
+<span class="line"></span>
+<span class="line"><span>curl</span><span> --fail-with-body</span><span> --request</span><span> POST</span><span> \</span></span>
+<span class="line"><span>  "${</span><span>AZURE_SPEECH_ENDPOINT</span><span>%/</span><span>}/speechtotext/transcriptions:transcribe?api-version=2025-10-15"</span><span> \</span></span>
+<span class="line"><span>  --header</span><span> "Ocp-Apim-Subscription-Key: ${</span><span>AZURE_SPEECH_KEY</span><span>}"</span><span> \</span></span>
+<span class="line"><span>  --form</span><span> "audio=@${</span><span>SPEECH_AUDIO_FILE</span><span>}"</span><span> \</span></span>
+<span class="line"><span>  --form</span><span> 'definition={"enhancedMode":{"enabled":true,"task":"transcribe"}}'</span><span> \</span></span>
+<span class="line"><span>  --output</span><span> enhanced-result.json</span></span></code></pre>
+<p>Let cURL set the boundary for the multipart request. Before you try a longer call recording, check the supported formats, file sizes and parameters. <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/fast-transcription-create">Fast transcription request contract</a></p>
+<p>For the German sentence with the English product name, Iâd leave the locale hint out on the first run. With recordings entirely in one language, try its locale in a separate run. Microsoft also describes phrase lists and multilingual audio here. <a href="https://devblogs.microsoft.com/foundry/announcing-azure-ai-speech-llm-09-2026/">Language behavior</a></p>
+<figure class="technical-figure"><button aria-label="Enlarge image: Foundry Fast transcription playground showing language, multilingual mode, diarization and phrase-list controls before any file is uploaded." class="jr-zoom-action" popovertarget="jr-full-image-2" type="button"><img alt="Foundry Fast transcription playground showing language, multilingual mode, diarization and phrase-list controls before any file is uploaded." src="assets/2a53cc942f681cff/img_2.webp"/></button><span aria-label="Foundry Fast transcription playground showing language, multilingual mode, diarization and phrase-list controls before any file is uploaded." class="jr-image-viewer" id="jr-full-image-2" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-2" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Foundry Fast transcription playground showing language, multilingual mode, diarization and phrase-list controls before any file is uploaded." decoding="async" src="assets/2a53cc942f681cff/img_3.jpg"/></span></span><figcaption><p>The Fast transcription controls in the same project. No file was uploaded and no inference was
+started.</p></figcaption></figure>
+<h3 id="compare-one-change-at-a-time">Compare one change at a time</h3>
+<p>Run the same recordings once with standard transcription and once with enhanced mode. Keep the two transcripts beside each file. If you want to try a phrase list, add it in a separate run on the tuning set. It can favor your product names, but a ticket number still needs checking against the audio. <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list">Phrase-list guidance</a></p>
+<figure class="technical-figure"><p><button aria-label="Enlarge image: Four speech-evaluation steps: freeze the corpus, run one variant, score important fields, and compare on held-out audio." class="jr-zoom-action" popovertarget="jr-full-image-3" type="button"><picture class="editorial-graphic" data-graphic="g153-en"><source media="(max-width: 600px)" srcset="/media/2026/11/editorial-graphics-final-20261113/jr13-batch10-speech-en-mobile.webp"><img alt="Four speech-evaluation steps: freeze the corpus, run one variant, score important fields, and compare on held-out audio." decoding="async" src="assets/2a53cc942f681cff/img_4.webp"/></source></picture></button><span aria-label="Four speech-evaluation steps: freeze the corpus, run one variant, score important fields, and compare on held-out audio." class="jr-image-viewer" id="jr-full-image-3" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-3" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Four speech-evaluation steps: freeze the corpus, run one variant, score important fields, and compare on held-out audio." decoding="async" src="assets/2a53cc942f681cff/img_5.webp"/></span></span></p><figcaption>Score the ticket number, latency, and any required clarification separately. This is the evaluation procedure, not a measured result.</figcaption></figure>
+<p>Keep the audio length, request time, failures, retries and available charges with each run. Run the comparison several times with the number of simultaneous calls you expect. A short file on a warm service and a long file on a cold one make a poor pair.</p>
+<p>Look at the noisy voicemail and the German sentence separately. The average for all calls can improve while the numbers in one teamâs voicemails get worse. Iâd keep both the error count and the latency beside each type of recording.</p>
+<h2 id="3-check-the-ticket-numbers-against-the-recordings">3. Check the ticket numbers against the recordings</h2>
+<p>Word error rate counts substitutions, insertions and deletions against the reference transcript. A call can score well on that measure even when the one wrong word sends the ticket to the wrong queue.</p>
+<p>Before you score the transcripts, decide whether <code>INC 1842</code> and <code>INC-1842</code> count as the same ticket and how youâll represent a spoken decimal comma. Apply those rules to both runs. Keep separate scores for IDs, product names and amounts so you can see what went wrong.</p>
+<p>Hereâs a small example you can use to check how you compare the fields.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>reference_entities </span><span>=</span><span> {</span><span>"ticket"</span><span>: </span><span>"INC-1842"</span><span>, </span><span>"device"</span><span>: </span><span>"LT-042"</span><span>}</span></span>
+<span class="line"><span>observed_entities </span><span>=</span><span> {</span><span>"ticket"</span><span>: </span><span>"INC-1824"</span><span>, </span><span>"device"</span><span>: </span><span>"LT-042"</span><span>}</span></span>
+<span class="line"><span>matches </span><span>=</span><span> {key: observed_entities.get(key) </span><span>==</span><span> value</span></span>
+<span class="line"><span>           for</span><span> key, value </span><span>in</span><span> reference_entities.items()}</span></span>
+<span class="line"><span>assert</span><span> matches </span><span>==</span><span> {</span><span>"ticket"</span><span>: </span><span>False</span><span>, </span><span>"device"</span><span>: </span><span>True</span><span>}</span></span></code></pre>
+<p>What about the silent clip? With no reference words there is no word-error rate to calculate. Just check whether any words came back. If you also tested multiple speakers, check who said each line separately.</p>
+<p>Keep the original ticket number next to the normalized one. Uppercasing âincâ is fine if youâve agreed on that rule. Swapping two digits would point to another ticket. Keep the timestamp if you have one and let the helpdesk look up the ID before acting. If it finds several matches, have someone check which one the caller meant.</p>
+<h3 id="when-should-someone-listen-again">When should someone listen again?</h3>
+<p>If a transcript feeds another agent, carry the audio reference and timestamps forward. A downstream model should not invent a missing ticket number to make the process complete. Let the workflow ask for clarification or send that item for review.</p>
+<p>Listen to the two ticket numbers one last time and compare them with what your helpdesk would receive. If the recording is unclear, keep the timestamp with the ticket so a colleague can listen before closing it. That small check is where Iâd start with my own calls.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

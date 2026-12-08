@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disabling Do Not Disturb After Windows Autopilot</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>Disabling Do Not Disturb After Windows Autopilot</h1>
+  <div class="orig">Saved for offline reading · <a href="https://patchmypc.com/blog/disabling-do-not-disturb-after-windows-autopilot/?utm_term=rss" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="post-content">
+<p class="wp-block-paragraph">In this blog, I will explain why Windows hides application notifications after Autopilot. If you really want to change this behavior, I will also show you how to <strong><a href="https://github.com/call4cloud-code/disable-do-not-disturb">turn off Do Not Disturb using a small PowerShell script</a></strong>. Keep in mind this is a community workaround, not an officially supported solution.</p>
+<h2 class="wp-block-heading" id="h-applications-now-install-sooner-after-autopilot">Applications now install sooner after Autopilot<span class="clth-copy-icon" data-heading-id="h-applications-now-install-sooner-after-autopilot"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">When designing an Autopilot deployment, I keep the number of applications that must install before the user reaches the desktop as low as possible. Install only what’s essential during setup, and let Intune install the remaining required apps afterward.</p>
+<p class="wp-block-paragraph">In my earlier blog, <a href="https://patchmypc.com/blog/autopilot-required-apps-no-longer-need-to-wait-60-minutes/">Faster Required App Delivery After Autopilot</a>, I explained why those remaining apps could sometimes wait up to 60 minutes. On September 14, 2026, Microsoft announced an improvement for both <a href="https://learn.microsoft.com/en-us/autopilot/whats-new">Windows Autopilot</a> and <a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/whats-new">Windows Autopilot Device Preparation</a>. The IME now initiates a sync when ESP or device preparation completes, giving the remaining apps an earlier opportunity to install.</p>
+<p class="wp-block-paragraph">That does not mean every application is instantly available. Detection, downloading content, and installation still take time. In the IME build I covered in the earlier blog, the queued workload even had a 60-second delay before it was invoked. The key point is that we no longer have to rely on the next regular app check to pick up the remaining apps.</p>
+<h2 class="wp-block-heading" id="h-automatically-launching-company-portal">Automatically launching Company Portal<span class="clth-copy-icon" data-heading-id="h-automatically-launching-company-portal"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Getting users to the desktop sooner is one thing. Letting them see what is still happening is another. Back in November 2024, after Ignite, I wrote about this in <a href="https://patchmypc.com/blog/launching-the-company-portal-automatically-after-autopilot/">Improving Onboarding Experience: Automatically Launch the Company Portal</a>. The idea was to let users follow app installation and compliance progress from the desktop instead of waiting at Account setup.</p>
+<p class="wp-block-paragraph">At <a href="https://techcommunity.microsoft.com/blog/microsoftintuneblog/what%E2%80%99s-new-in-microsoft-intune-at-microsoft-ignite/4570003">Ignite 2026</a>, Microsoft announced that this new onboarding experience is now in limited public preview for Windows Autopilot Device Preparation (APDP). On supported deployments, Company Portal opens automatically after OOBE. Users can see which apps are installed, what is still in progress or pending, and whether the device is compliant.</p>
+<p class="wp-block-paragraph">This new experience was announced for APDP, not classic Autopilot. If you are still using classic Autopilot, the script in my 2024 blog can open Company Portal automatically on first sign-in for both Autopilot versions. Opening the app is not the same as enabling the new APDP onboarding experience, though.</p>
+<p class="wp-block-paragraph">The Company Portal gives users a place to track their progress. But what if they close it and start working? We still want Windows to tell them when an application has finished installing.</p>
+<h2 class="wp-block-heading" id="h-but-where-are-the-notifications">But where are the notifications?<span class="clth-copy-icon" data-heading-id="h-but-where-are-the-notifications"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">This is where I ran into a small problem. When the user reaches the desktop for the first time, Windows can automatically turn on Do Not Disturb. Intune can be busy installing the rest of the apps, but instead of seeing the notification banners, the user may only see the notification count in the taskbar.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-29.png"><picture class="wp-image-203718" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-29.png.webp 452w, https://patchmypc.com/app/uploads/2026/12/image-29-300x77.png.webp 300w" sizes="(max-width: 452px) 100vw, 452px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 452px) 100vw, 452px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-29.png 452w, https://patchmypc.com/app/uploads/2026/12/image-29-300x77.png 300w" decoding="async" src="assets/5fabee24864ea60e/img_0.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Do Not Disturb is on. Windows reports three new notifications.</p>
+<h2 class="wp-block-heading" id="h-why-does-windows-enable-do-not-disturb">Why does Windows enable Do Not Disturb?<span class="clth-copy-icon" data-heading-id="h-why-does-windows-enable-do-not-disturb"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">This is not an Autopilot feature. Windows 7 introduced the concept of Quiet Time back in 2009. The idea was to give users the first hour to explore their new Windows environment without being interrupted by notifications. Microsoft still describes a quiet period in its <a href="https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-oobe-in-windows-11#reaching-the-desktop-and-the-quiet-period">Windows 11 OOBE documentation</a>. Background services can continue running, but Windows aims to keep the first desktop experience calm.</p>
+<p class="wp-block-paragraph">Microsoft also documents the impact in its <a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-11#software-center-notifications-dont-display-during-quiet-period">Configuration Manager Windows 11 known issues</a>: Software Center notifications are suppressed while Focus Assist is enabled during the first hour after the first sign in. With modern Do Not Disturb, most notifications go straight to the notification center instead of appearing as banners. Priority notifications can still appear. See <a href="https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows">Notifications and Do Not Disturb in Windows</a>.</p>
+<p class="wp-block-paragraph">That makes sense when someone is setting up a new PC. On a managed device, however, app installation and restart notifications can be useful. Microsoft also describes installing nonessential apps after OOBE in its <a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/faq">Autopilot Device Preparation FAQ</a>.</p>
+<h3 class="wp-block-heading" id="h-why-those-notifications-matter">Why those notifications matter<span class="clth-copy-icon" data-heading-id="h-why-those-notifications-matter"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Administrators have reported this behavior in <a href="https://www.reddit.com/r/Intune/comments/196c8z9/">r/Intune</a>. A <a href="https://www.reddit.com/r/WorkspaceOne/comments/1gotdmr/">Workspace ONE discussion</a> describes another practical problem: users were missing notifications asking them to restart after security baselines were deployed. So it is not just an Intune problem.</p>
+<p class="wp-block-paragraph">Before changing Windows, check that Intune is configured to show notifications. In the required Win32 app assignment, set End user notifications to Show all toast notifications. If the assignment hides notifications, disabling Do Not Disturb will not make Intune generate them. See <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/win32">Win32 app management</a>.</p>
+<h2 class="wp-block-heading" id="h-how-windows-turns-on-do-not-disturb">How Windows turns on Do Not Disturb<span class="clth-copy-icon" data-heading-id="h-how-windows-turns-on-do-not-disturb"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">I wanted to understand why Do Not Disturb was enabled even though the user had not selected it. Windows distinguishes between the profile the user selects and the profile that is actually active. An automatic rule, known as a Quiet Moment, can temporarily override the selected profile.</p>
+<p class="wp-block-paragraph">Microsoft documents the QuietHoursSettings, QuietHoursProfile and QuietMoment structures in its <a href="https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common">Windows settings reference</a>. The selected profile is a user preference. The active profile tells us what Windows is currently doing.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-9.jpg"><picture class="wp-image-203715" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-9.jpg.webp 617w, https://patchmypc.com/app/uploads/2026/12/image-9-300x76.png.webp 300w" sizes="(max-width: 617px) 100vw, 617px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 617px) 100vw, 617px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-9.jpg 617w, https://patchmypc.com/app/uploads/2026/12/image-9-300x76.png 300w" decoding="async" src="assets/5fabee24864ea60e/img_1.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">On my test device, the Quiet Moment automatically overrides the user-selected profile.</p>
+<p class="wp-block-paragraph">On my freshly enrolled test device, I found exactly this combination. The selected profile was Unrestricted, while the active profile and Quiet Moment profile were both PriorityOnly. Windows reported Quiet Moment ID 6. That ID is what I observed on this device, not a documented identifier that we can rely on across all Windows versions.</p>
+<h2 class="wp-block-heading" id="h-turning-off-the-automatic-quiet-moment">Turning off the automatic Quiet Moment<span class="clth-copy-icon" data-heading-id="h-turning-off-the-automatic-quiet-moment"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">While looking for a way to control Do Not Disturb, I came across an interesting <a href="https://www.elevenforum.com/t/focus-assist-do-not-disturb-toggle-scripts-exe.32153/">ElevenForum discussion</a> about toggling Focus Assist. I also found <a href="https://gist.github.com/riverar/085d98ffb1343e92225a10817109b2e3">Rafael Rivera’s published COM interface definitions</a> for QuietHoursSettings. One method in particular caught my attention: <strong>IQuietMomentsManager::TurnOffCurrentlyActiveQuietMoment()</strong></p>
+<p class="wp-block-paragraph">Instead of modifying the binary CloudStore settings directly or restarting Explorer, we can call this method from PowerShell using a small C# wrapper. The call needs to run in the context of the user whose notification settings we want to change.</p>
+<p class="wp-block-paragraph">There is also a method to change the user selected profile. But changing the profile alone isn’t enough if Windows continues to enforce an automatic Quiet Moment. The next question was how to run the call at the right moment after Autopilot.</p>
+<p class="wp-block-paragraph">My first attempt was a Remediation running with the logged-on user’s credentials. Do Not Disturb is a user setting, so running the same code in the SYSTEM context would not reliably change the interactive user’s profile.</p>
+<p class="wp-block-paragraph">The problem was the timing. In my test, the remediation ran too late. Intune can retrieve remediation policies at sign-in, but that does not mean a particular remediation will run before app processing. See <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations">Remediations in Intune</a>.</p>
+<p class="wp-block-paragraph">Instead of waiting for Intune to run another script after Autopilot, I wanted the solution on the device before the user reached the desktop.</p>
+<h2 class="wp-block-heading" id="h-disabling-do-not-disturb-once-at-first-logon">Disabling Do Not Disturb once at first logon<span class="clth-copy-icon" data-heading-id="h-disabling-do-not-disturb-once-at-first-logon"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">I created a single PowerShell script called Disable-DND-Once.ps1. Run it as SYSTEM during provisioning, and it copies itself into Program Files and registers a scheduled task. The task runs with the signing-in user’s token, using the built-in Users group. There are no stored credentials.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-10.jpg"><picture class="wp-image-203714" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-10.jpg.webp 617w, https://patchmypc.com/app/uploads/2026/12/image-10-300x91.png.webp 300w" sizes="(max-width: 617px) 100vw, 617px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 617px) 100vw, 617px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-10.jpg 617w, https://patchmypc.com/app/uploads/2026/12/image-10-300x91.png 300w" decoding="async" src="assets/5fabee24864ea60e/img_2.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Intune installs the solution as SYSTEM. Windows runs the task in the user session.</p>
+<p class="wp-block-paragraph">The task waits for Explorer in the correct session and then waits another 15 seconds. That gives Windows some time to initialize the notification subsystem before we try to change the active profile. The delay is a test value, not a guarantee.</p>
+<p class="wp-block-paragraph">A marker in HKCU ensures the script makes only one attempt per user profile. The marker is written before the COM call, so later logons do not keep changing the user’s preferences even if the attempt fails. If Explorer never becomes available, no marker is written, and the task can try again at the next sign-in.</p>
+<p class="wp-block-paragraph">A different user signing in to the same device can still get their own first attempt. Let’s take a closer look at the part of the script that actually changes Do Not Disturb.</p>
+<h3 class="wp-block-heading" id="h-inside-the-powershell-script">Inside the PowerShell script<span class="clth-copy-icon" data-heading-id="h-inside-the-powershell-script"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">First, the installation registers an AtLogOn trigger and uses the SID of the built-in Users group as the task principal. This is the important difference between installing the solution as SYSTEM and changing a user setting in the signed in session.</p>
+<p class="wp-block-paragraph">$trigger = New-ScheduledTaskTrigger -AtLogOn<br/>$taskPrincipal = New-ScheduledTaskPrincipal `<br/>    -GroupId ‘S-1-5-32-545’ -RunLevel Limited</p>
+<p class="wp-block-paragraph">When the task starts, the script checks the Attempted value under HKCU and waits for Explorer. It sets Attempted to 1 before making changes. Inside the C# wrapper, CoCreateInstance connects to the Windows QuietHoursSettings COM class. The wrapper reads the selected and active profiles and obtains the Quiet Moments manager.</p>
+<p class="wp-block-paragraph">If the selected profile is restrictive, the script sets it to Unrestricted first. If an automatic rule is still restricting notifications, this is the PowerShell condition that calls the C# wrapper:</p>
+<p class="wp-block-paragraph">if ($current.Active -in $restricted -and<br/>    $current.Moment -in $restricted) {<br/>    $hr = [DndTestV2.Controller]::ClearMoment($controller)<br/>    # The full script logs the result and waits briefly.<br/>}</p>
+<p class="wp-block-paragraph">ClearMoment obtains IQuietMomentsManager through GetQuietMomentsManager. The following two lines inside the C# method do the actual work and check the returned HRESULT:</p>
+<p class="wp-block-paragraph">hr = m.TurnOffCurrentlyActiveQuietMoment();<br/>Marshal.ThrowExceptionForHR(hr);</p>
+<p class="wp-block-paragraph">The script reads the profiles again and records ProfileOff only if both are Unrestricted. It also logs the older Shell notification state separately. The complete script includes readiness retries, a per user lock, error handling and logging. The snippets above are excerpts for explanation, not standalone scripts.</p>
+<h2 class="wp-block-heading" id="h-putting-the-do-not-disturb-script-to-the-test">Putting the Do Not Disturb Script to the test<span class="clth-copy-icon" data-heading-id="h-putting-the-do-not-disturb-script-to-the-test"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Now it was time to test it. On December 5, 2026, I signed in on a freshly enrolled device with the scheduled task installed. Windows had enabled an automatic Quiet Moment. The script cleared the restrictive profile, and the active profile changed back to Unrestricted.</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><td><strong>Property</strong></td><td><strong>Before</strong></td><td><strong>After</strong></td></tr></thead><tbody><tr><td><strong>Selected profile</strong></td><td>Unrestricted</td><td>Unrestricted</td></tr><tr><td><strong>Active profile</strong></td><td>PriorityOnly</td><td>Unrestricted</td></tr><tr><td><strong>Quiet Moment profile</strong></td><td>PriorityOnly</td><td>Empty</td></tr><tr><td><strong>Quiet Moment ID</strong></td><td>6</td><td>6</td></tr><tr><td><strong>COM result</strong></td><td>Not called</td><td>0x00000000</td></tr><tr><td><strong>Shell notification state</strong></td><td>QUNS_QUIET_TIME (6)</td><td>QUNS_QUIET_TIME (6)</td></tr></tbody></table></figure>
+<p class="wp-block-paragraph">The task started waiting for Explorer at 13:12:34.263. At 13:12:58.025 the COM call returned successfully, and at 13:13:00.763 the script verified the resulting profile. That is about 26.5 seconds from the first log entry to verification. The Do Not Disturb icon disappeared.</p>
+<h3 class="wp-block-heading" id="h-but-what-about-shell-quiet-time">But what about Shell Quiet Time?<span class="clth-copy-icon" data-heading-id="h-but-what-about-shell-quiet-time"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">The older <a href="https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ne-shellapi-query_user_notification_state">SHQueryUserNotificationState API</a> still reported QUNS_QUIET_TIME (6). That state is separate from the active Do Not Disturb profile in our test. The script does not try to remove it. What matters for this scenario is whether the IME can show a notification banner.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-30.png"><picture class="wp-image-203716" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-30.png.webp 442w, https://patchmypc.com/app/uploads/2026/12/image-30-300x162.png.webp 300w" sizes="(max-width: 442px) 100vw, 442px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 442px) 100vw, 442px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-30.png 442w, https://patchmypc.com/app/uploads/2026/12/image-30-300x162.png 300w" decoding="async" src="assets/5fabee24864ea60e/img_3.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">An actual IME toast: Patch My PC software distribution reports a successful OneDrive Machine Wide update.</p>
+<p class="wp-block-paragraph">In a subsequent check, I could see a real Microsoft Intune Management Extension notification on the desktop. The screenshot at 13:49 shows the installation completion toast for the OneDrive Machine Wide update. That is the behavior I wanted to restore. The screenshot confirms a toast was visible, but it does not show that every notification was delivered or that Shell Quiet Time was still active at that exact moment.</p>
+<h2 class="wp-block-heading" id="h-deploy-the-do-not-disturb-script-with-intune">Deploy the Do Not Disturb script with Intune<span class="clth-copy-icon" data-heading-id="h-deploy-the-do-not-disturb-script-with-intune"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Download the companion file<strong><a href="https://github.com/call4cloud-code/disable-do-not-disturb"> Disable-DND-Once.ps1.</a></strong> I recommend packaging it as a small Win32 app so the task installs during device provisioning. You can try a normal platform script, but in classic Autopilot, ESP does not <a href="https://learn.microsoft.com/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp">wait for platform scripts to complete</a>… but even when you can’t track it, it will still be executed</p>
+<h3 class="wp-block-heading" id="h-1-package-the-script">1. Package the script<span class="clth-copy-icon" data-heading-id="h-1-package-the-script"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Put the PowerShell file in a source folder and use the <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/create-win32-package">Microsoft Win32 Content Prep Tool</a> to create the .intunewin file. For example:</p>
+<p class="wp-block-paragraph">IntuneWinAppUtil.exe -c C:\DND\Source -s Disable-DND-Once.ps1<br/>  -o C:\DND\Output -q</p>
+<p class="wp-block-paragraph">Run the example as a single command. Add the package in Intune as a Windows app (Win32).</p>
+<h3 class="wp-block-heading" id="h-2-configure-the-application">2. Configure the application<span class="clth-copy-icon" data-heading-id="h-2-configure-the-application"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Use System as the install behavior and the 64 bit PowerShell executable. The Win32 command fields normally launch 32-bit PowerShell if you specify only powershell.exe. See <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32">Add and assign Win32 apps</a>.</p>
+<p class="wp-block-paragraph">Install command: %SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File “.\Disable-DND-Once.ps1”</p>
+<p class="wp-block-paragraph">Uninstall command: %SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File “C:\Program Files\AutopilotDND\Disable-DND-Once.ps1” -Uninstall</p>
+<p class="wp-block-paragraph">Enter each command as a single line. The line breaks above are for readability. Use no specific restart action. For a simple detection rule, use File or folder exists with the following path and file name. This detects the installation of the solution, not the current DND state of a user.</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><td><strong>Detection setting</strong></td><td><strong>Value</strong></td></tr></thead><tbody><tr><td><strong>Path</strong></td><td>C:\Program Files\AutopilotDND</td></tr><tr><td><strong>File or folder</strong></td><td>Disable-DND-Once.ps1</td></tr><tr><td><strong>Associated with a 32 bit app on 64 bit clients</strong></td><td>No</td></tr></tbody></table></figure>
+<h3 class="wp-block-heading" id="h-3-make-sure-the-task-is-installed-during-provisioning">3. Make sure the task is installed during provisioning<span class="clth-copy-icon" data-heading-id="h-3-make-sure-the-task-is-installed-during-provisioning"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Assign the application as Required to your Autopilot device group. For classic Autopilot, add it to the selected blocking applications in a <a href="https://learn.microsoft.com/en-us/autopilot/tutorial/user-driven/azure-ad-join-esp">device targeted ESP profile</a>. For <a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy">Autopilot Device Preparation</a>, assign it to the device security group used by the policy and select it as an application to install during OOBE.</p>
+<p class="wp-block-paragraph">Installing the task before desktop access gives it a chance to run early. It does not guarantee that it will beat the first app notification, especially with the faster IME app check. Test this on representative devices and provisioning scenarios.</p>
+<h2 class="wp-block-heading" id="h-checking-the-do-not-disturb-result-on-a-device">Checking the Do Not Disturb result on a device<span class="clth-copy-icon" data-heading-id="h-checking-the-do-not-disturb-result-on-a-device"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">The script logs the before-and-after notification state in the user’s local application data folder. Run the following in the affected user’s session:</p>
+<p class="wp-block-paragraph">Get-Content “$env:LOCALAPPDATA\AutopilotDND\Disable-DND-Once.log”<br/>Get-ItemProperty “HKCU:\Software\AutopilotDND”</p>
+<p class="wp-block-paragraph">To verify the scheduled task itself, run the following from an elevated PowerShell window:</p>
+<p class="wp-block-paragraph">Get-ScheduledTaskInfo -TaskName “Autopilot – Disable Do Not Disturb Once”</p>
+<p class="wp-block-paragraph">Want to repeat the test without enrolling again? Manually enable Do Not Disturb, remove the completion marker, and run the installed script as the interactive user. Do not run these commands under a different administrator account.</p>
+<p class="wp-block-paragraph">Remove-Item “HKCU:\Software\AutopilotDND” -Recurse -Force<br/>&amp; “C:\Program Files\AutopilotDND\Disable-DND-Once.ps1” -RunOnce</p>
+<h2 class="wp-block-heading" id="h-a-few-things-to-keep-in-mind">A few things to keep in mind<span class="clth-copy-icon" data-heading-id="h-a-few-things-to-keep-in-mind"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">This funny solution (NOT SUPPORTED BY PMPC) uses an undocumented Windows COM interface, so it is a community workaround, not a supported Intune setting. The current version clears any restrictive active automatic Quiet Moment it encounters and can also turn off manually selected Do Not Disturb on that first attempt. Use it only on intended test or onboarding devices. It is not designed to enforce Do Not Disturb off permanently. It does not edit the CloudStore binary data, restart services, or change the older Shell Quiet Time state. Test on each Windows build before wider deployment.</p>
+<h2 class="wp-block-heading" id="h-in-short">In short<span class="clth-copy-icon" data-heading-id="h-in-short"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Getting users to the desktop faster is a good thing. The faster IME check in helps apps arrive sooner, and the new Company Portal onboarding experience in APDP gives users a place to follow progress. But even when Company Portal is closed, application notifications can still be useful. A small scheduled task can turn off the automatic Do Not Disturb profile once and leave users in control of their notification settings afterwards.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-11.jpg"><picture class="wp-image-203717" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-11.jpg.webp 586w, https://patchmypc.com/app/uploads/2026/12/image-11-300x162.png.webp 300w" sizes="(max-width: 586px) 100vw, 586px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 586px) 100vw, 586px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-11.jpg 586w, https://patchmypc.com/app/uploads/2026/12/image-11-300x162.png 300w" decoding="async" src="assets/5fabee24864ea60e/img_4.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Three complementary ways to improve onboarding after Autopilot. The new Company Portal experience is specific to supported APDP deployments.</p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

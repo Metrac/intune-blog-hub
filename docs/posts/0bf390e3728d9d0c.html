@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Intune Win32 app is pending. Which IME log do I open?</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>An Intune Win32 app is pending. Which IME log do I open?</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/intune-win32-app-pending-ime-logs/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Trace a pending Win32 app from its Intune assignment to AppWorkload.log and AppActionProcessor.log. Distinguish applicability, installation and detection.</p><p>A colleague clicks Install in Company Portal. The app stays pending. Before opening an IME log I ask for the app, the PC and the time of the click. With those three details I can separate that attempt from the rest.</p>
+<p>This walkthrough is for the <strong>Windows app (Win32)</strong> app type. You need read access to the app in Intune and to the logs on the affected Windows device. A Store app delivered through a different mechanism can leave a different trail. <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/troubleshoot-win32">Troubleshoot Win32 app installation</a></p>
+<h2 id="1-identify-the-installation-attempt">1. Identify the installation attempt</h2>
+<p>Go to <strong>Apps â Monitor â App install status</strong>. This is a useful starting point if all you have is a display name. Some names appear more than once in the demo tenant. Zero device failures on a row also leaves the question about one waiting PC open.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Intune App install status report with app name, platform, device failures and user failures." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Intune App install status report with app name, platform, device failures and user failures." decoding="async" fetchpriority="auto" src="assets/0bf390e3728d9d0c/img_0.webp"/></button><dialog aria-label="Intune App install status report with app name, platform, device failures and user failures." data-astro-cid-6xrz5jv3=""><img alt="Intune App install status report with app name, platform, device failures and user failures." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/0bf390e3728d9d0c/img_1.png"/></dialog></figure>
+<p><em>This is an app-level list. Open the particular app and find the device that raised the ticket.</em></p>
+<p>Under <strong>Apps â All apps</strong>, open that specific app. Check its type, assignment and <strong>Device install status</strong>. Record the device, the reported state and the app ID from the app link in the admin center. You want the GUID for this Intune app. With an <strong>Available</strong> assignment, record when the user requested the install. With <strong>Required</strong>, check when the device had a chance to process the assignment. <a href="https://learn.microsoft.com/en-us/intune/app-management/monitor-assignments">Monitor app information and assignments</a></p>
+<p>The assigned <strong>Cmtrace</strong> Win32 app in the demo tenant gives us a real starting point. Under <strong>Properties â Detection rules</strong> its summary reads <code>File C:\Windows\_Tools</code>. The app uses the system install context. You now have a particular location to compare with the detection entry in the log. <a href="/deploy-an-win32-app-with-intune-cmtrace/">Package CMTrace with Intune</a></p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Cmtrace Win32 app properties showing a manually configured file detection rule under C:\Windows\_Tools." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Cmtrace Win32 app properties showing a manually configured file detection rule under C:\Windows\_Tools." decoding="async" fetchpriority="auto" src="assets/0bf390e3728d9d0c/img_2.webp"/></button><dialog aria-label="Cmtrace Win32 app properties showing a manually configured file detection rule under C:\Windows\_Tools." data-astro-cid-6xrz5jv3=""><img alt="Cmtrace Win32 app properties showing a manually configured file detection rule under C:\Windows\_Tools." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/0bf390e3728d9d0c/img_3.png"/></dialog></figure>
+<p><em>The summary gives the path. Open the particular detection rule for its filename and condition.</em></p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The actual CMTrace overview shows five devices as not applicable and none pending. The later log timeline uses practice data." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The actual CMTrace overview shows five devices as not applicable and none pending. The later log timeline uses practice data." decoding="async" fetchpriority="auto" src="assets/0bf390e3728d9d0c/img_4.webp"/></button><dialog aria-label="The actual CMTrace overview shows five devices as not applicable and none pending. The later log timeline uses practice data." data-astro-cid-6xrz5jv3=""><img alt="The actual CMTrace overview shows five devices as not applicable and none pending. The later log timeline uses practice data." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/0bf390e3728d9d0c/img_5.png"/></dialog></figure>
+<p><em>The actual CMTrace overview shows five devices as not applicable and none pending. The later log timeline uses practice data.</em></p>
+<h2 id="2-search-two-ime-logs-for-the-app-id">2. Search two IME logs for the app ID</h2>
+<p>On the affected PC, open <code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs</code>. <code>AppWorkload.log</code> records Win32 app processing. <code>AppActionProcessor.log</code> covers applicability and detection checks. Microsoft lists both in the <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/management-extension-windows">Intune Management Extension log reference</a>.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>$logDir </span><span>=</span><span> 'C:\ProgramData\Microsoft\IntuneManagementExtension\Logs'</span></span>
+<span class="line"><span>$appId </span><span>=</span><span> Read-Host</span><span> 'Intune app ID'</span></span>
+<span class="line"><span>$logs </span><span>=</span><span> 'AppWorkload.log'</span><span>,</span><span> 'AppActionProcessor.log'</span><span> |</span></span>
+<span class="line"><span>    ForEach-Object</span><span> { </span><span>Join-Path</span><span> $logDir </span><span>$_</span><span> }</span></span>
+<span class="line"><span>Select-String</span><span> -</span><span>LiteralPath $logs </span><span>-</span><span>SimpleMatch $appId </span><span>-</span><span>Context </span><span>1</span><span>,</span><span>2</span></span></code></pre>
+<p>This reads the two current files. For an older attempt, check rotated logs as well. Compare the time zone in the ticket with the timestamps in the entries. The same GUID can appear in several evaluations in one day. Read the lines around the matching entry before assigning it to this install attempt.</p>
+<h2 id="3-find-out-how-far-this-pc-got">3. Find out how far this PC got</h2>
+<table>
+<thead>
+<tr>
+<th>What you find for this attempt</th>
+<th>Where to look next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neither file contains the app ID</td>
+<td>Confirm the app, device and time window. Check whether the user or device received the assignment and whether the IME has checked in since.</td>
+</tr>
+<tr>
+<td>The applicability check did not pass</td>
+<td>Compare the OS, architecture and configured requirements with this PC. At this point there may be no installer exit code to look up.</td>
+</tr>
+<tr>
+<td>The installer ran, then detection failed</td>
+<td>Record the exit code and time. Open the configured detection rule and check the exact path, version and user or system context.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, an installer might write a file to the user profile while the detection rule looks under <code>Program Files</code>. The installer can return success and the file can be present in the profile. Checking the path from the rule helps explain the result before you retry the installation.</p>
+<h2 id="4-give-the-next-technician-a-usable-handover">4. Give the next technician a usable handover</h2>
+<p>Iâd put the app ID, device, timestamp and the relevant lines from both files in the ticket. Say whether the installer started and whether the later detection check found its target. When logs contain usernames or internal paths, review them locally in <a href="https://learn.microsoft.com/en-us/intune/configmgr/core/support/cmtrace">CMTrace</a>. My <a href="/summary-of-the-intune-management-extension/">guide to the Intune Management Extension</a> covers the other files in that folder.</p>
+<h2 id="5-separate-a-successful-installer-from-an-unsuccessful-detection-check">5. Separate a successful installer from an unsuccessful detection check</h2>
+<p>The <a download="ime-timeline.zip" href="">practice download</a> contains six fictional observations in a CSV. These columns are a way to organise a ticket, not an IME export format. Two lines belong to a different app or another device. If you search only for âdetectionâ and take the final âpresentâ at face value you will declare the wrong PC healthy.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>.</span><span>/</span><span>Read-Timeline.ps1</span><span> -</span><span>Device PILOT</span><span>-</span><span>01</span><span> -</span><span>App Cmtrace</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The practice timeline shows exit code 0 followed by an absent detection target on the same PC." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The practice timeline shows exit code 0 followed by an absent detection target on the same PC." decoding="async" fetchpriority="auto" src="assets/0bf390e3728d9d0c/img_6.webp"/></button><dialog aria-label="The practice timeline shows exit code 0 followed by an absent detection target on the same PC." data-astro-cid-6xrz5jv3=""><img alt="The practice timeline shows exit code 0 followed by an absent detection target on the same PC." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/0bf390e3728d9d0c/img_7.png"/></dialog></figure>
+<p><em>09:02:06 and 09:02:08 are the same attempt. The second event explains why the installer exit code cannot settle the ticket.</em></p>
+<p>Read the four remaining events in order. The target is absent before installation. The installer exits with code 0 at 09:02:06. Two seconds later the checked target is still absent. For this exercise I would compare the rule with the actual installation path first. Run the command again for <code>PILOT-02</code>. Its target is present, but this file cannot tell you how that second PC installed the app.</p>
+<p>The timeline is useful for reading. To extract the two events you need in the ticket, save <code>Check-Attempt.ps1</code> beside the supplied <code>events.csv</code>. The sample timestamps are all from one day in HH:MM:SS format. The script expects one installation attempt for the same app on the same device.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>param</span><span>(</span></span>
+<span class="line"><span>    [</span><span>string</span><span>] $Device </span><span>=</span><span> 'PILOT-01'</span><span>,</span></span>
+<span class="line"><span>    [</span><span>string</span><span>] $App </span><span>=</span><span> 'Cmtrace'</span></span>
+<span class="line"><span>)</span></span>
+<span class="line"><span>$ErrorActionPreference</span><span> =</span><span> 'Stop'</span></span>
+<span class="line"><span>$events </span><span>=</span><span> @</span><span>(</span><span>Import-Csv</span><span> (</span><span>Join-Path</span><span> $PSScriptRoot</span><span> 'events.csv'</span><span>) </span><span>|</span></span>
+<span class="line"><span>    Where-Object</span><span> { </span><span>$_</span><span>.device </span><span>-eq</span><span> $Device </span><span>-and</span><span> $_</span><span>.app </span><span>-eq</span><span> $App } </span><span>|</span></span>
+<span class="line"><span>    Sort-Object</span><span> time)</span></span>
+<span class="line"><span>$installs </span><span>=</span><span> @</span><span>($events </span><span>|</span><span> Where-Object</span><span> stage </span><span>-eq</span><span> 'install'</span><span>)</span></span>
+<span class="line"><span>if</span><span> ($installs.Count </span><span>-ne</span><span> 1</span><span>) {</span></span>
+<span class="line"><span>    throw</span><span> "Expected one installer event for </span><span>$Device</span><span> and </span><span>$App</span><span>. Found </span><span>$</span><span>(</span><span>$installs.Count</span><span>)</span><span>."</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>$install </span><span>=</span><span> $installs[</span><span>0</span><span>]</span></span>
+<span class="line"><span>$after </span><span>=</span><span> @</span><span>($events </span><span>|</span><span> Where-Object</span><span> {</span></span>
+<span class="line"><span>    $_</span><span>.stage </span><span>-eq</span><span> 'detection-after'</span><span> -and</span><span> $_</span><span>.time </span><span>-gt</span><span> $install.time</span></span>
+<span class="line"><span>})</span></span>
+<span class="line"><span>if</span><span> ($after.Count </span><span>-ne</span><span> 1</span><span>) { </span><span>throw</span><span> 'Post-install detection is missing or ambiguous.'</span><span> }</span></span>
+<span class="line"><span>[</span><span>pscustomobject</span><span>]</span><span>@</span><span>{</span></span>
+<span class="line"><span>    Device </span><span>=</span><span> $Device</span></span>
+<span class="line"><span>    App </span><span>=</span><span> $App</span></span>
+<span class="line"><span>    Installer </span><span>=</span><span> $install.detail</span></span>
+<span class="line"><span>    Detection </span><span>=</span><span> $after[</span><span>0</span><span>].detail</span></span>
+<span class="line"><span>    CheckedAt </span><span>=</span><span> $after[</span><span>0</span><span>].time</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p><code>./Check-Attempt.ps1</code> returns <code>exit 0</code>, <code>absent</code> and <code>09:02:08</code>. Run <code>./Check-Attempt.ps1 -Device PILOT-02</code> and it stops because it finds zero installer events. The positive detection on that second PC tells you nothing about the installation on PILOT-01. Use full dated timestamps when real logs cross midnight.</p>
+<h2 id="6-what-to-check-on-a-real-pc-after-exit-code-0">6. What to check on a real PC after exit code 0</h2>
+<p>Read the exact path, filename and comparison in the detection rule. âFile existsâ and âFile version at least Xâ can produce different answers for the same file. Check whether the package installs as the user or as System. Running it successfully under your own profile answers a different question from the one Intune asked for the assigned system installation. Microsoft documents the available <a href="https://learn.microsoft.com/en-us/intune/intune-service/apps/apps-win32-add">Win32 detection rules</a>.</p>
+<p>In the ticket, record the app ID, device, time window and time zone, the rule and the last observation supported by the logs. If that window contains no installer invocation, leave the exit code empty. The next technician can compare the same point after changing a package. I would save the original evidence before initiating another sync or installation.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>Before changing a detection rule for every machine, try the check on the PC that produced those entries. You then have a concrete way to tell whether the proposed fix addresses the original ticket.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

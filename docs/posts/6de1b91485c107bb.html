@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match AVD session hosts to Intune compliance with PowerShell</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>Match AVD session hosts to Intune compliance with PowerShell</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/intune-avd-session-host-compliance-report/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Join an Azure Virtual Desktop host list to Intune by Entra device ID. Run the PowerShell sample and keep missing or duplicate matches visible.</p><p>Four AVD hosts in the pool, one unambiguous Intune match. A report that starts with Intune can lose hosts that never matched. I start with the pool and keep a row for each host. My <a href="/mastering-intune-reporting-and-analytics/">Intune reporting guide</a> covers the device side.</p>
+<p>For this you need the host list for one pool, read access to Intune device data and PowerShell. To try it locally, download the <a download="avd-compliance-example.zip" href="">two sample CSVs and the script</a>. They contain four fictional hosts, including the awkward cases.</p>
+<h2 id="1-start-with-the-session-hosts-in-one-pool">1. Start with the session hosts in one pool</h2>
+<p>In Azure, open <strong>Azure Virtual Desktop â Host pools</strong>, select your pool and open <strong>Session hosts</strong>. Those are the machines you want to account for. If you already have an authenticated Az PowerShell session, you can list their names with the following command. <a href="https://learn.microsoft.com/en-us/powershell/module/az.desktopvirtualization/get-azwvdsessionhost">Get-AzWvdSessionHost</a></p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>Get-AzWvdSessionHost</span><span> -</span><span>ResourceGroupName </span><span>'rg-avd'</span><span> -</span><span>HostPoolName </span><span>'pool-finance'</span><span> |</span></span>
+<span class="line"><span>    Select-Object</span><span> -</span><span>ExpandProperty Name</span></span></code></pre>
+<p>Create <code>hosts.csv</code> with two columns, <code>SessionHost,EntraDeviceId</code>. For a pilot pool you can verify the second value on each joined host with <code>dsregcmd /status</code>. Copy <code>DeviceId</code> from <strong>Device Details</strong> and record the host name beside it. Leave the field empty if you cannot verify it. The Azure VM resource ID and Intuneâs own record ID identify different things. <a href="https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-device-dsregcmd">Read the dsregcmd output</a></p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The lab report menu lists Device compliance alongside compliance trends and settings reports." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The lab report menu lists Device compliance alongside compliance trends and settings reports." decoding="async" fetchpriority="auto" src="assets/6de1b91485c107bb/img_0.webp"/></button><dialog aria-label="The lab report menu lists Device compliance alongside compliance trends and settings reports." data-astro-cid-6xrz5jv3=""><img alt="The lab report menu lists Device compliance alongside compliance trends and settings reports." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/6de1b91485c107bb/img_1.png"/></dialog></figure>
+<p><em>The lab report menu lists Device compliance alongside compliance trends and settings reports.</em></p>
+<h2 id="2-get-the-same-device-identifier-from-intune">2. Get the same device identifier from Intune</h2>
+<p>Go to <strong>Reports â Device compliance â Reports â Device compliance</strong>. The report in the screenshot shows the device name, compliance status and operating system. Keep one known host in mind. You will use it to check the finished report.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Device compliance report filters and default columns in the Intune admin center." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Device compliance report filters and default columns in the Intune admin center." decoding="async" fetchpriority="auto" src="assets/6de1b91485c107bb/img_2.webp"/></button><dialog aria-label="Device compliance report filters and default columns in the Intune admin center." data-astro-cid-6xrz5jv3=""><img alt="Device compliance report filters and default columns in the Intune admin center." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/6de1b91485c107bb/img_3.png"/></dialog></figure>
+<p><em>Device name is visible in the default report. Microsoft Graph supplies the Entra device ID for the join.</em></p>
+<p>The second input, <code>intune.csv</code>, needs four columns. With the Microsoft Graph PowerShell module installed and approved read access, export them as shown below. I keep <code>LastSyncDateTime</code> so the person reading the report knows how fresh the device record is. <a href="https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-manageddevice?view=graph-rest-1.0">Managed device fields</a> Â· <a href="https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-list?view=graph-rest-1.0">Permission to list managed devices</a></p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>Connect-MgGraph</span><span> -</span><span>Scopes </span><span>'DeviceManagementManagedDevices.Read.All'</span></span>
+<span class="line"><span>$fields </span><span>=</span><span> 'DeviceName'</span><span>,</span><span> 'AzureADDeviceId'</span><span>,</span><span> 'ComplianceState'</span><span>,</span><span> 'LastSyncDateTime'</span></span>
+<span class="line"><span>Get-MgDeviceManagementManagedDevice</span><span> -</span><span>All </span><span>-</span><span>Property $fields </span><span>|</span></span>
+<span class="line"><span>    Select-Object</span><span> -</span><span>Property $fields </span><span>|</span></span>
+<span class="line"><span>    Export-Csv</span><span> .</span><span>/</span><span>intune.csv </span><span>-</span><span>NoTypeInformation</span></span></code></pre>
+<h2 id="3-run-the-join-and-keep-every-host">3. Run the join and keep every host</h2>
+<p>Unzip the download, open PowerShell in that folder and run the first line. The second saves the same objects as CSV, including the device name and last sync. Both commands read the inputs without changing them.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>.</span><span>/</span><span>Join-HostCompliance.ps1</span><span> |</span><span> Format-Table</span><span> SessionHost</span><span>,</span><span> Match</span><span>,</span><span> ComplianceState</span></span>
+<span class="line"><span>.</span><span>/</span><span>Join-HostCompliance.ps1</span><span> |</span><span> Export-Csv</span><span> .</span><span>/</span><span>host</span><span>-</span><span>compliance.csv </span><span>-</span><span>NoTypeInformation</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: PowerShell sample output with four AVD session hosts and one matched compliance record." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="PowerShell sample output with four AVD session hosts and one matched compliance record." decoding="async" fetchpriority="auto" src="assets/6de1b91485c107bb/img_4.webp"/></button><dialog aria-label="PowerShell sample output with four AVD session hosts and one matched compliance record." data-astro-cid-6xrz5jv3=""><img alt="PowerShell sample output with four AVD session hosts and one matched compliance record." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/6de1b91485c107bb/img_5.png"/></dialog></figure>
+<p><em>Local run with the sample files. Three hosts have an empty compliance field for three different reasons.</em></p>
+<p><code>avd-01</code> matches one Intune record. <code>avd-02</code> has an ID, but there is no corresponding row in the export. For <code>avd-03</code>, two Intune records have the same ID. The script leaves the decision open. <code>avd-04</code> has no verified ID on the host side. Each empty cell now tells the help desk where to look next.</p>
+<p>Here is the entire script that produces the <code>Match</code> column. Save it as <code>Join-HostCompliance.ps1</code> next to <code>hosts.csv</code> and <code>intune.csv</code>. The first loop counts how often a host ID occurs in the pool. The second keeps every Intune row for each ID.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>[</span><span>CmdletBinding</span><span>()]</span></span>
+<span class="line"><span>param</span><span>(</span></span>
+<span class="line"><span>    [</span><span>string</span><span>] $HostsCsv </span><span>=</span><span> (</span><span>Join-Path</span><span> $PSScriptRoot</span><span> 'hosts.csv'</span><span>)</span><span>,</span></span>
+<span class="line"><span>    [</span><span>string</span><span>] $DevicesCsv </span><span>=</span><span> (</span><span>Join-Path</span><span> $PSScriptRoot</span><span> 'intune.csv'</span><span>)</span></span>
+<span class="line"><span>)</span></span>
+<span class="line"></span>
+<span class="line"><span>$ErrorActionPreference</span><span> =</span><span> 'Stop'</span></span>
+<span class="line"><span>function</span><span> Get-DeviceKey</span><span>([</span><span>string</span><span>] $Value) {</span></span>
+<span class="line"><span>    $id </span><span>=</span><span> [</span><span>guid</span><span>]::Empty</span></span>
+<span class="line"><span>    if</span><span> ([</span><span>guid</span><span>]::TryParse($Value</span><span>,</span><span> [</span><span>ref</span><span>]$id) </span><span>-and</span><span> $id </span><span>-ne</span><span> [</span><span>guid</span><span>]::Empty) { $id.ToString() }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>function</span><span> Read-Table</span><span>([</span><span>string</span><span>] $Path</span><span>,</span><span> [</span><span>string</span><span>[]] $Columns) {</span></span>
+<span class="line"><span>    $rows </span><span>=</span><span> @</span><span>(</span><span>Import-Csv</span><span> -</span><span>LiteralPath $Path)</span></span>
+<span class="line"><span>    if</span><span> (</span><span>-not</span><span> $rows.Count) { </span><span>throw</span><span> "No data rows in </span><span>$Path</span><span>"</span><span> }</span></span>
+<span class="line"><span>    foreach</span><span> ($column </span><span>in</span><span> $Columns) {</span></span>
+<span class="line"><span>        if</span><span> ($column </span><span>-notin</span><span> $rows[</span><span>0</span><span>].PSObject.Properties.Name) { </span><span>throw</span><span> "Missing column '</span><span>$column</span><span>' in </span><span>$Path</span><span>"</span><span> }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    $rows</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>$hostsInPool </span><span>=</span><span> @</span><span>(</span><span>Read-Table</span><span> $HostsCsv </span><span>@</span><span>(</span><span>'SessionHost'</span><span>,</span><span> 'EntraDeviceId'</span><span>))</span></span>
+<span class="line"><span>$devices </span><span>=</span><span> @</span><span>(</span><span>Read-Table</span><span> $DevicesCsv </span><span>@</span><span>(</span><span>'DeviceName'</span><span>,</span><span> 'AzureADDeviceId'</span><span>,</span><span> 'ComplianceState'</span><span>,</span><span> 'LastSyncDateTime'</span><span>))</span></span>
+<span class="line"><span>$hostKeys </span><span>=</span><span> @</span><span>{}</span></span>
+<span class="line"><span>$deviceRows </span><span>=</span><span> @</span><span>{}</span></span>
+<span class="line"><span>foreach</span><span> ($row </span><span>in</span><span> $hostsInPool) {</span></span>
+<span class="line"><span>    $key </span><span>=</span><span> Get-DeviceKey</span><span> $row.EntraDeviceId</span></span>
+<span class="line"><span>    if</span><span> ($key) { $hostKeys[$key] </span><span>=</span><span> 1</span><span> +</span><span> [</span><span>int</span><span>]$hostKeys[$key] }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>foreach</span><span> ($device </span><span>in</span><span> $devices) {</span></span>
+<span class="line"><span>    $key </span><span>=</span><span> Get-DeviceKey</span><span> $device.AzureADDeviceId</span></span>
+<span class="line"><span>    if</span><span> ($key) { $deviceRows[$key] </span><span>=</span><span> @</span><span>($deviceRows[$key] </span><span>|</span><span> Where-Object</span><span> { </span><span>$_</span><span> }) </span><span>+</span><span> @</span><span>($device) }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>foreach</span><span> ($row </span><span>in</span><span> $hostsInPool) {</span></span>
+<span class="line"><span>    $key </span><span>=</span><span> Get-DeviceKey</span><span> $row.EntraDeviceId</span></span>
+<span class="line"><span>    $device </span><span>=</span><span> $null</span></span>
+<span class="line"><span>    $match </span><span>=</span><span> if</span><span> (</span><span>-not</span><span> $key) { </span><span>'Missing or invalid ID'</span><span> }</span></span>
+<span class="line"><span>        elseif</span><span> ($hostKeys[$key] </span><span>-gt</span><span> 1</span><span>) { </span><span>'Shared host ID'</span><span> }</span></span>
+<span class="line"><span>        elseif</span><span> (</span><span>-not</span><span> $deviceRows.ContainsKey($key)) { </span><span>'No Intune match'</span><span> }</span></span>
+<span class="line"><span>        elseif</span><span> ($deviceRows[$key].Count </span><span>-gt</span><span> 1</span><span>) { </span><span>'Multiple Intune rows'</span><span> }</span></span>
+<span class="line"><span>        else</span><span> { $device </span><span>=</span><span> $deviceRows[$key][</span><span>0</span><span>]; </span><span>'Matched'</span><span> }</span></span>
+<span class="line"><span>    [</span><span>pscustomobject</span><span>]</span><span>@</span><span>{</span></span>
+<span class="line"><span>        SessionHost </span><span>=</span><span> $row.SessionHost</span></span>
+<span class="line"><span>        Match </span><span>=</span><span> $match</span></span>
+<span class="line"><span>        DeviceName </span><span>=</span><span> $device.DeviceName</span></span>
+<span class="line"><span>        ComplianceState </span><span>=</span><span> $device.ComplianceState</span></span>
+<span class="line"><span>        LastSyncDateTime </span><span>=</span><span> $device.LastSyncDateTime</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>Try this in a copy of the CSVs. Give the second host the same Entra ID as the first. <strong>Both</strong> rows should now say <code>Shared host ID</code>. If only the second one is flagged, the result depends on the order of the export.</p>
+<h2 id="4-check-the-first-real-row-against-intune">4. Check the first real row against Intune</h2>
+<p>Replace the two example files with your exports. Count the hosts first. Pick one matched device and compare its state and last sync with the device record in Intune. For duplicate rows, review the enrollment history. For a missing ID, go back to the host. A stale sync or an <code>unknown</code> compliance state from Intune should remain visible to the reader.</p>
+<h2 id="5-decide-what-to-report-for-four-hosts-and-one-result">5. Decide what to report for four hosts and one result</h2>
+<p>What would you tell operations if the only populated cell said âcompliantâ? We have one confirmed compliant host. We can also match only one of the four inventory entries. Those are two separate facts worth handing over. Filtering out blank cells in Excel removes exactly the three records someone still needs to investigate.</p>
+<p>Unzip the <a download="avd-check.zip" href="">coverage example</a>. It includes the two CSV files, the join script and a counting check. Run this from the extracted directory:</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>.</span><span>/</span><span>Test-HostCoverage.ps1</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The script counts four hosts, one unique match and three mappings to review." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The script counts four hosts, one unique match and three mappings to review." decoding="async" fetchpriority="auto" src="assets/6de1b91485c107bb/img_6.webp"/></button><dialog aria-label="The script counts four hosts, one unique match and three mappings to review." data-astro-cid-6xrz5jv3=""><img alt="The script counts four hosts, one unique match and three mappings to review." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/6de1b91485c107bb/img_7.png"/></dialog></figure>
+<p><em>For reporting, 1/4 is the match coverage. The other three hosts still have no verified compliance state.</em></p>
+<p><code>InventoryHosts</code> comes from the host list. <code>UniqueMatches</code> counts unambiguous records regardless of their reported compliance state. With the supplied files the match coverage is 25%. The other three rows stay in the report. The counting check stops if the number of result rows differs from the host inventory.</p>
+<h2 id="6-reproduce-the-case-that-a-tidy-export-hides">6. Reproduce the case that a tidy export hides</h2>
+<p>Make a second copy of the example directory. In its <code>hosts.csv</code>, give the last host the same Entra ID as the first one, then run the join again. Look for <code>Shared host ID</code>. These two entries are ambiguous on the <strong>host side</strong>. The original <code>Multiple Intune rows</code> case was ambiguous on the <strong>Intune side</strong>. Both leave compliance empty. Their different reasons tell you which inventory to investigate.</p>
+<p>For a real monthly report I would record both export dates next to the pool name. Verify the identity again after a host has been rebuilt and compare its last Intune sync with the export date. A unique match can still hold an old device state. Agree with operations how old a record can be before it needs a flag, and count those records separately. You can then explain whether a change came from better device compliance or simply from better matching.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>When I hand this to the operations team, Iâd leave <code>Match</code> right next to <code>ComplianceState</code>. The person opening the CSV can then tell which host actually needs a second look.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

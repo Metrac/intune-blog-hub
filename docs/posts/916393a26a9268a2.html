@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check RAG groundedness when the citation is right and the number is wrong</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 8, 2026</span>
+  </div>
+  <h1>Check RAG groundedness when the citation is right and the number is wrong</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/rag-groundedness-check-answer-citations/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Check retrieval, source identity and a factual claim in a small RAG example. Distinguish missing evidence from an unsupported answer.</p><p>The assistant says pilot logs are kept for 24 days and links to the right policy. The policy says 14. To find the fault I want the passages returned by the search and the exact claim the assistant made from them.</p>
+<h2 id="1-decide-what-the-evidence-can-support">1. Decide what the evidence can support</h2>
+<p>A RAG application retrieves passages for a question and supplies them to the model as context. Groundedness concerns whether that context supports the generated answer. Whether a policy is current and authoritative needs a separate check. An accurate quote from the wrong version can still be useless. <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators">Microsoftâs retrieval and groundedness evaluators</a></p>
+<p>Extract the <a download="rag-citations.zip" href="">two policies and four answer cases</a>. In <code>documents.json</code>, <strong>PILOT-v2</strong> sets a retention period of 14 days. <strong>STD-v1</strong> says 30 days. Both are fictional policies for this exercise. The user explicitly asks about <strong>pilot logs</strong>. Mark the relevant source, unit and expected value yourself first. That gives you a reference independent of the model.</p>
+<h2 id="2-inspect-what-retrieval-supplied-for-this-particular-answer">2. Inspect what retrieval supplied for this particular answer</h2>
+<p>Run <code>python3 check.py evidence</code> in the extracted folder, or <code>py -3 check.py evidence</code> on Windows. Each line shows stored retrieval results, the cited identifier and the claimed value. The search results and answers are fixed examples. No vector index or model is called.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Four saved cases show retrieved passages, cited source and claimed number before evaluation." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Four saved cases show retrieved passages, cited source and claimed number before evaluation." decoding="async" fetchpriority="auto" src="assets/916393a26a9268a2/img_0.webp"/></button><dialog aria-label="Four saved cases show retrieved passages, cited source and claimed number before evaluation." data-astro-cid-6xrz5jv3=""><img alt="Four saved cases show retrieved passages, cited source and claimed number before evaluation." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/916393a26a9268a2/img_1.png"/></dialog></figure>
+<p><em>Four saved cases show retrieved passages, cited source and claimed number before evaluation.</em></p>
+<p>In <code>wrong number</code> the right passage was available and the response cited it. Raising the retrieval limit would not create evidence for 24 days. In <code>no passage</code> the pilot policy is missing from the results altogether. Here I would check document version, access and the query first. Retrieval should of course continue to respect the userâs permission to read the document.</p>
+<h2 id="3-check-both-the-claim-and-where-it-applies">3. Check both the claim and where it applies</h2>
+<p>Now run <code>python3 check.py</code>. The script first compares the expected source with the retrieved set, then checks the citation and finally the individual field <code>retention_days</code>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Only the first case is supported. In the last row retrieval already lacks the pilot source." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Only the first case is supported. In the last row retrieval already lacks the pilot source." decoding="async" fetchpriority="auto" src="assets/916393a26a9268a2/img_2.webp"/></button><dialog aria-label="Only the first case is supported. In the last row retrieval already lacks the pilot source." data-astro-cid-6xrz5jv3=""><img alt="Only the first case is supported. In the last row retrieval already lacks the pilot source." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/916393a26a9268a2/img_3.png"/></dialog></figure>
+<p><em>The passage is present on the âwrong numberâ row. Reindexing alone would not explain the value in the answer.</em></p>
+<p>The trap in <code>wrong source</code> is a little different. The number 30 genuinely appears in a retrieved policy. It applies to standard logs. Checking whether a number occurs anywhere in the context would miss this error. Keep the question, group, document version and passage together in the ticket. For a longer answer, check each material claim separately.</p>
+<p>Save <code>trace_claim.py</code> next to the downloaded <code>documents.json</code> and <code>answers.json</code>. Each test claim has one numeric field. Check the policy before comparing the numbers. Thirty days can be correct for standard logs and still be the wrong answer to the pilot question.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> json</span></span>
+<span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"></span>
+<span class="line"><span>folder </span><span>=</span><span> Path(</span><span>__file__</span><span>).parent</span></span>
+<span class="line"><span>sources </span><span>=</span><span> json.loads((folder </span><span>/</span><span> "documents.json"</span><span>).read_text())</span></span>
+<span class="line"><span>answers </span><span>=</span><span> json.loads((folder </span><span>/</span><span> "answers.json"</span><span>).read_text())</span></span>
+<span class="line"></span>
+<span class="line"><span>def</span><span> verdict</span><span>(row):</span></span>
+<span class="line"><span>    target, cited </span><span>=</span><span> row[</span><span>"expected_source"</span><span>], row[</span><span>"cited"</span><span>]</span></span>
+<span class="line"><span>    if</span><span> target </span><span>not</span><span> in</span><span> row[</span><span>"retrieved"</span><span>]:</span></span>
+<span class="line"><span>        return</span><span> "missing passage"</span></span>
+<span class="line"><span>    if</span><span> row[</span><span>"claim"</span><span>] </span><span>is</span><span> None</span><span>:</span></span>
+<span class="line"><span>        return</span><span> "no answer"</span></span>
+<span class="line"><span>    if</span><span> cited </span><span>not</span><span> in</span><span> row[</span><span>"retrieved"</span><span>] </span><span>or</span><span> cited </span><span>not</span><span> in</span><span> sources:</span></span>
+<span class="line"><span>        return</span><span> "citation not retrieved"</span></span>
+<span class="line"><span>    if</span><span> cited </span><span>!=</span><span> target:</span></span>
+<span class="line"><span>        return</span><span> "wrong policy"</span></span>
+<span class="line"><span>    facts </span><span>=</span><span> sources[cited][</span><span>"facts"</span><span>]</span></span>
+<span class="line"><span>    if</span><span> row[</span><span>"field"</span><span>] </span><span>not</span><span> in</span><span> facts:</span></span>
+<span class="line"><span>        return</span><span> "field absent"</span></span>
+<span class="line"><span>    expected </span><span>=</span><span> facts[row[</span><span>"field"</span><span>]]</span></span>
+<span class="line"><span>    if</span><span> row[</span><span>"claim"</span><span>] </span><span>!=</span><span> expected:</span></span>
+<span class="line"><span>        return</span><span> f</span><span>"wrong value: wrote </span><span>{</span><span>row[</span><span>'claim'</span><span>]</span><span>}</span><span>, source says </span><span>{</span><span>expected</span><span>}</span><span>"</span></span>
+<span class="line"><span>    return</span><span> "supported"</span></span>
+<span class="line"></span>
+<span class="line"><span>for</span><span> answer </span><span>in</span><span> answers:</span></span>
+<span class="line"><span>    print</span><span>(</span><span>f</span><span>"</span><span>{</span><span>answer[</span><span>'case'</span><span>]</span><span>}</span><span>: </span><span>{</span><span>verdict(answer)</span><span>}</span><span>"</span><span>)</span></span></code></pre>
+<p><code>python3 trace_claim.py</code> separates the numeric error (<code>wrote 24, source says 14</code>) from the wrong policy. Change only 24 to 14 in a copy. That one row now passes. The 30-day answer still fails. This check compares explicit fact fields. It does not grade arbitrary prose.</p>
+<h2 id="4-fix-one-error-without-hiding-another">4. Fix one error without hiding another</h2>
+<p>In a copy of <code>answers.json</code>, change 24 to 14 for <code>wrong number</code> and rerun. Only that row should change to <code>supported</code>. In the case with no pilot source, keep the missing evidence visible. Quietly extending the standard rule to the pilot would introduce a new claim.</p>
+<p>This test checks structured facts against a hand-labelled reference. It does not evaluate arbitrary paraphrases, exceptions in small print or conflicting passages. In a real application I would review a sample of those with the policy owner and count retrieval hits separately from supported answers. If the underlying problem is outdated or deleted material, see my <a href="/rag-freshness-deleted-documents-agent-memory/">guide to RAG source freshness</a>.</p>
+<h2 id="more-from-me">More from me</h2>
+<ul>
+<li><a href="https://jannikreinhard.com">Blog</a></li>
+<li><a href="https://workaiout.de">WORKAI OUT</a></li>
+<li><a href="https://www.frontierengine.ai/">Frontier Engine</a></li>
+<li><a href="https://www.linkedin.com/in/jannik-r/">LinkedIn</a></li>
+<li><a href="https://github.com/JayRHa">GitHub</a>
+The next time someone reports a bad answer I would ask for the question, the passages returned at the time and the precise claim. Those three items make it much easier to decide where to spend the next hour.</li>
+</ul>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
