@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programmatic tool calling with MCP: Build a deployment dashboard</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 11, 2026</span>
+  </div>
+  <h1>Programmatic tool calling with MCP: Build a deployment dashboard</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/programmatic-tool-calling-mcp-dashboard/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Call MCP tools from Python, join paginated results and build a deployment dashboard. Measure how many tokens a model would receive from each approach.</p><p>For a shift handover I want two things from an application deployment report: which app has the most failed installations, and which team owns it? A chat assistant could read all 240 installation events. The dashboard below answers the question in three rows. The VPN Client accounts for twelve of the eighteen failures. Connectivity owns it.</p>
+<p>The installations are synthetic. The path from the MCP server to the browser is real and runs locally. You can switch deployment rings, repeat the tool call in a terminal and measure how much data would reach a model.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The running dashboard shows 240 installations across all rings. VPN Client has twelve failures, Document Reader four and Meeting Add-in two." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The running dashboard shows 240 installations across all rings. VPN Client has twelve failures, Document Reader four and Meeting Add-in two." decoding="async" fetchpriority="auto" src="assets/f0eaa5c4e993918c/img_0.webp"/></button><dialog aria-label="The running dashboard shows 240 installations across all rings. VPN Client has twelve failures, Document Reader four and Meeting Add-in two." data-astro-cid-6xrz5jv3=""><img alt="The running dashboard shows 240 installations across all rings. VPN Client has twelve failures, Document Reader four and Meeting Add-in two." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/f0eaa5c4e993918c/img_1.png"/></dialog></figure>
+<h2 id="1-decide-who-runs-the-loop">1. Decide who runs the loop</h2>
+<p>MCP stands for <em>Model Context Protocol</em>. A <strong>server</strong> describes its tools and the arguments they accept. A <strong>client</strong> connects to that server and calls a tool by name. A chat application can be the client. Here the client is a Python program. <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">MCP tools specification</a></p>
+<p>In a typical chat workflow the model selects a tool and proposes arguments. The host executes the call and feeds the result back to the model. Fetching the next page or looking up an app name can take another model turn. The context cost depends on what the host actually includes.</p>
+<p>With <strong>programmatic tool calling</strong>, code drives those calls. It can join results, apply a filter or stop early. In an agent workflow, the model can write a short program and let a constrained runtime execute it. The model then receives the return value. For a dashboard you can write that program yourself. Our dashboard runs the whole data path without a model or an API key.</p>
+<table>
+<thead>
+<tr>
+<th>What the report needs</th>
+<th>What handles it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Display names and the team responsible for each app</td>
+<td>The <code>list_apps</code> MCP tool</td>
+</tr>
+<tr>
+<td>Pages of installations for one deployment ring</td>
+<td>The <code>list_installations</code> MCP tool</td>
+</tr>
+<tr>
+<td>Join on app ID, count failures and sort the rows</td>
+<td>Python in the backend</td>
+</tr>
+<tr>
+<td>Select the ring and render the result</td>
+<td>The browser calling <code>/api/overview</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python</span><span> -m</span><span> venv</span><span> .venv</span></span></code></pre>
+<p>Activate the environment with <code>source .venv/bin/activate</code> on macOS or Linux, or <code>.\.venv\Scripts\Activate.ps1</code> in Windows PowerShell. Use <code>python3</code> to create the environment if that is how your system names the interpreter.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python</span><span> -m</span><span> pip</span><span> install</span><span> -r</span><span> requirements.txt</span></span>
+<span class="line"><span>python</span><span> report.py</span><span> --tools</span></span>
+<span class="line"><span>python</span><span> probe.py</span></span></code></pre>
+<p>The first command after installation prints the tool names and their input schemas. For <code>list_installations</code>, the allowed <code>ring</code> values are <code>all</code>, <code>pilot</code> and <code>broad</code>. The <code>offset</code> is an integer. The other tool, <code>list_apps</code>, takes no arguments. The client discovers these contracts through <code>tools/list</code>. It uses <code>tools/call</code> to send a name and a set of arguments.</p>
+<p>Here is the complete <code>probe.py</code>. The <code>SERVER</code> configuration in the supplied <code>report.py</code> starts <code>server.py</code> with the same Python interpreter. The transport is <em>stdio</em>: client and server exchange protocol messages through the child processâs standard input and output. There is no separate service to start.</p>
+<p>This is the connection configuration in <code>report.py</code>:</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> sys</span></span>
+<span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"><span>from</span><span> mcp </span><span>import</span><span> StdioServerParameters</span></span>
+<span class="line"></span>
+<span class="line"><span>SERVER</span><span> =</span><span> StdioServerParameters(</span></span>
+<span class="line"><span>    command</span><span>=</span><span>sys.executable,</span></span>
+<span class="line"><span>    args</span><span>=</span><span>[</span><span>str</span><span>(Path(</span><span>__file__</span><span>).with_name(</span><span>"server.py"</span><span>).resolve())],</span></span>
+<span class="line"><span>)</span></span></code></pre>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> asyncio</span></span>
+<span class="line"></span>
+<span class="line"><span>from</span><span> mcp </span><span>import</span><span> Client</span></span>
+<span class="line"></span>
+<span class="line"><span>from</span><span> report </span><span>import</span><span> SERVER</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span>async</span><span> def</span><span> main</span><span>():</span></span>
+<span class="line"><span>    async</span><span> with</span><span> Client(</span><span>SERVER</span><span>, </span><span>read_timeout_seconds</span><span>=</span><span>10</span><span>) </span><span>as</span><span> client:</span></span>
+<span class="line"><span>        reply </span><span>=</span><span> await</span><span> client.call_tool(</span></span>
+<span class="line"><span>            "list_installations"</span><span>, {</span><span>"ring"</span><span>: </span><span>"all"</span><span>, </span><span>"offset"</span><span>: </span><span>0</span><span>}</span></span>
+<span class="line"><span>        )</span></span>
+<span class="line"><span>        if</span><span> reply.is_error </span><span>or</span><span> not</span><span> isinstance</span><span>(reply.structured_content, </span><span>dict</span><span>):</span></span>
+<span class="line"><span>            raise</span><span> RuntimeError</span><span>(</span><span>"list_installations did not return a data page"</span><span>)</span></span>
+<span class="line"><span>        page </span><span>=</span><span> reply.structured_content</span></span>
+<span class="line"><span>        print</span><span>(</span><span>len</span><span>(page[</span><span>"rows"</span><span>]), page[</span><span>"next_offset"</span><span>])</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span>if</span><span> __name__</span><span> ==</span><span> "__main__"</span><span>:</span></span>
+<span class="line"><span>    asyncio.run(main())</span></span></code></pre>
+<p>You should see <strong><code>40 40</code></strong>. The first number is the size of the first data page. The second is the offset to pass on the next call. That offset is part of this toolâs output contract. MCPâs cursor for paging through a large <em>catalog of tool definitions</em> is a separate mechanism. This particular server returns structured data. Check the output contract before assuming another server exposes a field called <code>rows</code>.</p>
+<p>The <code>collect</code> function in <code>report.py</code> fetches the app catalog <strong>once</strong>. It then reads the installation pages and keeps two counters per app. For all rings that takes one catalog call and six pages of 40 events each. Device IDs and installer messages stay out of the report sent to the browser.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>async</span><span> def</span><span> collect</span><span>(client, ring</span><span>=</span><span>"all"</span><span>, observe</span><span>=</span><span>None</span><span>):</span></span>
+<span class="line"><span>    catalog </span><span>=</span><span> await</span><span> call(client, </span><span>"list_apps"</span><span>, {})</span></span>
+<span class="line"><span>    if</span><span> observe:</span></span>
+<span class="line"><span>        observe(catalog)</span></span>
+<span class="line"><span>    apps </span><span>=</span><span> {</span></span>
+<span class="line"><span>        a[</span><span>"id"</span><span>]: {</span><span>"name"</span><span>: a[</span><span>"name"</span><span>], </span><span>"team"</span><span>: a[</span><span>"team"</span><span>], </span><span>"total"</span><span>: </span><span>0</span><span>, </span><span>"failed"</span><span>: </span><span>0</span><span>}</span></span>
+<span class="line"><span>        for</span><span> a </span><span>in</span><span> catalog[</span><span>"apps"</span><span>]</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    offset </span><span>=</span><span> 0</span></span>
+<span class="line"><span>    while</span><span> True</span><span>:</span></span>
+<span class="line"><span>        page </span><span>=</span><span> await</span><span> call(client, </span><span>"list_installations"</span><span>, {</span><span>"ring"</span><span>: ring, </span><span>"offset"</span><span>: offset})</span></span>
+<span class="line"><span>        if</span><span> observe:</span></span>
+<span class="line"><span>            observe(page)</span></span>
+<span class="line"><span>        for</span><span> event </span><span>in</span><span> page[</span><span>"rows"</span><span>]:</span></span>
+<span class="line"><span>            app </span><span>=</span><span> apps[event[</span><span>"app_id"</span><span>]]</span></span>
+<span class="line"><span>            app[</span><span>"total"</span><span>] </span><span>+=</span><span> 1</span></span>
+<span class="line"><span>            if</span><span> event[</span><span>"status"</span><span>] </span><span>==</span><span> "failed"</span><span>:</span></span>
+<span class="line"><span>                app[</span><span>"failed"</span><span>] </span><span>+=</span><span> 1</span></span>
+<span class="line"><span>        following </span><span>=</span><span> page[</span><span>"next_offset"</span><span>]</span></span>
+<span class="line"><span>        if</span><span> following </span><span>is</span><span> None</span><span>:</span></span>
+<span class="line"><span>            break</span></span>
+<span class="line"><span>        if</span><span> following </span><span>&lt;=</span><span> offset:</span></span>
+<span class="line"><span>            raise</span><span> ValueError</span><span>(</span><span>"The server returned a non-advancing offset"</span><span>)</span></span>
+<span class="line"><span>        offset </span><span>=</span><span> following</span></span>
+<span class="line"><span>    ranked </span><span>=</span><span> sorted</span><span>(apps.values(), </span><span>key</span><span>=lambda</span><span> app: (</span><span>-</span><span>app[</span><span>"failed"</span><span>], app[</span><span>"name"</span><span>]))</span></span>
+<span class="line"><span>    return</span><span> {</span><span>"ring"</span><span>: ring, </span><span>"total"</span><span>: </span><span>sum</span><span>(a[</span><span>"total"</span><span>] </span><span>for</span><span> a </span><span>in</span><span> ranked),</span></span>
+<span class="line"><span>            "failed"</span><span>: </span><span>sum</span><span>(a[</span><span>"failed"</span><span>] </span><span>for</span><span> a </span><span>in</span><span> ranked), </span><span>"apps"</span><span>: ranked}</span></span></code></pre>
+<p>The <code>call</code> helper checks the error flag and structured result just as the probe does. If page three fails, the web app returns an error. It would be easy to overlook an incomplete report that otherwise showed plausible totals for the first 80 installations. A stalled offset also fails the run. For tools with opaque cursors, adapt that check to the toolâs own pagination contract.</p>
+<p>This is where you decide what an agent gets back. For a written handover it can receive the compact report. If the question is simply who to contact, the top app name, failure count and team are enough. Diagnosing one device needs a separate, targeted lookup. You cannot recover an individual installer error from three aggregate rows.</p>
+<h3 id="what-the-agent-gets-back-from-the-program">What the agent gets back from the program</h3>
+<p>For the question âWhich team should I contact about the pilot ring?â, an agent can request a small program like this. The host runs it with the connected client and puts only the return value into the next model message. Run <code>python handover.py</code> to test that handoff without an agent.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>async</span><span> def</span><span> handover</span><span>(client, ring):</span></span>
+<span class="line"><span>    report </span><span>=</span><span> await</span><span> collect(client, ring)</span></span>
+<span class="line"><span>    top </span><span>=</span><span> next</span><span>((app </span><span>for</span><span> app </span><span>in</span><span> report[</span><span>"apps"</span><span>] </span><span>if</span><span> app[</span><span>"failed"</span><span>] </span><span>&gt;</span><span> 0</span><span>), </span><span>None</span><span>)</span></span>
+<span class="line"><span>    if</span><span> top </span><span>is</span><span> None</span><span>:</span></span>
+<span class="line"><span>        return</span><span> {</span><span>"ring"</span><span>: ring, </span><span>"failed"</span><span>: </span><span>0</span><span>}</span></span>
+<span class="line"><span>    return</span><span> {</span><span>"ring"</span><span>: ring, </span><span>"app"</span><span>: top[</span><span>"name"</span><span>], </span><span>"team"</span><span>: top[</span><span>"team"</span><span>], </span><span>"failed"</span><span>: top[</span><span>"failed"</span><span>]}</span></span></code></pre>
+<p>The test returns <code>{"ring":"pilot","app":"VPN Client","team":"Connectivity","failed":3}</code>. On a server with many tools you can expose just the two function descriptions the agent needs. If the host still copies the entire catalog or every intermediate page into model messages, those items consume context again.</p>
+<h2 id="4-count-the-tokens">4. Count the tokens</h2>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python</span><span> report.py</span><span> --measure</span></span></code></pre>
+<p>This command calls the same server again. It tokenizes the seven structured responses separately, then tokenizes the final summary. Both paths use the same compact, sorted JSON serialization and the <code>o200k_base</code> encoding. The tokenizer downloads its vocabulary on first use. <a href="https://github.com/openai/tiktoken">Tokenizer and encodings</a></p>
+<table>
+<thead>
+<tr>
+<th>What the host could pass to a model</th>
+<th>Tokens counted in this run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App catalog and six data pages, once each</td>
+<td><strong>6,323</strong></td>
+</tr>
+<tr>
+<td>Joined summary with three apps, owners and counts</td>
+<td><strong>71</strong></td>
+</tr>
+<tr>
+<td>Dashboard running without a model</td>
+<td><strong>0 model tokens</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Going from 6,323 to 71 cuts the <strong>result payload by 98.9% in this example</strong>. No model request was sent. The count excludes instructions, tool schemas, message framing, any generated program and the modelâs reply. A different tokenizer or more verbose installer messages would give different numbers.</p>
+<p>All 240 events still travelled from the MCP server to the backend. Reducing the model context does not, by itself, reduce that traffic. If you own the server and always need the same metric, a tool such as <code>get_failure_counts</code> can aggregate records at the source. When an existing server only exposes raw pages, a client-side join is enough to keep them out of the model context.</p>
+<h2 id="5-turn-the-report-into-an-app">5. Turn the report into an app</h2>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python</span><span> app.py</span></span></code></pre>
+<p>Open <code>http://127.0.0.1:8086</code> and select <strong>Pilot</strong>. The browser requests <code>/api/overview?ring=pilot</code>. The backend passes the ring filter to the MCP server, joins the tool results and returns the summary. The pilot has <strong>60 installations and five failures</strong>. Three of the twenty VPN Client installations failed. Running <code>python report.py --ring pilot</code> gives you the same counts as JSON.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The Pilot filter is selected. The dashboard shows 60 installations and five failures, three of them for the VPN Client." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The Pilot filter is selected. The dashboard shows 60 installations and five failures, three of them for the VPN Client." decoding="async" fetchpriority="auto" src="assets/f0eaa5c4e993918c/img_2.webp"/></button><dialog aria-label="The Pilot filter is selected. The dashboard shows 60 installations and five failures, three of them for the VPN Client." data-astro-cid-6xrz5jv3=""><img alt="The Pilot filter is selected. The dashboard shows 60 installations and five failures, three of them for the VPN Client." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/f0eaa5c4e993918c/img_3.png"/></dialog></figure>
+<p>You can reuse <code>collect</code> for a scheduled report, an export or an agent. Changing the ring does not require conversation history. The same separation works with a remote MCP server. Your backend is the MCP client. For Streamable HTTP, configure the service URL and its credentials in the backend. When you add user accounts, enforce which data and rings that user can access on every request.</p>
+<p>This demo starts a short-lived server process for each report. For a shared dashboard I would measure startup overhead and response time before choosing a longer-lived connection or caching results per permission scope and ring. If an agent writes programs at runtime, give it a time budget and an execution environment that exposes only the intended tools. A fixed dashboard endpoint can simply name its two allowed tools in code.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>My first step with another MCP server would be the same: run one call in a terminal and look at which fields the next decision actually needs. In the VPN example, twelve failures and the name of the owning team are enough to start the handover.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

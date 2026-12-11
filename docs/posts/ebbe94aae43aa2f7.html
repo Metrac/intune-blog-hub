@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company Portal Store Error 0x87D30017 and Rollback</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 11, 2026</span>
+  </div>
+  <h1>Company Portal Store Error 0x87D30017 and Rollback</h1>
+  <div class="orig">Saved for offline reading · <a href="https://call4cloud.nl/company-portal-store-error-0x87d30017-and-rollback/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p>I was supposed to be writing a blog about how Company Portal automatically opens after Windows Autopilot device preparation. I needed version 11.2.2099.0 to test the new experience. Instead of the onboarding page, I ended up looking at an error message. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_page_title" id="ezoic-pub-ad-placeholder-102"></p>
+<p>At first, I thought I had done something wrong while testing the automatic launch. But the same error appeared when I opened Company Portal myself. That was the start of a different investigation. </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="It_all_started_with_desktop_onboarding"></span>It all started with desktop onboarding<span class="ez-toc-section-end"></span></h2>
+<p>
+  On December 8, Microsoft added the new desktop onboarding experience to the Windows Autopilot device preparation release history. The idea is to install the apps you need during OOBE and let the remaining required apps install once the user reaches the desktop.
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_first_paragraph" id="ezoic-pub-ad-placeholder-110"></p>
+<p>After the first sign in, Company Portal automatically opens. The user can see which apps are still installing and whether the device meets the compliance requirements, while already being able to work on the device. </p>
+<p>There is one important detail: this experience requires Company Portal <strong>11.2.2099.0 or later</strong>. That is why I was testing this particular release.</p>
+<figure class="wp-block-image"><img alt="Figure 1. Company Portal is installed during OOBE and presents the remaining setup progress after sign in. " class="wp-image-26235" decoding="async" src="assets/ebbe94aae43aa2f7/img_0.png"/></figure>
+<p>
+  Before we get to the error, it is worth showing how Company Portal needs to be configured. Those requirements also explain why the rollback later caused a problem for desktop onboarding.
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_second_paragraph" id="ezoic-pub-ad-placeholder-111"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="What_needs_to_be_configured"></span>What needs to be configured?<span class="ez-toc-section-end"></span></h2>
+<h3 class="wp-block-heading"><span class="ez-toc-section" id="1_Install_Company_Portal_as_System"></span>1. Install Company Portal as System<span class="ez-toc-section-end"></span></h3>
+<p>
+  Configure the Microsoft Store Company Portal app with Install behavior set to System. Assign it as Required to the device group used by the device preparation policy.
+</p>
+<figure class="wp-block-image"><img alt="Figure 2. Company Portal app properties (detail): Install behavior is set to System. " class="wp-image-26236" decoding="async" src="assets/ebbe94aae43aa2f7/img_1.png"/></figure>
+<h3 class="wp-block-heading"><span class="ez-toc-section" id="2_Add_Company_Portal_to_the_device_preparation_apps"></span>2. Add Company Portal to the device preparation apps<span class="ez-toc-section-end"></span></h3>
+<p>
+  Select Company Portal in the Apps section of the policy (the blocking apps list). This makes it part of the applications installed during device preparation, rather than leaving its installation until after the desktop is reached.
+</p>
+<figure class="wp-block-image"><img alt="Figure 3. Company Portal is selected in the device preparation policy. " class="wp-image-26237" decoding="async" src="assets/ebbe94aae43aa2f7/img_2.png"/></figure>
+<h3 class="wp-block-heading"><span class="ez-toc-section" id="3_Enable_desktop_onboarding"></span>3. Enable desktop onboarding<span class="ez-toc-section-end"></span></h3>
+<p>
+  Under Desktop onboarding settings, enable the option that automatically opens Company Portal and displays the remaining configuration.
+</p>
+<figure class="wp-block-image"><img alt="Figure 4. The desktop onboarding option is enabled in the policy. " class="wp-image-26238" decoding="async" src="assets/ebbe94aae43aa2f7/img_3.png"/></figure>
+<p>
+  The installed version must support this experience: 11.2.2099.0 or later. 
+  <img class="wp-image-26239" decoding="async" src="assets/ebbe94aae43aa2f7/img_4.png"/>
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="mid_content" id="ezoic-pub-ad-placeholder-112"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Did_I_break_Company_Portal"></span>Did I break Company Portal?<span class="ez-toc-section-end"></span></h2>
+<p>
+  While testing the automatic startup, I ran into the unexpected problem… The company portal launched but crashed before it could even open
+</p>
+<p>
+  Reinstalling Company Portal version 2044 got everything working again… After updating the Company Portal back to 11.2099 and trying to kick off the automatic startup on my own again… it crashed again
+</p>
+<figure class="wp-block-image"><img alt="" class="wp-image-26240" decoding="async" src="assets/ebbe94aae43aa2f7/img_5.png"/></figure>
+<p>I first wanted to find out whether Windows had actually opened the application. The original launch test showed that Company Portal had received the request, but the report never recorded that the onboarding page had been presented. It looked like the application opened, then got stuck while loading the page. </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_did_the_error_keep_coming_back"></span>Why did the error keep coming back?<span class="ez-toc-section-end"></span></h2>
+<p>The company portal log gave me a useful clue.The Company Portal recorded that I had opened it normally, not through the automatic startup. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="long_content" id="ezoic-pub-ad-placeholder-113"></p>
+<p>
+  Application launched, Arguments=(not set)
+  <br/>
+  Reason=Launch
+  <br/>
+  IsAutoLaunch=False, StartupTaskEnabled=False
+</p>
+<p>
+  But Company Portal also remembered that onboarding had not finished. After signing in successfully, it retrieved the device information and returned to that unfinished page. The log shows what happened next.
+</p>
+<p>
+  13:09:59.171  Loaded persisted OnboardingState = Incomplete
+  <br/>
+  13:10:02.550  Refreshing the device details for onboarding page
+  <br/>
+  13:10:03.388  Navigated to page OnboardingPage
+  <br/>
+  13:10:03.532  ArgumentNullException
+</p>
+<figure class="wp-block-image"><img alt="Figure 5. Company Portal returns to the unfinished onboarding page during a normal launch. Selected log entries are shown in UTC. " class="wp-image-26241" decoding="async" src="assets/ebbe94aae43aa2f7/img_6.png"/></figure>
+<p>
+  Just 144 milliseconds after the navigation was recorded, the exception appeared. That explained why my launcher was no longer needed to see the problem. It did not explain why loading the page failed.
+</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Was_it_something_in_the_compliance_policy"></span>Was it something in the compliance policy?<span class="ez-toc-section-end"></span></h2>
+<p>After more testing (flipping back to 2044, updating it to 2099, and not using auto launch), I noticed the Company Portal could still display its home page. It could even tell me that my device required some attention. The error appeared when I opened the detailed compliance information. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longer_content" id="ezoic-pub-ad-placeholder-114"></p>
+<figure class="wp-block-image is-resized"><img alt="" class="wp-image-26242" decoding="async" src="assets/ebbe94aae43aa2f7/img_7.png"/></figure>
+<p>That gave me something else to look at: the Windows compliance policy assigned to my device. One of its settings was the Microsoft Defender Antimalware minimum version. </p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td><figure><img alt="Device summary on the Company Portal home page." class="wp-image-26243" decoding="async" src="assets/ebbe94aae43aa2f7/img_8.png"/></figure><p>
+</p><p>
+  Figure 6. Device summary on the Company Portal home page.
+</p></td><td><figure><img alt="Intune policy detail showing the configured Defender minimum version." class="wp-image-26244" decoding="async" src="assets/ebbe94aae43aa2f7/img_9.png"/></figure><p>
+</p><p>
+  Figure 7. Intune policy detail showing the configured Defender minimum version.
+</p></td></tr></tbody></table></figure>
+<p>When the installed Defender Antimalware version is below the configured minimum, that compliance check fails. The Company Portal should tell the user what needs to be updated. Instead, I got the error below. </p>
+<figure class="wp-block-image"><img alt="Company Portal Store Error 0x87D30017 and Rollback" class="wp-image-26245" decoding="async" fifulocal-featured="1" post-id="26234" src="assets/ebbe94aae43aa2f7/img_10.png" title="Company Portal Store Error 0x87D30017 and Rollback"/></figure>
+<p> <br/>The device still had access to company resources at this point, but action was required. </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Changing_the_policy_and_going_back_to_2044"></span>Changing the policy and going back to 2044<span class="ez-toc-section-end"></span></h2>
+<p>
+  To see if the requirement really mattered, I changed the minimum Defender version to one my device could satisfy. Once the new compliance result reached Company Portal, it worked again. I changed the setting back so the check failed, and the error returned.
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longest_content" id="ezoic-pub-ad-placeholder-115"></p>
+<figure class="wp-block-image"><img alt="" class="wp-image-26246" decoding="async" src="assets/ebbe94aae43aa2f7/img_11.png"/></figure>
+<p>Then I removed 2099 and installed version 11.2.2044.0. With the older release, Company Portal could display the failed Defender requirement without encountering the error. Downgrading to 2044 did not allow the device to pass the check. It simply allowed Company Portal to show why the check failed. Updating it again back to 2099.. broke it again </p>
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><p class="wp-block-embed__wrapper">
+<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/qbV05dOP-bM?feature=oembed" title="Company Portal 2099 breaking on compliance">VIDEO</iframe>
+</p></figure>
+<p>
+  I also wanted to know if every failed requirement caused the error in 2099. I tested a minimum Windows version that the device could not satisfy. Company Portal displayed that requirement without any problems.
+</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th><p><strong>Company Portal</strong>
+</p></th><th><p><strong>Compliance test</strong>
+</p></th><th><p><strong>Observed result</strong>
+</p></th></tr></thead><tbody><tr><td><p>
+  2044
+</p></td><td><p>
+  Defender minimum not met
+</p></td><td><p>
+  Page displayed
+</p></td></tr><tr><td><p>
+  2099
+</p></td><td><p>
+  Defender minimum met
+</p></td><td><p>
+  Worked
+</p></td></tr><tr><td><p>
+  2099
+</p></td><td><p>
+  Defender minimum not met
+</p></td><td><p>
+  Error
+</p></td></tr><tr><td><p>
+  2099
+</p></td><td><p>
+  Defender minimum not met again
+</p></td><td><p>
+  Error returned
+</p></td></tr><tr><td><p>
+  2099
+</p></td><td><p>
+  Windows minimum not met
+</p></td><td><p>
+  Page displayed
+</p></td></tr></tbody></table></figure>
+<figure class="wp-block-image"><img alt="Figure 9. The manual downgrade test isolated a version specific difference in the compliance display. " class="wp-image-26247" decoding="async" src="assets/ebbe94aae43aa2f7/img_12.png"/></figure>
+<p>So it wasn’t just a failed compliance check, and it wasn’t just the way I launched Company Portal. Something had changed between 2044 and 2099. Luckily, I had downloaded both packages. </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="What_changed_between_2044_and_2099"></span>What changed between 2044 and 2099?<span class="ez-toc-section-end"></span></h2>
+<p>I compared the contents of both x64 packages to see what had changed. The newer package contained the same files, but a number of them were different, including the main Company Portal DLL and the bridge used to communicate with the Intune Management Extension. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_5" id="ezoic-pub-ad-placeholder-116"></p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th><p><strong>Component</strong>
+</p></th><th><p><strong>11.2.2044.0</strong>
+</p></th><th><p><strong>11.2.2099.0</strong>
+</p></th></tr></thead><tbody><tr><td><p>
+  Files in the x64 package
+</p></td><td><p>
+  271
+</p></td><td><p>
+  271
+</p></td></tr><tr><td><p>
+  CompanyPortal.dll
+</p></td><td><p>
+  40,012,288 bytes
+</p></td><td><p>
+  40,308,736 bytes
+</p></td></tr><tr><td><p>
+  IME Bridge executable
+</p></td><td><p>
+  57,344 bytes
+</p></td><td><p>
+  67,584 bytes
+</p></td></tr></tbody></table></figure>
+<p>Of the 271 files, 198 were unchanged and 73 differed, including package metadata. No file paths were added or removed. Rather than go through every difference, I went back to the error in the Company Portal log. It gave me a much more specific place to look.  But as always… if something breaks.. check the logs first….</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="The_clue_in_the_Company_Portal_log"></span>The clue in the Company Portal log<span class="ez-toc-section-end"></span></h2>
+<p>So that’s what we did… After the company portal crashed, we opened the log file and things became pretty clear, pretty fast.</p>
+<figure class="wp-block-image size-large"><img alt="System.ArgumentNullException 
+ Null strings may not be marshaled in Windows Runtime arguments. 
+ Parameter name: sourceString" class="wp-image-26258" decoding="async" src="assets/ebbe94aae43aa2f7/img_13.png"/></figure>
+<p>The Company Portal was trying to pass a missing text value to Windows. The rest of the exception pointed to the part of the application that updates the text on a compliance action button. That text is the remediation label. To understand why this was important, take another look at the two failed compliance requirements.<br/></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="What_is_different_about_those_two_requirements"></span>What is different about those two requirements?<span class="ez-toc-section-end"></span></h2>
+<p>For the failed Windows minimum version, Company Portal shows a button with the text Take action. For the failed Defender requirement, the corresponding text is missing. Could that explain the exception? </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_6" id="ezoic-pub-ad-placeholder-117"></p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><tbody><tr><td><figure><img alt="Failed Windows version requirement: Take action is visible." class="wp-image-26248" decoding="async" src="assets/ebbe94aae43aa2f7/img_14.png"/></figure><p>
+</p><p>
+  Figure 10. Failed Windows version requirement: Take action is visible.
+</p></td><td><figure><img alt="Failed Defender requirement: the corresponding text is missing." class="wp-image-26249" decoding="async" src="assets/ebbe94aae43aa2f7/img_15.png"/></figure><p>
+</p><p>
+  Figure 11. Failed Defender requirement: the corresponding text is missing.
+</p></td></tr></tbody></table></figure>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_was_the_label_missing"></span>Why was the label missing?<span class="ez-toc-section-end"></span></h2>
+<p>The Company Portal has a list of compliance requirements for which it can offer a specific action. For example, when Windows needs to be updated, Company Portal can point the user towards the appropriate action and give that button a label. </p>
+<p>
+  I found the same 32 entries in both versions. The Windows minimum version requirement was in the list. The Defender minimum version requirement was NOT. When there is no corresponding action, the label can remain missing.
+</p>
+<figure class="wp-block-image"><img alt="Figure 12. The mapping did not change. The missing label was already possible in the older release. " class="wp-image-26250" decoding="async" src="assets/ebbe94aae43aa2f7/img_16.png"/></figure>
+<p>
+  This was not new in 2099. The older version already had to deal with a label that might not exist. What had changed was how the newer version used that label.
+</p>
+<h3 class="wp-block-heading"><span class="ez-toc-section" id="How_the_two_versions_handle_it"></span>How the two versions handle it<span class="ez-toc-section-end"></span></h3>
+<p>In 2044, the Company Portal checks whether the label exists before updating the control. If no value is available, it uses an empty string instead. It still passes a valid text value to Windows, even though no text is displayed. </p>
+<p>
+  In 2099, that check is still there. But an ADDITIONAL operation now uses the original value first. It gives the control an accessible name, which screen readers and other assistive technologies can use to identify it.
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_7" id="ezoic-pub-ad-placeholder-118"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="The_check_happens_too_late"></span>The check happens too late<span class="ez-toc-section-end"></span></h2>
+<figure class="wp-block-image"><img alt="Figure 13. The older version checks the label before using it. In 2099 the added operation can fail before that check. " class="wp-image-26251" decoding="async" src="assets/ebbe94aae43aa2f7/img_17.png"/></figure>
+<p>
+  When the label is missing, the new operation tries to pass that missing value to Windows. The string conversion rejects it and raises the exception. Company Portal never reaches the check that would have replaced the missing value with an empty string.
+</p>
+<p>
+  The device did not suddenly become noncompliant because of this change. Intune had already evaluated the requirement. Company Portal was failing while trying to display the result.
+</p>
+<p>
+  The positions recorded in the exception stack match the new operation in the compiled application. That ties the change to the error captured during onboarding. The later process termination is documented separately in the detailed report.
+</p>
+<p>
+  That explains why the downgrade worked. A possible correction would be to deal with the missing label before either operation uses it, while still providing a meaningful accessible name. I did not test a modified Company Portal build.
+</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="And_now_combine_that_with_desktop_onboarding"></span>And now combine that with desktop onboarding<span class="ez-toc-section-end"></span></h2>
+<p>Remember why I needed Company Portal 2099 in the first place?  <br/>  The new onboarding experience automatically shows the device’s compliance status after Autopilot. If a newly enrolled device has not yet met the configured Defender version requirement, the Company Portal can open directly into the view that contains the affected compliance information.<br/></p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_8" id="ezoic-pub-ad-placeholder-119"></p>
+<figure class="wp-block-image"><img alt="Figure 14. The automatic launch and the rendering of the onboarding page are different stages. " class="wp-image-26252" decoding="async" src="assets/ebbe94aae43aa2f7/img_18.png"/></figure>
+<p>The application can launch successfully, but the page it should present can fail to load. On the test device, reopening the app could return it to that unfinished page, and the same issue could appear again. </p>
+<p>
+  That made the regression particularly problematic for desktop onboarding. The startup mechanism did not have to fail for the user to lose the new experience.
+</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="I_reached_out_to_Microsoft_engineering"></span>I reached out to Microsoft engineering<span class="ez-toc-section-end"></span></h2>
+<p>
+  Once I had narrowed down the issue and compared both versions, I reached out to Microsoft engineering and shared my findings. Later that evening, I ran my Company Portal download tool again. Instead of version 2099, it returned version 2044.
+</p>
+<figure class="wp-block-image"><img alt="Figure 15. Download tool output on the evening of December 10, showing version 11.2.2044.0. " class="wp-image-26253" decoding="async" src="assets/ebbe94aae43aa2f7/img_19.png"/></figure>
+<p>Uhhh… Microsoft was going backwards! The very same version I had used to investigate the regression was now being offered for download again. </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="This_product_is_unavailable_in_your_market"></span>This product is unavailable in your market<span class="ez-toc-section-end"></span></h2>
+<p>While 2099 was being withdrawn, administrators started reporting Company Portal installation failures in Intune, including during Autopilot. They saw error <strong>0x87D30017, </strong>which indicates the application is not available in the Store region for the device. Opening the Store listing showed the same problem. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_9" id="ezoic-pub-ad-placeholder-120"></p>
+<figure class="wp-block-image"><img alt="The Microsoft Store listing reported that Company Portal was unavailable." class="wp-image-26254" decoding="async" src="assets/ebbe94aae43aa2f7/img_20.png"/></figure>
+<p>Here is the time line of the changes to the Store listing and the republication of 2044. Availability returned at different times across the markets that were tested. </p>
+<figure class="wp-block-image"><img alt="Release timeline based on the public incident chronology, the download observation and the dated Microsoft advisory." class="wp-image-26255" decoding="async" src="assets/ebbe94aae43aa2f7/img_21.png"/></figure>
+<p>
+  My tool could already retrieve 2044 while the Store was still reporting availability problems. It appeared that restoring the older version was not happening everywhere at the same time. Whether caching or another part of the publishing process was responsible remains unclear.
+</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Microsoft_confirmed_the_rollback"></span>Microsoft confirmed the rollback<span class="ez-toc-section-end"></span></h2>
+<p>At 02:19 CET on December 11, Microsoft updated service health advisory IT1587173. The rollback of version 11.2.2099.0 was complete and the Store was offering version 11.2.2044.0 again. </p>
+<figure class="wp-block-image"><a href="https://call4cloud.nl/wp-content/uploads/2026/12/microsoft-service-health-advisory-it1587173-inclu.png"><img alt="Microsoft service health advisory IT1587173, including the rollback and mitigation guidance." class="wp-image-26256" decoding="async" src="assets/ebbe94aae43aa2f7/img_22.png"/></a></figure>
+<p>
+  For affected devices that already received 2099, Microsoft recommends uninstalling it and redeploying Company Portal. If the app already has a Required assignment in Intune, it should reinstall automatically.
+</p>
+<p>And this is where we come full circle. Company Portal 2044 does not support desktop onboarding. Even with the correct System installation, Required assignment and blocking app selection, the new experience cannot work with that older release. Microsoft was validating a replacement version when the advisory was issued. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_10" id="ezoic-pub-ad-placeholder-121"></p>
+<p>
+  The rollback followed my report to engineering. Microsoft’s public advisory describes the Store availability issue, but it does not explicitly identify the compliance display defect as the reason for withdrawing 2099.
+</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="What_else_changed_in_2099"></span>What else changed in 2099?<span class="ez-toc-section-end"></span></h2>
+<p>While comparing the packages, I also found something interesting for another blog. The newer Company Portal contains additional functionality that can request the collection of software compliance information as part of a sync. It can handle the collection result and then continue the normal device sync. I did not establish that it was active on my test device or that it played any part in the error. </p>
+<figure class="wp-block-image"><img alt="A separate collection path, not an established cause of the display regression." class="wp-image-26257" decoding="async" src="assets/ebbe94aae43aa2f7/img_23.png"/></figure>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="In_short"></span>In short<span class="ez-toc-section-end"></span></h2>
+<p>
+  What started as a test of the new desktop onboarding experience turned into a comparison of two Company Portal versions. The older release could handle a missing remediation label; the newer one tried to use it before checking whether it existed.
+</p>
+<p>Because the new experience automatically opens Company Portal to show compliance status, the error could prevent onboarding from appearing. During the 2099 withdrawal, the Store availability issue could also interfere with provisioning when Company Portal was selected as a blocking app. </p>
+<p>
+  And my original blog about desktop onboarding? Well… first we need another version of Company Portal.
+</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_11" id="ezoic-pub-ad-placeholder-122"></p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

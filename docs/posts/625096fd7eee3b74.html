@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing desktop onboarding for Windows Autopilot device preparation</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge official">Intune Customer Success</span>
+    <span class="date">December 10, 2026</span>
+  </div>
+  <h1>Introducing desktop onboarding for Windows Autopilot device preparation</h1>
+  <div class="orig">Saved for offline reading · <a href="https://techcommunity.microsoft.com/t5/intune-customer-success/introducing-desktop-onboarding-for-windows-autopilot-device/ba-p/4580811" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><h2 class="styles_text-body__F7QRV MessageIntroduction_lia-message-introduction___mMAN styles_h4__wlzOi">A clearer path from first sign-in to productive work, with onboarding progress right on the desktop.</h2><div class="styles_lia-g-message-body__LkV7_ styles_clearfix__xFEoC styles_lia-g-message-body-blog__TUnqH styles_text-body__F7QRV" id=":R3jciuiqhd6nrkm:"><p>Reaching the Windows desktop should feel like progress, not a guessing game. When required apps are still installing, users need to know what is happening, what is ready, and whether anything needs their attention. IT needs a way to provide that visibility without keeping users in setup longer than necessary.</p>
+<p>We're introducing <a class="lia-external-url" href="https://learn.microsoft.com/autopilot/device-preparation/desktop-onboarding" rel="noopener noreferrer" target="_blank">Desktop onboarding for Windows</a>, a new experience for devices enrolled through Windows Autopilot device preparation. Built into the Windows Company Portal app, it gives users visibility into required app installation and device compliance after their first sign-in, while allowing them to begin working with the resources already available to them.</p>
+<p>Windows Autopilot device preparation lets IT choose the applications and scripts that need to be delivered during the Windows out-of-box experience (OOBE). Additional assigned applications can continue installing after device preparation completes.</p>
+<p>That creates an important opportunity: keep the blocking app set focused on what your organization needs before desktop access and let other apps arrive afterward. But without a clear post-login experience, users can be left wondering why an app is missing or whether their device is still being configured.</p>
+<p>Desktop onboarding helps close that visibility gap. After device preparation completes and the user signs into the desktop, Company Portal launches automatically and displays an onboarding status page. Instead of leaving users to infer what is happening in the background, it brings the remaining work into view.</p>
+<div>
+<p><strong>The goal is simple: help users move forward confidently while IT retains control of deployment requirements.</strong></p>
+</div>
+<p>The onboarding page brings together the information users need during those first moments on a new device:</p>
+<ul>
+<li><strong>Required app installation status.</strong> Users can see the status of the required apps captured when the experience first synchronizes, including installations still in progress and those that need attention.</li>
+<li><strong>Device compliance status.</strong> Users can see their device's compliance state and access the information available through Company Portal to understand issues.</li>
+<li><strong>Clear indication when onboarding is complete. </strong>Users see a "You're all set!" message when required configurations have been delivered, signaling onboarding has completed.</li>
+<li><strong>Your organization's branding.</strong> Company Portal branding, including the company logo and colors, helps make the experience recognizable.</li>
+</ul>
+<p> </p>
+<span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label="Enlarge Image &lt;em&gt;Figure 1: Windows Company Portal showing device setup progress, including device compliance status, application installation activity, and a download queue of five applications.&lt;/em&gt;" aria-labelledby="bHCI69_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/625096fd7eee3b74/img_0.png"/></button><span class="lia-media-caption-text" id="bHCI69_caption"><em>Figure 1: Windows Company Portal showing device setup progress, including device compliance status, application installation activity, and a download queue of five applications.</em></span></span><span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label="Enlarge Image &lt;em&gt;Figure 2: Windows Company Portal displaying a green checkmark and the message &quot;You're all set!&quot; confirming completion of the initial device setup.&lt;/em&gt;" aria-labelledby="L1HOfS_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/625096fd7eee3b74/img_1.png"/></button><span class="lia-media-caption-text" id="L1HOfS_caption"><em>Figure 2: Windows Company Portal displaying a green checkmark and the message "You're all set!" confirming completion of the initial device setup.</em></span></span>
+<p>The experience is non-blocking: users can minimize Company Portal and start working while apps install. For example, a new employee can start using installed apps while monitoring the status of the rest.</p>
+<p>Desktop onboarding complements device preparation; it doesn’t replace your deployment or security controls. Administrators still decide which apps belong in the blocking device preparation set and which can install after the user reaches the desktop.</p>
+<p>Use that decision deliberately. Keep the apps your organization requires before desktop access in device preparation, and review which remaining apps can finish afterward. The onboarding page provides visibility into that remaining work; it doesn’t change the behavior or policy and app delivery logic for Intune.</p>
+<p>Reaching the desktop doesn’t mean the device is compliant or that every required app has installed successfully. Compliance continues to be evaluated against your organization's policies. If the device is non-compliant, users will be provided with steps on how to remediate.</p>
+<p>Onboarding is complete when the device is compliant, and all apps have reached a final state.</p>
+<p>Desktop onboarding is configured through the Windows Autopilot device preparation policy and displayed through Windows Company Portal. To configure:</p>
+<ol>
+<li><strong>Confirm your environment.</strong> Use supported Windows 11 devices with Microsoft Entra join and user-driven Windows Autopilot device preparation. Review the <a class="lia-external-url" href="https://learn.microsoft.com/autopilot/device-preparation/overview" rel="noopener noreferrer" target="_blank">Windows Autopilot device preparation overview and requirements</a>.</li>
+<li><strong>Deploy Company Portal in OOBE.</strong> Add Windows Company Portal through Microsoft Store (new), configure installation in device/system context, assign it as Required to the enrollment-time device group, and include it in the device preparation policy's blocking apps.</li>
+<li><strong>Enable Desktop onboarding setting.</strong> In the policy's Desktop onboarding settings, set <em>Automatically launch the Company Portal app and display status for remaining configuration</em> to <strong>Yes</strong>. This is set to <strong>Yes </strong>by default for all new policies and to <strong>No </strong>for existing policies.</li>
+</ol>
+<p> </p>
+<span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label="Enlarge Image &lt;em&gt;Figure 3: Microsoft Intune admin center showing a Windows Autopilot device preparation policy with Company Portal added as an application and automatic Company Portal launch enabled for desktop onboarding.&lt;/em&gt;" aria-labelledby="xVqTkd_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/625096fd7eee3b74/img_2.png"/></button><span class="lia-media-caption-text" id="xVqTkd_caption"><em>Figure 3: Microsoft Intune admin center showing a Windows Autopilot device preparation policy with Company Portal added as an application and automatic Company Portal launch enabled for desktop onboarding.</em></span></span>
+<p>To support automatic sign-in to Company Portal during desktop onboarding in the European Economic Area (EEA), configure the <a class="lia-external-url" href="https://learn.microsoft.com/entra/identity/devices/sso-admin-control" rel="noopener noreferrer" target="_blank">Windows single sign-on (SSO) admin control</a> on eligible managed devices. Deploy the <strong>AutoAcceptSsoPermission</strong> registry value as a DWORD set to <strong>1</strong>, using Microsoft Intune or another supported management tool. This automatically accepts the Windows SSO permission prompt for Microsoft Entra ID accounts. For supported Windows versions, required updates, and configuration instructions, see Admin control for SSO prompts in Windows., using Microsoft Intune or another supported management tool. This automatically accepts the Windows SSO permission prompt for Microsoft Entra ID accounts. For supported Windows versions, required updates, and configuration instructions, see Admin control for SSO prompts in Windows.</p>
+<p>The experience is scoped to Windows Autopilot device preparation (with or without device association), not Windows Autopilot deployments using Enrollment Status Page. It tracks required apps from the initial synchronization; available apps aren’t included, and later app assignments or group changes don’t rebuild the onboarding list during that session.</p>
+<p>Automatic launch occurs at the initial sign-in. If the device restarts before onboarding finishes, users should reopen Company Portal to return to the experience. These boundaries are important when designing your pilot and setting expectations with users and your helpdesk.</p>
+<p>Device onboarding is more than getting through a setup screen. It’s helping people understand when they can begin, what is still happening, and where to go when something needs attention.</p>
+<p>Desktop onboarding extends the Windows Autopilot device preparation experience into those first moments at the desktop. It brings required app progress and compliance into a familiar place, helping users stay informed as the rest of their device comes together.</p>
+<p>Start by reviewing your blocking app set and preparing a pilot with Windows Company Portal. Then use <a class="lia-external-url" href="https://learn.microsoft.com/autopilot/device-preparation/desktop-onboarding" rel="noopener noreferrer" target="_blank">Desktop onboarding documentation</a> to configure the experience and share feedback.</p>
+<p>For details on the underlying deployment flow, refer to <a class="lia-external-url" href="https://learn.microsoft.com/autopilot/device-preparation/overview" rel="noopener noreferrer" target="_blank">Windows Autopilot device preparation overview</a>.</p>
+<p> </p>
+<p><em>Stay up to date! Bookmark the <a class="lia-external-url" href="https://aka.ms/IntuneBlog" rel="noopener noreferrer" target="_blank">Microsoft Intune Blog</a> and <a class="lia-external-url" href="https://aka.ms/IntuneCustomerSuccess" rel="noopener noreferrer" target="_blank">Intune Customer Success Blog</a> and follow us on </em><a class="lia-external-url" href="https://www.aka.ms/IntuneLinked" rel="noopener noreferrer" target="_blank">LinkedIn</a><em> or </em><a class="lia-external-url" href="https://www.aka.ms/MSIntune" rel="noopener noreferrer" target="_blank">@MSIntune</a><em> and </em><a class="lia-external-url" href="https://www.aka.ms/IntuneSuppTeam" rel="noopener noreferrer" target="_blank">@IntuneSuppTeam</a><em> on X to continue the conversation.</em></p></div></div></div>
+</article>
+</body>
+</html>
