@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Team vs Enterprise for companies in Germany</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 9, 2026</span>
+  </div>
+  <h1>Claude Team vs Enterprise for companies in Germany</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/claude-team-vs-enterprise-data-privacy/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Compare Claude Team and Enterprise seats, annual costs, SSO, SCIM, retention and EU-only inference with Amazon Bedrock. Includes an AWS CLI check.</p><p><strong>Claude Team</strong> covers 2 to 150 people who need a managed workspace, single sign-on (SSO) and a data processing agreement (DPA). <strong>Claude Enterprise</strong> adds SCIM provisioning, audit logs, custom retention periods and the Compliance API. If you need <strong>EU-only inference</strong>, you can build your own application with <strong>Amazon Bedrock</strong>. The inference profile and the AWS region you call it from determine where the model can process your prompt.</p>
+<h2 id="claude-team-vs-enterprise-at-a-glance">Claude Team vs Enterprise at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Claude Team</th>
+<th>Claude Enterprise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seats</td>
+<td>2 to 150</td>
+<td>Self-service starts at 20. Contact sales for a quote.</td>
+</tr>
+<tr>
+<td>Sign-in and user management</td>
+<td>SSO, manual or just-in-time (JIT) provisioning</td>
+<td>Everything in Team plus automatic provisioning and deactivation via SCIM</td>
+</tr>
+<tr>
+<td>Projects, shared search and organization-wide instructions</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Audit logs and Compliance API</td>
+<td>Unavailable</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Central retention policy for chat history</td>
+<td>Fixed</td>
+<td>Configurable</td>
+</tr>
+<tr>
+<td>Data processing agreement</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Model training on inputs and outputs</td>
+<td>Off by default</td>
+<td>Off by default</td>
+</tr>
+<tr>
+<td>Default storage location when purchased directly</td>
+<td>US</td>
+<td>US</td>
+</tr>
+</tbody>
+</table>
+<p>If you want employees to sign in with their work account, Team covers that. If removing someone from a Microsoft Entra ID group should also revoke their Claude access, you need SCIM. If a customer asks you to show which admin changed a setting, you need audit logs. Both features require Enterprise.</p>
+<h2 id="eu-only-inference-with-amazon-bedrock">EU-only inference with Amazon Bedrock</h2>
+<p>For this setup, your app calls the Bedrock API in your AWS account. For <strong>Claude Sonnet 4.6</strong>, use <strong>Frankfurt</strong> (<code>eu-central-1</code>) as the source region and <code>eu.anthropic.claude-sonnet-4-6</code> as the <strong>model ID</strong>. This ID selects the geographic EU inference profile. From Frankfurt, AWS can route the request to six regions, all in EU member states.</p>
+<table>
+<thead>
+<tr>
+<th>Same profile called from</th>
+<th>Possible inference destinations</th>
+<th>EU only?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frankfurt</td>
+<td>Frankfurt, Stockholm, Milan, Spain, Ireland and Paris</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Zurich</td>
+<td>The same six regions plus Zurich</td>
+<td>No</td>
+</tr>
+<tr>
+<td>London</td>
+<td>The same six regions plus London</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to verify it.</strong> Get the profile details from the region your application uses. This AWS CLI command lists the model ARNs. Each ARN includes a destination region code. Compare those codes with your approved regions.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>aws</span><span> bedrock</span><span> get-inference-profile</span><span> \</span></span>
+<span class="line"><span>  --region</span><span> eu-central-1</span><span> \</span></span>
+<span class="line"><span>  --inference-profile-identifier</span><span> eu.anthropic.claude-sonnet-4-6</span><span> \</span></span>
+<span class="line"><span>  --query</span><span> 'models[].modelArn'</span><span> \</span></span>
+<span class="line"><span>  --output</span><span> table</span></span></code></pre>
+<p>Restrict the appâs permissions to the approved profile in Frankfurt and the model resources it needs. A global profile or automatic fallback to a global endpoint would break that boundary. With on-demand inference, AWS bills input and output tokens. You can use this API without a Claude Team or Enterprise seat. Buying a Claude Enterprise subscription through AWS Marketplace is a separate purchase.</p>
+<p><strong>What does EU-only cover here?</strong> The profile restricts where the model processes the prompt and response. For the entire app, also check where you host the UI, attachments, chat history, logs and backups. Include connected services and support access. If you enable Bedrock invocation logging, CloudWatch Logs or S3 can hold copies of inputs and outputs. Retention for abuse detection can also vary by model.</p>
+<h2 id="prices-and-annual-cost">Prices and annual cost</h2>
+<p>The table shows US list prices per person per month before tax as of December 9, 2026. For a purchase in Germany, check the price at checkout or in your quote.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Annual billing</th>
+<th>Monthly billing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Team Standard</td>
+<td>USD 20</td>
+<td>USD 25</td>
+</tr>
+<tr>
+<td>Team Premium</td>
+<td>USD 100</td>
+<td>USD 125</td>
+</tr>
+<tr>
+<td>Enterprise self-service</td>
+<td>USD 20 plus usage</td>
+<td>Annual only</td>
+</tr>
+</tbody>
+</table>
+<p>Team includes a usage allowance. Premium gives you five times the Standard allowance per session. You can mix seat types and buy extra usage. With Enterprise you pay for model usage at API rates from the first request. The model and token counts determine that part of the bill.</p>
+<h3 id="examples-for-2-10-and-20-seats">Examples for 2, 10 and 20 seats</h3>
+<table>
+<thead>
+<tr>
+<th>Seats</th>
+<th>Annual plan</th>
+<th>Monthly plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 Ã Team Standard</td>
+<td>USD 480/year</td>
+<td>USD 50/month</td>
+</tr>
+<tr>
+<td>10 Ã Team Standard</td>
+<td>USD 2,400/year</td>
+<td>USD 250/month</td>
+</tr>
+<tr>
+<td>8 Ã Team Standard and 2 Ã Premium</td>
+<td>USD 4,320/year</td>
+<td>USD 450/month</td>
+</tr>
+<tr>
+<td>20 Ã Enterprise self-service</td>
+<td>USD 4,800/year plus usage</td>
+<td>Annual only</td>
+</tr>
+</tbody>
+</table>
+<p>Ten Standard seats cost <strong>USD 3,000</strong> over twelve monthly payments or <strong>USD 2,400</strong> on an annual plan. The Enterprise minimum of 20 seats applies even if only ten people use Claude initially. At an assumed USD 120 of model usage per month, the annual total comes to <strong>USD 6,240</strong>. That is USD 4,800 for seats and USD 1,440 for usage.</p>
+<p><strong>Purchasing and billing.</strong> For Team, pay by card and download the invoices. With self-service Enterprise, you prepay usage credits in US dollars. If you run out, usage stops until you top up. On a sales-assisted Enterprise contract, usage is billed monthly in arrears. Include currency and terms in your quote. AWS handles billing for purchases through AWS Marketplace.</p>
+<p><strong>Personal plans.</strong> Claude Free costs nothing. Pro costs USD 20 per month or USD 200 per year. Max costs USD 100 monthly and Ultra USD 200 monthly. Personal accounts use consumer terms. The commercial DPA covers Team, Enterprise and Anthropicâs commercial API.</p>
+<h2 id="data-privacy-in-claude-team-and-enterprise">Data privacy in Claude Team and Enterprise</h2>
+<p><strong>DPA and legal basis.</strong> When you buy directly, Anthropicâs <em>Data Processing Addendum</em> forms part of its commercial terms. It covers instructions, safeguards, subprocessors, data subject rights and deletion. Document your legal basis for processing personal data for the specific purpose. If you act on a customerâs behalf, check the customerâs requirements for additional processors.</p>
+<p><strong>Model training and feedback.</strong> Anthropic excludes business content from training by default. When someone submits a thumbs-up or thumbs-down rating, they may share the associated conversation for training. Owners can disable <em>Rate chats</em> under <em>Organization settings</em>, then <em>Data and Privacy</em>.</p>
+<p><strong>Retention and deletion.</strong> Regular chats stay in the history. Deleting a chat removes it from the userâs view immediately. Anthropic generally allows up to 30 days from then for backend deletion. Exceptions include legal obligations and investigations into policy violations. Enterprise lets you set an organization-wide retention period. With approval, <em>Zero Data Retention</em> (ZDR) applies to eligible API use and Claude Code on Enterprise. Regular web chat falls outside that arrangement on both plans.</p>
+<p><strong>EU data residency.</strong> For direct purchases, Anthropic stores data in the US by default and may process requests in several regions worldwide. The DPA includes standard contractual clauses for applicable international transfers. If a customer requires EU-only processing for the Team or Enterprise web chat, confirm this separately in your contract. When you use your own cloud account, the cloud providerâs terms apply. Depending on the model, regional Google Cloud endpoints may also be an option.</p>
+<h2 id="what-i-would-include-in-a-pilot">What I would include in a pilot</h2>
+<p>Here is one way to scope a pilot for internal documents.</p>
+<table>
+<thead>
+<tr>
+<th>In scope</th>
+<th>Out of scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summarize, translate and search approved guides</td>
+<td>Connect entire mailboxes or customer files without separate approval</td>
+</tr>
+<tr>
+<td>Draft text using only the approved information it requires</td>
+<td>Process health records, banking documents or confidential M&amp;A material in the general pilot</td>
+</tr>
+<tr>
+<td>Test company sign-in, access revocation and deletion</td>
+<td>Evaluate individual employees based on their chats</td>
+</tr>
+<tr>
+<td>Measure seat requirements and actual usage</td>
+<td>Treat the pilot budget as a fixed price for future API applications</td>
+</tr>
+</tbody>
+</table>
+<h2 id="which-plan-fits-your-requirements">Which plan fits your requirements?</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Company sign-in and a DPA with manual membership management</td>
+<td><strong>Team</strong> covers both.</td>
+</tr>
+<tr>
+<td>Automated offboarding, audit logs, Compliance API or a mandatory central retention period</td>
+<td>Evaluate <strong>Enterprise</strong>. Even a small team may need one of these controls.</td>
+</tr>
+<tr>
+<td>Process a customer email, HR administration data or a draft contract</td>
+<td>Review the purpose, legal basis, required fields and confidentiality before approval.</td>
+</tr>
+<tr>
+<td>Patient data, biometric identification or HR profiling</td>
+<td>Review separately with the privacy team and business owner. Choosing a plan alone cannot establish lawfulness.</td>
+</tr>
+<tr>
+<td>The model must process prompts and responses exclusively in the EU</td>
+<td>Use Amazon Bedrock with a verified EU inference profile and a fixed EU source region. If the requirement covers the whole app, review storage and connected services too.</td>
+</tr>
+<tr>
+<td>The contract prohibits storage of prompts and responses</td>
+<td>Verify the scope and exceptions of a <strong>ZDR agreement</strong>. An inference profile controls location and makes no deletion commitment by itself.</td>
+</tr>
+<tr>
+<td>An existing team needs Enterprise features</td>
+<td>Choose <em>Upgrade an existing organization</em> to keep members, roles, chats and projects in the workspace.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparing ChatGPT Enterprise.</strong> OpenAI also offers a DPA, SSO, SCIM and compliance interfaces. Eligible new Enterprise customers can arrange European storage for supported features. European inference has separate eligibility requirements. OpenAI defines Europe here as the EEA plus Switzerland. For an Enterprise price per seat, request a quote with the same user count, contract length and expected usage.</p>
+<h2 id="before-rolling-out-in-germany">Before rolling out in Germany</h2>
+<ol>
+<li><strong>Check contracts and transfers.</strong> File the DPA, list relevant subprocessors and countries, and document the transfer mechanism and any additional safeguards.</li>
+<li><strong>Define allowed data.</strong> Record the purpose, legal basis, recipients and retention period for customer and employee information. Update your records of processing activities and privacy notices where needed (GDPR Articles 13, 14 and 30).</li>
+<li><strong>Assess specific risks.</strong> Health data and biometric data used for unique identification require an applicable exception under GDPR Article 9. Article 10 covers criminal convictions. Account information and trade secrets may need specific safeguards.</li>
+<li><strong>Involve the works council and assess impact.</strong> If the processing is likely to pose a high risk to individuals, complete a data protection impact assessment first (GDPR Article 35). Involve the works council where the technology can monitor employee behavior or performance (section 87(1) no. 6 of the German Works Constitution Act). Check any sector-specific requirements.</li>
+<li><strong>Assign responsibilities.</strong> Decide who revokes access, checks retention, approves exceptions and watches the usage budget. Train employees with examples of allowed and excluded content.</li>
+</ol>
+<p><a href="/claude-customer-data-ai-tools-comparison/">In part 2, I use a support ticket to compare how 32 AI plans handle customer data.</a></p>
+<p><a href="/copilot-claude-chatgpt-eu-data/">Compare costs for 25 people and see where Copilot, Claude and ChatGPT process company data.</a></p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
