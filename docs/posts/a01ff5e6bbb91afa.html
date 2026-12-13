@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Improve prompts in Copilot Chat and Cowork with Microsoft Foundry</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 13, 2026</span>
+  </div>
+  <h1>Improve prompts in Copilot Chat and Cowork with Microsoft Foundry</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/copilot-prompt-optimizer/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Add a button to Copilot in Edge or Chrome. Connect your Foundry deployment, rewrite a draft and review it before you send it.</p><blockquote>
+<p>Write an email about the Windows update. Draft only.</p>
+</blockquote>
+<p>The last two words are the ones I check first. Iâm happy for Copilot to write the subject line and the message. I want to decide when to send it. And if we havenât agreed on an update date, I donât want an invented one in the email.</p>
+<p>When I write about a Windows update, I often leave two things out of my first draft. What will change for the people reading the email? Do they need to do anything? I want the instructions to address both questions.</p>
+<p>I built a small extension for Edge and Chrome to help with this. The purple star in the Copilot input box sends my draft directly to a model I selected in Microsoft Foundry. The suggestion appears in the same box, where I can edit it or undo the change.</p>
+<p>Hereâs the same request in German. Look for the star to the left of the microphone.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The star is beside the microphone in Copilot Chat with the Windows update example in the work account." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The star is beside the microphone in Copilot Chat with the Windows update example in the work account." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_0.webp"/></button><dialog aria-label="The star is beside the microphone in Copilot Chat with the Windows update example in the work account." data-astro-cid-6xrz5jv3=""><img alt="The star is beside the microphone in Copilot Chat with the Windows update example in the work account." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_1.webp"/></dialog></figure>
+<h2 id="1-install-the-extension-in-chrome-or-edge">1. Install the extension in Chrome or Edge</h2>
+<ol>
+<li>Open <code>chrome://extensions</code> in <a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked">Chrome</a> or <code>edge://extensions</code> in <a href="https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading">Edge</a>.</li>
+<li>Enable <strong>Developer mode</strong> and click <strong>Load unpacked</strong>.</li>
+<li>Select the folder you extracted. Save any drafts before reloading open Copilot tabs.</li>
+</ol>
+<p>Hereâs my Chrome setup. <strong>Load unpacked</strong> is at the top left. Once youâve updated the files in the folder, use the small circular arrow on the extension card to reload the extension.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Chrome shows Developer mode, Load unpacked and the enabled extension." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Chrome shows Developer mode, Load unpacked and the enabled extension." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_2.webp"/></button><dialog aria-label="Chrome shows Developer mode, Load unpacked and the enabled extension." data-astro-cid-6xrz5jv3=""><img alt="Chrome shows Developer mode, Load unpacked and the enabled extension." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_3.webp"/></dialog></figure>
+<p>On my managed Edge device, a policy blocked unpacked extensions. I could run the input box tests in Edge and verified installation in Chrome. If you see the same restriction, check with your IT team about deployment options.</p>
+<h2 id="2-choose-your-microsoft-foundry-deployment">2. Choose your Microsoft Foundry deployment</h2>
+<p>Click the extension icon in your browser toolbar. If you still need to deploy a model, I covered the steps in my <a href="/microsoft-foundry-model-deployment-guide/">Microsoft Foundry deployment guide</a>.</p>
+<p>The settings screen is in German. You need three details from <a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/integrate-with-other-apps">your Foundry environment</a>.</p>
+<ul>
+<li><strong>Foundry-Endpunkt</strong> is your resource URL. I used <code>https://contoso.services.ai.azure.com</code> as an example.</li>
+<li><strong>Deployment-Name</strong> is the name you chose when you deployed the model. If you called it <code>mein-prompt-modell</code>, enter that exact name.</li>
+<li>Under <strong>Anmeldung</strong>, choose <strong>API-SchlÃ¼ssel</strong> for an API key or <strong>Microsoft Entra-Zugriffstoken</strong> for an access token. Paste the credential into the field below.</li>
+</ul>
+<p>Click <strong>Speichern</strong> to save, allow access to the selected resource and click <strong>Verbindung testen</strong> to test the connection. The test sends a short sample to Foundry. Both the test and each rewrite can incur charges.</p>
+<h3 id="where-does-the-api-key-go">Where does the API key go?</h3>
+<p>I kept the default setting for my test. The key stays in <a href="https://developer.chrome.com/docs/extensions/reference/api/storage">extension session storage</a>. I enter it again after restarting the browser or updating the extension. The same applies to a manually entered access token. If it expires sooner, youâll need a new one then.</p>
+<p>If you set up the connection yourself, version 1.3.0 lets you select <strong>SchlÃ¼ssel verschlÃ¼sselt auf diesem GerÃ¤t speichern</strong> to save an encrypted copy on your device. Enter a separate password of at least 12 characters twice. The extension encrypts the key locally and does not store your password. This option is hidden for connections configured by your organization.</p>
+<p>After a restart, open the settings, enter your password and click <strong>Entsperren</strong> to unlock the key. If you forget your password, use <strong>ZurÃ¼cksetzen</strong> to reset the connection and configure it again with the API key.</p>
+<blockquote>
+<p><strong>Security note</strong><br/>
+Encryption protects the saved copy. Anyone using your unlocked browser session can still send requests to your model through the extension. Click <strong>Sperren</strong> to lock the key when youâre done. The endpoint and deployment name remain visible in your browser profile.</p>
+</blockquote>
+<p>If you saved a key in an earlier version, the extension moves it to the current session when it first loads the settings and removes the plaintext entry. Enable encrypted storage before the next restart if you want to keep it. Older browser profile backups remain unchanged.</p>
+<h2 id="3-check-what-changed-in-your-draft">3. Check what changed in your draft</h2>
+<p>Open <a href="https://copilot.microsoft.com/">Copilot</a> or <a href="https://copilot.cloud.microsoft/">Microsoft 365 Copilot</a>, type the request from the start of this post and click the star. If you havenât configured a connection yet, <strong>Einstellungen</strong> takes you back to the settings page.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: A prompt inside Cowork links to the extension settings when a credential is missing." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="A prompt inside Cowork links to the extension settings when a credential is missing." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_4.webp"/></button><dialog aria-label="A prompt inside Cowork links to the extension settings when a credential is missing." data-astro-cid-6xrz5jv3=""><img alt="A prompt inside Cowork links to the extension settings when a credential is missing." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_5.webp"/></dialog></figure>
+<p>Clicking the star sends the current draft and the editing instructions to Foundry, even though you havenât clicked Send in Copilot. The extension leaves the chat history and attachments alone. Before clicking the star, make sure you can share the draft with that deployment.</p>
+<p>In my first test in Copilot Chat, the German rewrite ended with âversende sie nichtâ, which means âdo not send itâ. That preserved the restriction, but the prompt still left out what the message should cover.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The live German rewrite ends with an instruction to keep the email unsent. The curved arrow is between the star and Send." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The live German rewrite ends with an instruction to keep the email unsent. The curved arrow is between the star and Send." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_6.webp"/></button><dialog aria-label="The live German rewrite ends with an instruction to keep the email unsent. The curved arrow is between the star and Send." data-astro-cid-6xrz5jv3=""><img alt="The live German rewrite ends with an instruction to keep the email unsent. The curved arrow is between the star and Send." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_7.webp"/></dialog></figure>
+<p>The curved arrow next to the star restores the original text. You can use it until you edit the suggestion. If you keep typing while Foundry is working, the extension keeps your newer draft.</p>
+<h2 id="4-what-the-star-adds-in-cowork">4. What the star adds in Cowork</h2>
+<p>Switch from <strong>Chat</strong> to <a href="https://learn.microsoft.com/en-us/copilot/cowork/get-started"><strong>Cowork</strong></a> at the bottom of the input box. I took these screenshots in my test tenant with the extension installed in Chrome. Look for the star between <strong>Auto</strong> and the microphone in the empty <strong>Start a task</strong> box.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: A dimmed star appears between Auto and the microphone before typing in Cowork." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="A dimmed star appears between Auto and the microphone before typing in Cowork." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_8.webp"/></button><dialog aria-label="A dimmed star appears between Auto and the microphone before typing in Cowork." data-astro-cid-6xrz5jv3=""><img alt="A dimmed star appears between Auto and the microphone before typing in Cowork." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_9.webp"/></dialog></figure>
+<p>Type the request from the start of this post. You can now click the star. The white arrow on the far right would start the task.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Cowork with the unsent draft, the enabled star and the Send arrow." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Cowork with the unsent draft, the enabled star and the Send arrow." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_10.webp"/></button><dialog aria-label="Cowork with the unsent draft, the enabled star and the Send arrow." data-astro-cid-6xrz5jv3=""><img alt="Cowork with the unsent draft, the enabled star and the Send arrow." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_11.webp"/></dialog></figure>
+<p>For the second test, I changed the editing instructions that the extension gives the model. For short prompts, I asked it to clarify the deliverable, audience and length where useful and flag missing facts. I typed the same German request as before.</p>
+<p>In Cowork the model suggested a short, factual draft with a subject line, greeting and closing. The part Iâd keep is the instruction to include the timing, impact and required steps only when that information is available. The model also suggested square brackets for missing details.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The Foundry suggestion is in the Cowork input box. The arrow beside the star restores the original text." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The Foundry suggestion is in the Cowork input box. The arrow beside the star restores the original text." decoding="async" fetchpriority="auto" src="assets/a01ff5e6bbb91afa/img_12.webp"/></button><dialog aria-label="The Foundry suggestion is in the Cowork input box. The arrow beside the star restores the original text." data-astro-cid-6xrz5jv3=""><img alt="The Foundry suggestion is in the Cowork input box. The arrow beside the star restores the original text." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/a01ff5e6bbb91afa/img_13.webp"/></dialog></figure>
+<p>Iâd still add one detail before starting the task. An IT team will want different information from colleagues who need to know whether to restart their devices. For this test I used the curved arrow to restore my original wording and left the task unsubmitted.</p>
+<p>You can leave <strong>Auto</strong> selected in Cowork. You choose the model that rewrites the prompt in the extension settings.</p>
+<h2 id="5-set-the-connection-with-intune">5. Set the connection with Intune</h2>
+<p>I can type the endpoint and deployment name on my own device. When I change models for a team, I want to update the setting once and keep API keys out of email.</p>
+<p>Version 1.1.0 adds <a href="https://developer.chrome.com/docs/extensions/reference/manifest/storage">managed browser settings</a>. Hereâs the extension in Chrome with a sample policy. The connection fields are locked. The user clicks <strong>Mit Microsoft anmelden</strong> to sign in.</p>
+<ol>
+<li>Distribute the extension through an approved channel for your organization. The ZIP is for manual testing. For policy deployment, get the stable extension ID for each browser.</li>
+<li>Fill in the endpoint, deployment, tenant ID and client ID in the <a href="https://github.com/JayRHa/copilot-prompt-optimizer/blob/main/deployment/organization.example.json">sample configuration</a>. Microsoft sign-in requires an <a href="https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow">Entra app registration</a> with the redirect URI shown in settings. Check that the pilot users can call the deployment.</li>
+<li>Generate one PowerShell script per browser using the <a href="https://github.com/JayRHa/copilot-prompt-optimizer/tree/main/deployment">Intune instructions</a>. Assign it to a small device group in <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows">Intune</a> first. The script configures the connection for an extension youâve already installed.</li>
+</ol>
+<p>In my live test I could see the resource in Azure, but my account lacked permission to call the model. I used the resource key for the Chat and Cowork screenshots and kept it in session storage. I tested sign-in under the example policy with a simulated response. Make sure a regular user in your pilot group can actually call the model.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>Canât find the star in a different Copilot view? <a href="https://github.com/JayRHa/copilot-prompt-optimizer/issues">Let me know on GitHub</a> which browser you use and what the empty input box says. You can keep the actual prompt to yourself.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
