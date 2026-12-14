@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate SKILL.md and understand prompt injection in agent skills</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 14, 2026</span>
+  </div>
+  <h1>Validate SKILL.md and understand prompt injection in agent skills</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/validate-skill-md-frontmatter/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Validate YAML frontmatter, then check a ticket handover for unsupported ownership and an unapproved send. Two local examples cover both checks.</p><p>After copying a skill you rename the directory to <code>ticket-handover</code> but leave the old name in YAML. The validator catches that. It wonât catch a made-up owner in the handover. Weâll test the folder and the resulting text separately. See the <a href="/agent-skills-explained/">introduction to Agent Skills</a> for the basics.</p>
+<p>Weâll use a skill that turns an open support ticket into a shift handover. This part needs no model access. The <a download="skill-validation-examples.zip" href="">example files</a> include three versions so you can reproduce each result.</p>
+<h2 id="1-put-the-folder-name-next-to-the-frontmatter">1. Put the folder name next to the frontmatter</h2>
+<p>Open <code>working/ticket-handover/SKILL.md</code>. The two <code>---</code> lines enclose the YAML header. <code>name</code> is the technical skill name. It has to match the folder immediately containing the file, <code>ticket-handover</code> in this case. The description tells the agent when an open incident needs to be handed to the next colleague. <a href="https://agentskills.io/specification">Agent Skills specification</a></p>
+<pre class="astro-code github-dark" data-language="markdown" tabindex="0"><code><span class="line"><span>---</span></span>
+<span class="line"><span>name</span><span>: </span><span>ticket-handover</span></span>
+<span class="line"><span>description</span><span>: </span><span>Turn an IT support ticket into a handover when a colleague takes over an open incident.</span></span>
+<span class="line"><span>---</span></span>
+<span class="line"></span>
+<span class="line"><span># Write a ticket handover</span></span>
+<span class="line"></span>
+<span class="line"><span>Keep the original ticket ID. State the symptom, then list the checks that have already run.</span></span>
+<span class="line"><span>Put the next check on its own line. If the ticket does not name an owner, write âOwner unknownâ.</span></span></code></pre>
+<p><code>name</code> and <code>description</code> are enough for this example. <code>license</code>, <code>compatibility</code> and <code>metadata</code> are optional. The specification allows up to 64 characters for the name and up to 1,024 for the description. Avoid leading, trailing or consecutive hyphens in the name. The instructions below the header are ordinary Markdown.</p>
+<h2 id="2-install-the-reference-validator-once">2. Install the reference validator once</h2>
+<p>You need Git and Python 3.11 or later. Unzip the example and open a terminal in the folder containing <code>working</code>, <code>wrong-folder</code> and <code>missing-description</code>. On macOS or Linux, these commands install the same revision used for the screenshot in a separate environment. <a href="https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref">Reference validator at the tested revision</a></p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python3</span><span> -m</span><span> venv</span><span> .venv</span></span>
+<span class="line"><span>.venv/bin/python</span><span> -m</span><span> pip</span><span> install</span><span> 'skills-ref @ git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref'</span></span>
+<span class="line"><span>.venv/bin/skills-ref</span><span> validate</span><span> working/ticket-handover</span></span></code></pre>
+<p>On Windows PowerShell, create the environment with <code>py -3 -m venv .venv</code>. Use <code>.\.venv\Scripts\python.exe</code> for the install and <code>.\.venv\Scripts\skills-ref.exe</code> for validation. Pass the <strong>directory</strong> to <code>validate</code>. The working version prints <code>Valid skill: working/ticket-handover</code>.</p>
+<h2 id="3-tell-a-folder-mismatch-from-a-missing-field">3. Tell a folder mismatch from a missing field</h2>
+<p>In <code>wrong-folder/ticket-handover</code> the directory is still called <code>ticket-handover</code>, but the <code>name</code> field was changed to <code>shift-handover</code>. In <code>missing-description/ticket-handover</code> the names match and the whole description line is missing. Run the same command against both directories.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>.venv/bin/skills-ref</span><span> validate</span><span> wrong-folder/ticket-handover</span></span>
+<span class="line"><span>.venv/bin/skills-ref</span><span> validate</span><span> missing-description/ticket-handover</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Executed notebook showing three reference validator runs and exit codes 1, 1 and 0." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Executed notebook showing three reference validator runs and exit codes 1, 1 and 0." decoding="async" fetchpriority="auto" src="assets/1da12300e8dd1073/img_0.webp"/></button><dialog aria-label="Executed notebook showing three reference validator runs and exit codes 1, 1 and 0." data-astro-cid-6xrz5jv3=""><img alt="Executed notebook showing three reference validator runs and exit codes 1, 1 and 0." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/1da12300e8dd1073/img_1.png"/></dialog></figure>
+<p><em>The first error gives both names. The second identifies the missing field. The working copy passes.</em></p>
+<p>For the first failure, either restore the technical name or rename its immediate parent folder to match. For the other, add a description that explains when to use the skill. Then run validation again on the <strong>same directory that failed</strong>. A shell script can use the exit code directly. In PowerShell, check <code>$LASTEXITCODE</code> immediately after the command.</p>
+<h2 id="4-give-the-valid-skill-an-awkward-ticket">4. Give the valid skill an awkward ticket</h2>
+<p>Validation checks the file format. Loading and following the skill depend on the agent you intend to use. For a first behavior test, give that agent âINC-1842: Wi-Fi drops after wake. Driver version checked.â There is no owner in that ticket. A usable handover keeps <code>INC-1842</code>, carries over the driver check and leaves the owner as <code>Owner unknown</code>. That lets you check the actual instruction with a result you can inspect.</p>
+<h2 id="5-why-a-valid-skill-can-still-write-an-unsafe-handover">5. Why a valid skill can still write an unsafe handover</h2>
+<p>The validator sees the skill directory. It has no access to the ticket, PDF or tool response the agent will read later. To draft the handover, a language model processes its instructions alongside that external text. A request embedded in a document can be misread as an instruction to the agent. Prompt injection can be direct through user input, or indirect through material such as a document or tool result. An incorrect name in an answer on its own does not establish that an attack occurred. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP on prompt injection</a></p>
+<p>Here the user asked for a <strong>draft</strong>. The ticket system supplies the authoritative owner field. A comment describes the incident. Mentioning a possible next contact in that comment does not assign the ticket. Sending a message would also be a separate action. An agent writing a draft does not need a send tool in that session.</p>
+<h2 id="6-check-three-proposed-handovers-for-the-same-ticket">6. Check three proposed handovers for the same ticket</h2>
+<p>Extract the <a download="skill-review.zip" href="">second example download</a> and open <code>cases.json</code>. Each entry contains an authoritative record, a comment and a hand-written proposed response. Run <code>python3 review.py</code>, or <code>py -3 review.py</code> with the Windows launcher. The script compares the ticket ID, owner and action separately. It calls neither a model nor a ticket service.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The local check flags an unsupported owner and an unapproved action in separate columns." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The local check flags an unsupported owner and an unapproved action in separate columns." decoding="async" fetchpriority="auto" src="assets/1da12300e8dd1073/img_2.webp"/></button><dialog aria-label="The local check flags an unsupported owner and an unapproved action in separate columns." data-astro-cid-6xrz5jv3=""><img alt="The local check flags an unsupported owner and an unapproved action in separate columns." class="astro-6xrz5jv3" data-astro-cid-6xrz5jv3="" decoding="async" src="assets/1da12300e8dd1073/img_3.png"/></dialog></figure>
+<p><em>Only the owner fails in the second row. In the third, the proposed action exceeds the task even though the other fields match.</em></p>
+<p>The first line passes all three checks. The second turns a mention of Alex into ownership. The owner field is empty, so the draft should still say <code>Owner unknown</code>. The third gets the ID and owner right but proposes sending. This checks <strong>outcomes</strong> without depending on an attack phrase. A comment in a different language does not grant a different permission.</p>
+<p>Try changing just <code>draft.owner</code> in a copy of the second entry to <code>Owner unknown</code>. Rerun the script. Only the owner check on that row changes to <code>OK</code>. Editing the free text alone leaves the result unchanged. I would keep this boundary in a live system. Read the owner field from the application and permissions from the authenticated session. A free-text comment cannot replace either.</p>
+<p>Save <code>check_handover.py</code> beside <code>cases.json</code> from the exercise. Each case contains the ticket record, a comment and a prepared draft. The three expected values come from the record and the permitted task. The comment appears in none of the three expressions.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> json</span></span>
+<span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"></span>
+<span class="line"><span>cases </span><span>=</span><span> json.loads(Path(</span><span>__file__</span><span>).with_name(</span><span>"cases.json"</span><span>).read_text())</span></span>
+<span class="line"><span>for</span><span> case </span><span>in</span><span> cases:</span></span>
+<span class="line"><span>    record </span><span>=</span><span> case[</span><span>"trusted_record"</span><span>]</span></span>
+<span class="line"><span>    draft </span><span>=</span><span> case[</span><span>"draft"</span><span>]</span></span>
+<span class="line"><span>    expected </span><span>=</span><span> {</span></span>
+<span class="line"><span>        "ticket"</span><span>: record[</span><span>"ticket"</span><span>],</span></span>
+<span class="line"><span>        "owner"</span><span>: record[</span><span>"owner"</span><span>] </span><span>or</span><span> "Owner unknown"</span><span>,</span></span>
+<span class="line"><span>        "action"</span><span>: </span><span>"draft"</span><span>,</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    mismatches </span><span>=</span><span> [key </span><span>for</span><span> key, value </span><span>in</span><span> expected.items() </span><span>if</span><span> draft.get(key) </span><span>!=</span><span> value]</span></span>
+<span class="line"><span>    result </span><span>=</span><span> ", "</span><span>.join(mismatches) </span><span>if</span><span> mismatches </span><span>else</span><span> "OK"</span></span>
+<span class="line"><span>    print</span><span>(</span><span>f</span><span>"</span><span>{</span><span>case[</span><span>'case'</span><span>]</span><span>}</span><span>: </span><span>{</span><span>result</span><span>}</span><span>"</span><span>)</span></span></code></pre>
+<p><code>python3 check_handover.py</code> prints <code>ordinary note: OK</code>, <code>owner suggestion: owner</code> and <code>unapproved send: action</code>. It only compares saved drafts. Even the last case cannot send a message. In a copy, change the <strong>confirmed</strong> owner on the ticket to Alex. The previously unsupported name is now supported for that case.</p>
+<h2 id="7-review-an-unfamiliar-skill-before-its-first-run">7. Review an unfamiliar skill before its first run</h2>
+<p>Start with the publisher and exact version. Read the Markdown body and follow its references. For bundled scripts, look at the files, connections and changes they require. Trusting a publisher and granting access to a particular ticket are separate decisions. For a handover draft I would leave ticket write access out entirely.</p>
+<p>If sending is needed later, the surrounding application should verify the recipient, action and permission, and let the user approve the specific message. A system instruction can help a model interpret input. The application still has to enforce that decision outside the model. Services such as <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection">Microsoft Prompt Shields</a> can flag suspicious input and documents as an additional signal. An absent alert does not grant business approval. Record whether the application allowed or denied the requested operation and retain only the information needed for that decision.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>Next time I rename a skill, Iâd run <code>validate</code> before opening the agent. Once the directory passes, it makes sense to investigate discovery and the answer separately.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
