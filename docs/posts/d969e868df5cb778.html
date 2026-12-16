@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Dive: Testing Intune apps with VM snapshots and PowerShell</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">MSEndpointMgr</span>
+    <span class="date">December 16, 2026</span>
+  </div>
+  <h1>Deep Dive: Testing Intune apps with VM snapshots and PowerShell</h1>
+  <div class="orig">Saved for offline reading · <a href="https://msendpointmgr.com/2026/12/16/testing-intune-apps-hyper-v-powershell/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p class="wp-block-paragraph" data-block-type="core"><strong>How do you know what an installer did to your device?</strong></p>
+<p class="wp-block-paragraph" data-block-type="core">If you’ve read my blogs before, you’ll know I spend a lot of time with Win32 apps. This post covers a part of app packaging I don’t see talked about much… testing. Before I assign an app to a few thousand devices, have I tested it properly… and what does “properly” actually mean?</p>
+<p class="wp-block-paragraph" data-block-type="core">For most of us, testing means installing the app on a VM, checking a shortcut appeared and Candy Crush didn’t auto-open, and then moving on. Sometimes we try the uninstall too, if we’ve had enough coffee. We rarely check whether a service was registered to run as LocalSystem, a scheduled task was added to start an updater every hour, a firewall rule appeared, or 400 MB is still sitting in ProgramData after the uninstall reported success.</p>
+<p class="wp-block-paragraph" data-block-type="core">You can check all of that with Hyper-V and PowerShell. A checkpoint gives you a machine you can put back exactly as it was, and PowerShell Direct lets you run commands inside the VM from the host without a network connection.</p>
+<p class="wp-block-paragraph" data-block-type="core">In this post we’ll use a small kit that does some of this extra testing for you. It installs the app as SYSTEM, the way Intune does, uninstalls it again and records what changed at each step. While the installer runs, it watches every process it starts, every connection it makes and every name it looks up. Defender scans the files, VirusTotal checks their hashes, and 95 behaviour checks look for the things you’d want to know about: script interpreters running from ProgramData, new services and scheduled tasks, Defender exclusions, firewall changes and connections to raw IP addresses. Everything ends up in one report with a verdict at the top, so you can see at a glance whether the app is ready to deploy.</p>
+<nav class="wp-block-stackable-table-of-contents stk-block-table-of-contents stk-block stk-1d9a5c1" data-block-id="1d9a5c1"><p class="stk-table-of-contents__title"><strong>Table of Contents</strong></p></nav>
+<h2 class="wp-block-heading" id="0-before-we-begin"><a aria-hidden="true" class="aal_anchor" href="#before-we-begin" id="before-we-begin"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Before we begin</h2>
+<p class="wp-block-paragraph" data-block-type="core">If you can return a machine to the exact state it was in before the test, any difference afterwards was caused by the installer. Hyper-V checkpoints give us that, and PowerShell does everything else.</p>
+<p class="wp-block-paragraph" data-block-type="core">A couple of terms to distinguish in this post. The <strong>checkpoint</strong> is the Hyper-V one, and there’s only one. A <strong>capture</strong> is the script’s record of the machine’s state (apps, services, tasks, files and so on), and it takes three per test: before the install, after the install and after the uninstall.</p>
+<p class="wp-block-paragraph" data-block-type="core">The flow looks like this:</p>
+<ol class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Restore the VM to a clean checkpoint</li>
+<li data-block-type="core">Copy the installer and the test kit into the VM</li>
+<li data-block-type="core">Scan the installer with Defender and record its hash and signature</li>
+<li data-block-type="core">Take a <em>before</em> capture</li>
+<li data-block-type="core">Install as SYSTEM, the same way the Intune Management Extension runs a System context Win32 app</li>
+<li data-block-type="core">Take an <em>after</em> capture and compare</li>
+<li data-block-type="core">Uninstall silently</li>
+<li data-block-type="core">Take a <em>left behind</em> capture and compare it with <em>before</em></li>
+<li data-block-type="core">Copy the results to the host, look up the hashes on VirusTotal and build the report</li>
+<li data-block-type="core">Restore the checkpoint again, ready for the next test</li>
+</ol>
+<p class="wp-block-paragraph" data-block-type="core">The kit I share in this blog is four files. <code>AppHygiene.psm1</code> holds the functions that do the work (capture, compare, run as SYSTEM, Defender, VirusTotal and the report). <code>Invoke-AppHygieneTest.ps1</code> runs inside the VM and does steps 3 to 8. <code>Start-HyperVAppTest.ps1</code> runs on the host and drives the VM over PowerShell Direct. The behaviour checks live in AppHygiene.Rules.json.</p>
+<p class="wp-block-paragraph" data-block-type="core">So almost everything happens inside the VM. The captures, the install and uninstall, the Defender scans and a first version of the report are all done there. The host restores the checkpoint, copies files in and out, does the VirusTotal lookups and rebuilds the report with those results added.</p>
+<h2 class="wp-block-heading" id="1-prerequisites"><a aria-hidden="true" class="aal_anchor" href="#prerequisites" id="prerequisites"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Prerequisites</h2>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">A Windows 11 or Windows Server 2016 (or later) host with Hyper-V, and an account in the Hyper-V Administrators group</li>
+<li data-block-type="core">A Windows 11 guest VM on that host, with a local admin account you know the password for</li>
+<li data-block-type="core">No network is needed between the host and the guest. PowerShell Direct talks to the VM over the VMBus.</li>
+<li data-block-type="core">Optionally, a <a href="https://www.virustotal.com" rel="noopener" target="_blank">VirusTotal</a> API key for the hash lookups. The free public API allows 4 requests a minute and 500 a day, and <a href="https://docs.virustotal.com/reference/public-vs-premium-api" rel="noopener" target="_blank">its terms</a> say it must not be used in commercial products or business workflows. If you’re doing this at work, ask whoever owns your security tooling about a premium key</li>
+<li data-block-type="core">A VM you’re happy to throw away. We’re going to install software we don’t trust yet, so please don’t point this at your own laptop</li>
+</ul>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-1 wp-block-paragraph" data-block-type="core"><strong>Note:</strong> You don’t need an Intune licence, a tenant or an enrolled device for any of this. We’re testing the installer before it goes anywhere near Intune.</p>
+<h2 class="wp-block-heading" id="2-step-1-prepare-a-clean-vm"><a aria-hidden="true" class="aal_anchor" href="#step-1-prepare-a-clean-vm" id="step-1-prepare-a-clean-vm"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 1: Prepare a clean VM</h2>
+<p class="wp-block-paragraph" data-block-type="core">Start with a Generation 2 VM with Secure Boot and a virtual TPM (Windows 11 needs both), 2 vCPU, 4 GB of RAM and a 64 GB disk. Install the same Windows 11 edition and version as your real devices, patch it fully and create a local admin account. Don’t join it to a domain or Entra ID and don’t enrol it in Intune, because policies and the Intune agent would show up in every compare. Leave Defender as it comes with Windows; <code>-NewBaseline</code> updates its signatures for you.</p>
+<p class="wp-block-paragraph" data-block-type="core">Only install other software if every one of your devices already has it, such as the VC++ runtimes or Microsoft 365 Apps from your Autopilot build. Anything on the VM before the test isn’t counted as a change. If an installer adds a VC++ runtime your devices already have, the report won’t flag it, which matches what happens on a real device. If you’re not sure, leave the VM bare.</p>
+<h3 class="wp-block-heading" id="3-get-the-kit"><a aria-hidden="true" class="aal_anchor" href="#get-the-kit" id="get-the-kit"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Get the kit</h3>
+<p class="wp-block-paragraph" data-block-type="core">Download AppHygiene.zip from <a href="https://github.com/byteben/MEM/blob/main/AppHygiene.zip" rel="noopener" target="_blank">https://github.com/byteben/MEM/blob/main/AppHygiene.zip</a> and extract it on the Hyper-V host, for example to <code>C:\AppHygiene</code>. Everything from here runs on the host, in PowerShell as administrator. Windows blocks files that come from a downloaded zip, so unblock them first or PowerShell won’t load the module:</p>
+<pre class="wp-block-code" data-block-type="core"><code>cd C:\AppHygiene
+Get-ChildItem | Unblock-File</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">You don’t need to copy anything into the VM yourself. The host script does that every time it runs.</p>
+<h3 class="wp-block-heading" id="4-check-powershell-direct-works"><a aria-hidden="true" class="aal_anchor" href="#check-powershell-direct-works" id="check-powershell-direct-works"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Check PowerShell Direct works</h3>
+<p class="wp-block-paragraph" data-block-type="core">Before going any further, check that the host can reach the VM with your local admin account:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$cred = Get-Credential -Message 'Local admin inside AppTest'
+Invoke-Command -VMName AppTest -Credential $cred -ScriptBlock { $env:COMPUTERNAME; (Get-CimInstance Win32_OperatingSystem).Caption }</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">If you get the VM’s name and Windows edition back, you’re good. If not, check that the account is in the guest’s Administrators group and that PowerShell on the host is running as administrator.</p>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27245" decoding="async" src="assets/d969e868df5cb778/img_0.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core"><code>-VMName</code> is what makes this PowerShell Direct. Normal remoting connects over the network with WinRM. With <code>-VMName</code>, <code>New-PSSession</code> and <code>Invoke-Command</code> connect through the hypervisor, so it works even if the VM has no network adapter. You have to run it on the host, the VM has to be running on that host, and you need credentials for an account inside the guest. <code>Copy-Item -ToSession</code> and <code>-FromSession</code> use the same session to move files in and out.</p>
+<h3 class="wp-block-heading" id="5-reduce-windows-noise-and-take-a-clean-checkpoint"><a aria-hidden="true" class="aal_anchor" href="#reduce-windows-noise-and-take-a-clean-checkpoint" id="reduce-windows-noise-and-take-a-clean-checkpoint"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Reduce Windows noise and take a clean checkpoint</h3>
+<p class="wp-block-paragraph" data-block-type="core">Windows needs to stay quiet during a test. Left idle for ten minutes, Windows 11 can download a cumulative update, update Edge and a few Store apps, and write a couple of thousand log files. All of that adds noise in the compare. The kit has a function for this, <code>Set-AHQuietMode</code>. It stops and disables Windows Update, the Update Orchestrator, Delivery Optimization, BITS and the Edge updater, disables their scheduled tasks, and sets a few policies so the Store and Edge don’t update themselves. It’s for a disposable test VM only, so please don’t use it in production.</p>
+<p class="wp-block-paragraph" data-block-type="core">Run the host script once with <code>-NewBaseline</code>:</p>
+<pre class="wp-block-code" data-block-type="core"><code>.\Start-HyperVAppTest.ps1 -VMName AppTest -Credential $cred -NewBaseline</code></pre>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27246" decoding="async" src="assets/d969e868df5cb778/img_1.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core">It starts the VM, copies the module in over PowerShell Direct, runs <code>Set-AHQuietMode</code> and updates the Defender signatures. Then it removes its own files from the VM and creates a checkpoint called <em>AppHygiene-Clean</em>, which every test starts from. </p>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-2 wp-block-paragraph" data-block-type="core"><strong>Note:</strong> If you already have a checkpoint you rely on, leave it alone. <code>-NewBaseline</code> adds <em>AppHygiene-Clean</em> alongside it, and only replaces an existing checkpoint with that exact name.</p>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-3 wp-block-paragraph" data-block-type="core"><strong>Note:</strong> Give the VM internet access. Without it, <code>-NewBaseline</code> can’t update Defender’s definitions, and Windows can’t fetch the certificate chain it needs to check a signature. In my run, in this blog, I used an offline VM. Every Notepad++ file came back as <em>UnknownError</em> instead of <em>Valid</em>, and Defender’s definitions were 18 days old. The network checks need it too, an installer that can’t reach the internet won’t show you where it would have connected.</p>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-4 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> Standard checkpoints include memory, so restoring one brings the VM back running (or saved) in a few seconds. Production checkpoints use VSS and restore with the VM off, so you get a cold boot each time. Either works, but standard checkpoints make each test quicker.</p>
+<h2 class="wp-block-heading" id="6-step-2-decide-what-goes-in-the-capture"><a aria-hidden="true" class="aal_anchor" href="#step-2-decide-what-goes-in-the-capture" id="step-2-decide-what-goes-in-the-capture"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 2: Decide what goes in the capture</h2>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-5 wp-block-paragraph" data-block-type="core"><strong>Note:</strong> Steps 2 to 5 explain what the kit does during a test. There’s nothing to run in them. Once you have your baseline, the only command you run is the one in Step 6, and it does all of this for you.</p>
+<p class="wp-block-paragraph" data-block-type="core">The compare can only report on what you capture. Each capture records:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Add/Remove Programs entries in HKLM (64-bit and WOW6432Node) and every loaded user hive. These show whether the app registered itself, and they’re where we find the uninstall command later</li>
+<li data-block-type="core">Services and drivers, with their name, start mode, account and binary path. If an app adds a service running as LocalSystem, you want to know before 5,000 devices get it</li>
+<li data-block-type="core">Scheduled tasks, with their path, actions and the account they run as. Updaters often add one. The capture also looks for tasks whose security descriptor has been deleted from the registry, a trick that hides a task from Task Scheduler and <code>Get-ScheduledTask</code> while it keeps running</li>
+<li data-block-type="core">Autoruns, which covers a lot more than the Run keys: RunOnce, RunOnceEx, RunServices and the policy Run key, Winlogon Shell and Userinit, AppInit DLLs, Image File Execution Options debuggers, silent process exit monitors, Active Setup, netsh helpers, LSA packages, BootExecute, AppCert DLLs, print monitors, the open command for exe, com, bat, cmd and scr files, and every Startup folder</li>
+<li data-block-type="core">WMI event subscriptions, a common way to run code without a service or a task</li>
+<li data-block-type="core">Security settings an installer has no business touching: UAC, Defender preferences and policies, the firewall profiles, SmartScreen, Remote Desktop and its network level authentication, WDigest, LSA protection, PowerShell execution policy and script block logging, Windows Update, the Event Log and Defender service start types, proxy settings and the hosts file</li>
+<li data-block-type="core">Firewall rules, with their name, direction, action, whether they’re enabled and the program they apply to</li>
+<li data-block-type="core">Listening TCP ports and the process that owns each one</li>
+<li data-block-type="core">Certificates in the machine Root, CA, TrustedPublisher and TrustedPeople stores, and each user’s Root and TrustedPublisher stores. Roots that Windows downloads by itself go into a separate store and are ignored, otherwise any installer that makes an HTTPS call would look like it added one</li>
+<li data-block-type="core">Local accounts and members of Administrators and Remote Desktop Users. This rarely changes, but it matters a lot when it does</li>
+<li data-block-type="core">Defender exclusions for paths, extensions, processes and IP addresses. Yes, some installers add their own. Ask me how I know</li>
+<li data-block-type="core">Machine environment variables</li>
+<li data-block-type="core">New processes, with their command line and the process that started them. A Python interpreter still running a script after the installer has finished shows up here with the script’s path</li>
+<li data-block-type="core">Desktop shortcuts on the public desktop, each user’s desktop, the Default profile and the SYSTEM profile</li>
+<li data-block-type="core">DNS lookups, so you can see which servers the installer talked to. Common Microsoft names are filtered out</li>
+<li data-block-type="core">Files in both Program Files folders, ProgramData, C:\Users, the drivers folder and the SYSTEM profile’s AppData, which is where per-user files end up when you install as SYSTEM</li>
+</ul>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-6 wp-block-paragraph" data-block-type="core"><strong>Important:</strong> Tools like Regshot and Process Monitor can record every registry value and file an installer touches, so why only these? Because a full diff of a Windows 11 VM picks up thousands of changes that have nothing to do with the app: caches, telemetry, MRU lists and Windows doing its own housekeeping.<br/><br/>Each item on the list addresses what we need to know when the app deploys to thousands of devices. Did it register, and can it be removed? What runs, when does it start and which account does it run as? What can it talk to on the network, what does the device now trust, and what did it leave on disk? A change that doesn’t touch one of those rarely affects how the device behaves.<br/><br/><strong>Super Important: </strong>These checks don’t replace enterprise-grade antivirus or EDR.</p>
+<p class="wp-block-paragraph" data-block-type="core">Each item is stored as three values: a Key (what it is), a Display (what the report shows) and a Sig (what gets compared). Here’s the services function as an example:</p>
+<pre class="wp-block-code" data-block-type="core"><code>function Get-AHServices {
+    foreach ($s in (Get-CimInstance Win32_Service)) {
+        New-AHItem -Key $s.Name `
+            -Display ("{0} [{1}, {2}] {3}" -f $s.DisplayName, $s.StartMode, $s.StartName, $s.PathName) `
+            -Sig ("{0}|{1}|{2}" -f $s.StartMode, $s.PathName, $s.StartName)
+    }
+}</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">A new key was added. A missing key was removed. The same key with a different Sig was changed. Every category is compared the same way, so adding your own is one function. If you want to track app paths or browser extensions, write a function that returns items and add it to <code>Get-AHSnapshot</code>.</p>
+<p class="wp-block-paragraph" data-block-type="core">Files also go through a noise filter. Even in quiet mode, Windows writes to the Defender folders, WER, diagnostics and a few caches on its own. The kit skips those paths using a list of regex patterns at the top of the module. If you see something noisy in your own reports, add it here:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$script:AHNoise = @(
+    '\\programdata\\microsoft\\windows defender\\'
+    '\\programdata\\microsoft\\windows\\wer\\'
+    '\\programdata\\microsoft\\diagnosis\\'
+    '\.etl$'
+    '^c:\\apphygiene\\'
+)</code></pre>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-7 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> Your first run will be noisier than you’d like. Run the kit with an install command that does nothing, such as <code>cmd /c exit 0</code>, and look at the report. Everything in it came from Windows, so each entry is a candidate for the noise list.</p>
+<h2 class="wp-block-heading" id="7-step-3-install-it-like-intune-would"><a aria-hidden="true" class="aal_anchor" href="#step-3-install-it-like-intune-would" id="step-3-install-it-like-intune-would"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 3: Install it like Intune would</h2>
+<p class="wp-block-paragraph" data-block-type="core">This step happens inside the VM when you run the test in Step 6. The code below is what the kit does, not something you need to run yourself.</p>
+<p class="wp-block-paragraph" data-block-type="core">Testing by hand usually means signing in to the VM as an admin and double-clicking the installer. Intune doesn’t run it that way. For a System context Win32 app, the IME runs your install command as SYSTEM, with no user session, and fails it after a <a href="https://learn.microsoft.com/en-us/intune/intune-service/apps/apps-win32-add" rel="noopener" target="_blank">default timeout of 60 minutes</a>. An installer that works for an interactive admin can still fail under SYSTEM.</p>
+<p class="wp-block-paragraph" data-block-type="core">The kit runs it the same way. It writes your command line to a small .cmd file, wraps that in a short PowerShell script and starts it from a scheduled task running as SYSTEM:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+Register-ScheduledTask -TaskName "AppHygiene-$Name" -Action $action -Principal $principal -Settings $settings -Force
+Start-ScheduledTask -TaskName "AppHygiene-$Name"</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">The wrapper runs <code>cmd.exe /c</code> with your command, waits up to the timeout, and writes the exit code, the duration and the last 4 KB of output to a JSON file. If the timeout is reached, it kills the process tree and records a timeout, which is how Intune would treat it. The scheduled task is registered after the before capture and removed before the after capture, so it never appears in the results.</p>
+<p class="wp-block-paragraph" data-block-type="core">The host script calls the guest script for you, but you can also run it by hand inside the VM:</p>
+<pre class="wp-block-code" data-block-type="core"><code>.\Invoke-AppHygieneTest.ps1 -SourcePath C:\AppHygiene\Source -InstallCommand 'msiexec /i "7z2501-x64.msi" /qn /norestart'</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">The exit code is checked against the return codes a new Win32 app gets by default: 0 and 1707 are success, 3010 is a soft reboot, 1641 is a hard reboot and 1618 is a retry. Anything else is a failure. If the exit code is a success but nothing appeared in Add/Remove Programs and no files changed, the report flags that too. An installer that returns 0 and does nothing has still failed.</p>
+<p class="wp-block-paragraph" data-block-type="core">After the installer exits, the script waits 30 seconds (<code>-SettleSeconds</code>) before the after install capture, because some installers start a service or an updater as they finish.</p>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-8 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> A 3010 or 1641 exit code doesn’t reboot the VM. The report records that a reboot was pending and carries on. If the app really does need a reboot to work, you’ll want to know that before you choose the device restart behaviour in Intune.</p>
+<h2 class="wp-block-heading" id="8-step-4-uninstall-it-and-see-what-it-left-behind"><a aria-hidden="true" class="aal_anchor" href="#step-4-uninstall-it-and-see-what-it-left-behind" id="step-4-uninstall-it-and-see-what-it-left-behind"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 4: Uninstall it and see what it left behind</h2>
+<p class="wp-block-paragraph" data-block-type="core">Most of us test the install and skip the uninstall. Then six months later the app gets superseded, or a user asks for it to be removed, and Intune reports success while 300 MB of it is still in Program Files.</p>
+<p class="wp-block-paragraph" data-block-type="core">If you pass <code>-UninstallCommand</code>, the kit uses it. If you don’t, it works one out from the Add/Remove Programs entries the install created, in this order:</p>
+<ol class="wp-block-list" data-block-type="core">
+<li data-block-type="core">The <code>QuietUninstallString</code>, if the vendor provides one</li>
+<li data-block-type="core"><code>msiexec /x</code> with the product code, for an MSI</li>
+<li data-block-type="core">The <code>UninstallString</code> plus the silent switch for whatever built the uninstaller</li>
+</ol>
+<p class="wp-block-paragraph" data-block-type="core">For that last one, the kit reads the start of the uninstaller file to tell an NSIS uninstaller from an Inno Setup, WiX Burn or Squirrel one, then adds the silent switch that installer type documents. Chromium-based installers get <code>--force-uninstall</code>:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$tech = Get-AHInstallerTech $c.Exe
+$switch = switch ($tech) {
+    'NSIS'       { '/S' }
+    'Inno Setup' { '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' }
+    'WiX Burn'   { '/uninstall /quiet /norestart' }
+    'Squirrel'   { '-s' }
+    default      { $null }
+}</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">If the kit can’t tell what built the uninstaller, it doesn’t guess. Pick the wrong switch and you get a dialog in Session 0 that nobody can see, waiting for a click until the timeout. Instead, the report says the uninstall was skipped and why, and there’s no third capture. That’s useful on its own: you want to know a vendor has no silent uninstall before you package the app.</p>
+<p class="wp-block-paragraph" data-block-type="core">The uninstall runs as SYSTEM, like the install. After the settle time, the script takes the after uninstall capture and makes two compares:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><em>After install</em> against <em>after uninstall</em> shows what the uninstall removed</li>
+<li data-block-type="core"><em>Before</em> against <em>after uninstall</em> shows what is still different from the clean machine. This is the one to read</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core">The report puts leftovers into two groups. Leftover files, desktop shortcuts and environment variables are a warning: untidy, sometimes intentional (settings or licence files kept for a reinstall) and rarely dangerous. Anything left in the other categories is a fail, and that includes a process the install started that is still running after the uninstall. A scheduled task pointing at an exe that no longer exists will keep failing quietly forever, and a firewall rule for a removed app leaves a port open for whatever uses it next.</p>
+<p class="wp-block-paragraph" data-block-type="core">The uninstall itself is judged too, and a success exit code isn’t enough. If the Add/Remove Programs entry is still there afterwards, the uninstall fails, because as far as Windows is concerned the app is still installed.</p>
+<h2 class="wp-block-heading" id="9-step-5-defender-and-virustotal"><a aria-hidden="true" class="aal_anchor" href="#step-5-defender-virustotal-and-behaviour-checks" id="step-5-defender-virustotal-and-behaviour-checks"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 5: Defender, VirusTotal and behaviour checks</h2>
+<p class="wp-block-paragraph" data-block-type="core">Defender tells you what Microsoft’s engine makes of the files on this machine. VirusTotal tells you whether other people and other engines have seen the same files before. The behaviour checks tell you what the installer did while it ran.</p>
+<h3 class="wp-block-heading" id="10-defender"><a aria-hidden="true" class="aal_anchor" href="#defender" id="defender"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Defender</h3>
+<p class="wp-block-paragraph" data-block-type="core">Defender scans twice inside the VM. The first scan covers the source folder before anything runs. The second covers every new top-level folder the install created in Program Files and ProgramData. Both are custom scans with remediation turned off, so Defender reports what it finds but doesn’t quarantine it:</p>
+<pre class="wp-block-code" data-block-type="core"><code>&amp; "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $p -DisableRemediation</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">Exit code 2 means it found something. The script also reads every detection raised since the test started with <code>Get-MpThreatDetection</code>. That picks up anything real-time protection caught during the install, such as a helper exe that was extracted to a temp folder and ran for two seconds. The report shows the engine and signature versions and how old the signatures are, because a clean scan with old signatures doesn’t tell you much. That’s why <code>-NewBaseline</code> runs <code>Update-MpSignature</code> before creating the checkpoint, and why you should rebuild the baseline every so often.</p>
+<h3 class="wp-block-heading" id="11-virustotal"><a aria-hidden="true" class="aal_anchor" href="#virustotal" id="virustotal"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>VirusTotal</h3>
+<p class="wp-block-paragraph" data-block-type="core"><strong>The kit only looks up hashes. It never uploads files.</strong> Uploading your vendor’s licensed installer, or an internal line-of-business app, shares it with the VirusTotal community and the security companies that subscribe to it. Please don’t. A hash lookup tells you whether anyone has submitted this exact file before and what the engines made of it. For a public installer, that’s usually enough.</p>
+<p class="wp-block-paragraph" data-block-type="core">The lookups run on the host, not in the VM. The guest records the SHA256 and Authenticode signature of the installer and of every new exe, dll, sys, msi and script the install added. The host looks up the installer first and then the other files, up to 8 by default, with 16 seconds between lookups to stay inside the public API’s limit of 4 a minute:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$r = Invoke-RestMethod -Uri "https://www.virustotal.com/api/v3/files/$Sha256" -Headers @{ 'x-apikey' = $ApiKey }
+$stats = $r.data.attributes.last_analysis_stats</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">The VM is where we run software we don’t trust yet, so the API key stays out of it. The host script reads the key from <code>-VirusTotalApiKey</code> or the <code>VT_API_KEY</code> environment variable, and it never reaches the guest, the logs or the results file.</p>
+<p class="wp-block-paragraph" data-block-type="core">The report treats the results like this:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">3 or more engines saying malicious is a fail</li>
+<li data-block-type="core">1 or 2 is a warning. Single-engine hits on legitimate installers are common, especially NSIS and Inno Setup ones, so check which engine it was and what it called the file before you worry</li>
+<li data-block-type="core">A hash VirusTotal has never seen is info. New releases are often unknown for the first few hours, and an internal app will always be unknown. That isn’t a problem, but it doesn’t mean the file is clean</li>
+</ul>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-9 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> Look at the signature column as closely as the VirusTotal results. If the last three versions were signed by the vendor and this one isn’t, or it’s signed with a certificate you haven’t seen before, find out why before you go any further.</p>
+<h3 class="wp-block-heading" id="12-behaviour-checks"><a aria-hidden="true" class="aal_anchor" href="#behaviour-checks" id="behaviour-checks"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Behaviour checks</h3>
+<p class="wp-block-paragraph" data-block-type="core">Defender and VirusTotal judge files. The behaviour checks judge what the installer did. While it runs, the kit records every process it starts and every network connection those processes make, once a second, and it clears the DNS cache first so it can see every name the installer looks up. Add the captures from Step 2 and there’s plenty to check against.</p>
+<p class="wp-block-paragraph" data-block-type="core">The checks live in <code>AppHygiene.Rules.json</code>, 95 of them. Each one looks at one kind of evidence and lists the conditions that raise it. Here’s the one that catches a Python interpreter unpacked into ProgramData:</p>
+<pre class="wp-block-code" data-block-type="core"><code>{
+  "code": "S4.02",
+  "name": "Runs a script interpreter from a user-writable folder",
+  "level": "High",
+  "source": "process",
+  "conditions": [
+    { "field": "Name", "op": "matches", "value": "^(python[\\d.]*|pythonw|node|php|perl|ruby|...)\\.exe$" },
+    { "field": "Path", "op": "matches", "value": "\\\\Users\\\\|\\\\ProgramData\\\\|\\\\Temp\\\\|..." }
+  ]
+}</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">Between them they cover running code (script interpreters, encoded or hidden PowerShell, downloads with certutil or bitsadmin, and Windows tools like mshta, regsvr32 and rundll32 being used to run something else), staying on the machine (scheduled tasks, services, drivers and every autorun location from Step 2), weakening defences (Defender exclusions and policies, UAC, the firewall, credential protection), files dropped where a standard user can write (unsigned programs, double extensions, and DLLs with a Windows system DLL’s name next to a signed program, which is how DLL side-loading works) and the network (connections to raw IP addresses or odd ports, paste sites, tunnelling services and what’s-my-IP lookups).</p>
+<p class="wp-block-paragraph" data-block-type="core">Each check has a level. A High hit makes the behaviour test a problem, a Medium hit makes it a review, and Low hits are listed for your information: plenty of good apps add a service or a scheduled task. A few checks need Sysmon (registry writes, files created and deleted again during the install, drivers loaded). Without Sysmon on the VM, those show as not judged rather than clear.</p>
+<figure class="wp-block-image size-full" data-block-type="core"><img alt="" class="wp-image-27271" decoding="async" src="assets/d969e868df5cb778/img_2.png"/></figure>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-10 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> The rules file is plain JSON. If a check keeps raising on something you’re happy with, set <code>"enabled": false</code> on it. To add your own, copy one and change the conditions.</p>
+<h2 class="wp-block-heading" id="13-step-6-run-it"><a aria-hidden="true" class="aal_anchor" href="#step-6-run-it" id="step-6-run-it"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Step 6: Run it</h2>
+<p class="wp-block-paragraph" data-block-type="core">Give the host script your installer and its silent switches. Here I’m testing Notepad++, whose installer takes /S. The script builds the command from the file, and there’s no need for an uninstall command either: Notepad++’s uninstaller is built with NSIS, so the kit adds /S itself:</p>
+<pre class="wp-block-code" data-block-type="core"><code>$env:VT_API_KEY = 'YOUR-API-KEY'
+.\Start-HyperVAppTest.ps1 -VMName AppTest -Credential $cred `
+    -InstallerPath 'C:\Installers\npp.8.8.5.Installer.x64.exe' `
+    -InstallArgs '/S'</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">For an MSI you don’t need switches at all: point <code>-InstallerPath</code> at the .msi and the script runs <code>msiexec /i "&lt;file&gt;" /qn /norestart</code>, with anything in <code>-InstallArgs</code> (MSI properties such as <code>ALLUSERS=1</code>) added on the end. If your installer needs other files beside it, point <code>-InstallerPath</code> at the folder and give the whole command with <code>-InstallCommand</code>, exactly as you’d type it in Intune:</p>
+<pre class="wp-block-code" data-block-type="core"><code># An MSI: the script runs msiexec /i "7z2501-x64.msi" /qn /norestart for you
+.\Start-HyperVAppTest.ps1 -VMName AppTest -Credential $cred -InstallerPath 'C:\Installers\7z2501-x64.msi'
+
+# An MSI with properties: they're added to the end of the msiexec command
+.\Start-HyperVAppTest.ps1 -VMName AppTest -Credential $cred -InstallerPath 'C:\Installers\App.msi' -InstallArgs 'ALLUSERS=1 REBOOT=ReallySuppress'
+
+# An MSI with a transform: put both in one folder and give the whole command
+.\Start-HyperVAppTest.ps1 -VMName AppTest -Credential $cred -InstallerPath 'C:\Installers\App' `
+    -InstallCommand 'msiexec /i "App.msi" TRANSFORMS="corp.mst" /qn /norestart'</code></pre>
+<p class="wp-block-paragraph" data-block-type="core">The transform needs the folder form because only the files in <code>-InstallerPath</code> are copied into the VM. Point it at the .msi alone and the .mst never makes it across.</p>
+<p class="wp-block-paragraph" data-block-type="core">It restores the <em>AppHygiene-Clean</em> checkpoint and waits for PowerShell Direct to respond. It copies the kit and your installer in with <code>Copy-Item -ToSession</code>, runs the test and copies the results out with <code>Copy-Item -FromSession</code>. Then it does the VirusTotal lookups, builds the report, turns the VM off, restores the checkpoint and opens the report in your browser. The VM is clean and ready for the next test.</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">If you want to look around the VM afterwards (where <em>did</em> it put that config file?), add <code>-KeepVMState</code> and the VM is left running exactly as the test finished.</p>
+<h3 class="wp-block-heading" id="14-reading-the-report"><a aria-hidden="true" class="aal_anchor" href="#reading-the-report" id="reading-the-report"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Reading the report</h3>
+<p class="wp-block-paragraph" data-block-type="core">Each run creates a folder named after the installer and a timestamp. It holds <code>report.html</code>, which is the report you’ll read, and <code>results.json</code>, which has all the data if you want to feed it into something else or compare two versions of the same app. There are also two logs, <code>AppHygiene.log</code> from the guest and <code>Host.log</code> from the host, in a format CMTrace can read.</p>
+<p class="wp-block-paragraph" data-block-type="core">The report opens with a verdict, <em>Looks good</em>, <em>Review before you deploy</em> or <em>Problems found</em>, with the reasons listed underneath. Below that are three groups of tests. Each test is a row you can expand to see the checks behind it:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Packaging test: P1 Install (exit code, how long it took, restart), P2 Detect (the Add/Remove Programs entry, whether it’s visible, whether there’s only one) and P3 Uninstall (the command it used, the exit code, whether the entry, services, tasks and install folder went, and anything else it left)</li>
+<li data-block-type="core">Safety checks: S1 Signature, S2 Defender, S3 VirusTotal and S4 Behaviour. Every raised behaviour check shows its level, why it matters and the evidence that raised it</li>
+<li data-block-type="core">What it changed: C1 Desktop shortcut, and C2 a count of changes per category</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core">Under the tests are the full lists of what it changed and what it left behind, one collapsible section per category, then the commands with their exit codes, the files it checked with their signatures and VirusTotal links, and the last 4 KB of installer output. It follows your light or dark setting, and it’s a single file with no scripts, so you can attach it to a change request as it is.</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27269" decoding="async" src="assets/d969e868df5cb778/img_3.png"/></figure>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-11 wp-block-paragraph" data-block-type="core"><strong>Tip:</strong> Keep the results.json files. When the next version of the app arrives, test it and compare the two runs. A missing signature, an extra service or a much bigger install folder stands out quickly when you have the previous run to compare against.</p>
+<h2 class="wp-block-heading" id="15-where-to-take-it-next"><a aria-hidden="true" class="aal_anchor" href="#where-to-take-it-next" id="where-to-take-it-next"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Where to take it next</h2>
+<p class="wp-block-paragraph" data-block-type="core">The kit is deliberately simple, so it’s easy to change. A few ideas:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">The kit installs as SYSTEM. For a user context Win32 app, change the scheduled task principal to the signed-in test user and add their profile to the file roots</li>
+<li data-block-type="core">Add more categories, such as browser extensions, App Paths, shell extensions and COM registrations. Each one is a single function returning items with a Key, Display and Sig</li>
+<li data-block-type="core">Install Sysmon on the baseline VM and collect its events during the test. The captures show what changed; Sysmon shows every process, file write and network connection in between</li>
+<li data-block-type="core">Build the VM from the same image (or Autopilot profile) as your real devices, so the before capture and the noise match production</li>
+<li data-block-type="core">Loop the host script over a CSV of installers and commands, and come back to a folder of reports</li>
+</ul>
+<h2 class="wp-block-heading" id="16-summary"><a aria-hidden="true" class="aal_anchor" href="#summary" id="summary"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Summary</h2>
+<p class="wp-block-paragraph" data-block-type="core">A checkpoint, three captures and a scheduled task running as SYSTEM are enough to answer the four questions that matter before an app goes anywhere near Intune: did it install, did it uninstall, what did it change and what did it leave behind? Every test starts from the same clean state, so whatever turns up in the report came from the installer.</p>
+<p class="wp-block-paragraph" data-block-type="core">Run it on a few apps you already deploy and you’ll probably find something. In my experience the answer to “what did it leave behind?” is rarely “nothing”. If an app passes all four with a clean Defender scan and no VirusTotal hits, frame the report. It’s rarer than a WinGet manifest with a complete set of uninstall switches.</p>
+<p class="post-views content-post post-27237 entry-meta pvc-container pvc-views load-static" data-pvc-id="27237" data-pvc-metric="views" data-pvc-period="total" data-pvc-server-formatted="true" data-pvc-type="post"><span aria-hidden="true" class="pvc-icon"></span> <span class="post-views-label pvc-label">Views:</span> <span class="post-views-count pvc-count">27</span></p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading invoices with Azure Document Intelligence and Content Understanding</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 15, 2026</span>
+  </div>
+  <h1>Reading invoices with Azure Document Intelligence and Content Understanding</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/document-intelligence-content-understanding-selection/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Compare Document Intelligence and Content Understanding on the same invoices. Check the amount due, the invoice ID and how much a reviewer has to correct.</p><p>On Microsoftâs sample invoice there are two dollar amounts just below one another. One is <strong>USD 665</strong>, the other is <strong>USD 500</strong>. If you send the second one to accounting as the amount due, youâve already got the invoice wrong. In this blog I want to use that page to compare Document Intelligence and Content Understanding. Weâll also look at how to keep the invoice number separate from the purchase-order number.</p>
+<p>For the screenshot I opened the pre-analyzed invoice in the Content Understanding playground in my Modern Device Management tenant. You can open the same sample and click the fields along with me. <a href="https://devblogs.microsoft.com/foundry/choosing-azure-document-intelligence-and-content-understanding/">Microsoftâs comparison</a></p>
+<h2 id="1-find-the-invoice-number-and-amount-due-on-the-page">1. Find the invoice number and amount due on the page</h2>
+<ul>
+<li>Open the pre-analyzed <strong>invoice.pdf</strong> sample.</li>
+<li>Select <strong>Fields &gt; AmountDue</strong>. In my capture, the highlighted amount on page 1 is USD 665.</li>
+<li>Look one field lower. <strong>BalanceForward</strong> is USD 500. Keep both names beside their values when you compare the services.</li>
+</ul>
+<figure class="technical-figure"><button aria-label="Enlarge image: Foundry Content Understanding showing the Microsoft invoice sample beside extracted fields and confidence values." class="jr-zoom-action" popovertarget="jr-full-image-1" type="button"><img alt="Foundry Content Understanding showing the Microsoft invoice sample beside extracted fields and confidence values." src="assets/ef5038dcdc78d11a/img_0.webp"/></button><span aria-label="Foundry Content Understanding showing the Microsoft invoice sample beside extracted fields and confidence values." class="jr-image-viewer" id="jr-full-image-1" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-1" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Foundry Content Understanding showing the Microsoft invoice sample beside extracted fields and confidence values." decoding="async" src="assets/ef5038dcdc78d11a/img_1.jpg"/></span></span><figcaption><p>Microsoft-provided sample result, viewed on 2 November 2026. This is not my own invoice
+benchmark or a newly executed analysis.</p></figcaption></figure>
+<p>You can see a preview API version in the playground. Write that version and the analyzer settings down before a run of your own. For that run youâll also need the model deployments and permissions in your project.</p>
+<p>I closed the deployment prompt without provisioning models. You can follow the fields in this sample on screen. To compare the services on your invoices, run the same documents through both.</p>
+<h3 id="which-fields-does-accounting-need">Which fields does accounting need?</h3>
+<p>Take an invoice-intake example. The destination application needs a supplier reference, invoice identifier, currency and amount due. It also needs to know whether the document is an invoice or a credit note. No payment is authorized by extraction alone.</p>
+<p>Hereâs how Iâd describe the fields to the person writing the import.</p>
+<ul>
+<li>Keep the invoice number as text so a leading zero survives the import.</li>
+<li>Keep the printed supplier name until you can match it to your supplier record. Leave the currency unresolved if the symbol is ambiguous.</li>
+<li>Map the payable amount as a decimal. Keep tax, subtotal and original total separate. Route credit notes separately.</li>
+</ul>
+<p>Keep these field definitions with the accounting import. You can reuse them if you change how you read the PDFs later.</p>
+<p>Beside each value, keep the field the service returned, its page or highlighted area, any confidence score and what you changed for the import. If someone later corrects the amount, save that correction separately. You can then open the PDF and see where the original value came from.</p>
+<p>Document Intelligence offers prebuilt and custom document models. Start by testing whether a matching model covers the required structure. Custom extraction and classification remain options when a prebuilt schema does not fit. <a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview">Document Intelligence overview</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/train/custom-model?view=doc-intel-4.0.0">custom model options</a></p>
+<figure class="technical-figure"><p><button aria-label="Enlarge image: Document Intelligence and Content Understanding are evaluated on the same invoice and required output fields." class="jr-zoom-action" popovertarget="jr-full-image-2" type="button"><picture class="editorial-graphic" data-graphic="g154-en"><source media="(max-width: 600px)" srcset="/media/2026/11/editorial-graphics-final-20261113/jr13-batch10-documents-en-mobile.webp"><img alt="Document Intelligence and Content Understanding are evaluated on the same invoice and required output fields." decoding="async" src="assets/ef5038dcdc78d11a/img_2.webp"/></source></picture></button><span aria-label="Document Intelligence and Content Understanding are evaluated on the same invoice and required output fields." class="jr-image-viewer" id="jr-full-image-2" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-2" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Document Intelligence and Content Understanding are evaluated on the same invoice and required output fields." decoding="async" src="assets/ef5038dcdc78d11a/img_3.webp"/></span></span></p><figcaption>Run the same invoice through both candidates and verify the amount due against the same source region.</figcaption></figure>
+<p>With Content Understanding you can define an analyzer with your own schema and fields that use the surrounding text. Iâd try it on the invoices where a field needs that context, then compare the result with the reference value. <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview">Content Understanding overview</a></p>
+<p>Do you already use Document Intelligence for invoices? Keep that extractor running for the comparison. Take a field it regularly misses and try that same field with the second service.</p>
+<p>My <a href="/master-the-paper-chaos-comparing-azures-ocr-and-document-intelligence-powerhouses/">earlier Azure OCR comparison</a> is a separate look at recognition options. Its dated model and pricing details need a fresh check before reuse; the decision here concerns the complete business record.</p>
+<h3 id="which-invoices-belong-in-the-test">Which invoices belong in the test?</h3>
+<p>Choose examples from the actual intake channels, with authorization to process them. Include machine-generated PDFs, scans, rotated pages, long line-item tables and documents with both order and invoice numbers. Add credit notes and an intentionally unsupported document type.</p>
+<p>Use separate documents for configuration and acceptance. For repeated supplier layouts, split by supplier or template family as well as by file. A random split containing near-identical invoices on both sides can make the test too easy.</p>
+<p>Ask a reviewer to read the invoices before showing them either result. If thereâs no invoice number on the page, mark it as missing. If the number is there but the scan is too faint, mark it as unreadable. Youâll want to tell both apart from a service that read the wrong number.</p>
+<p>Decide how to handle ambiguous currency, duplicate invoice numbers and multi-document PDFs. These cases often determine the amount of manual work more than another point of average field accuracy.</p>
+<h3 id="match-each-result-to-its-field-on-the-invoice">Match each result to its field on the invoice</h3>
+<p>In Document Intelligence, open the <a href="https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/invoice">invoice modelâs documented fields</a> and look up the amount due and invoice total. In Content Understanding, open the analyzer schema and find the field mapped to the payable amount. Give the reviewer the same source page for both results. Have them point to the printed number before accepting it, especially if the page also shows a purchase order.</p>
+<h3 id="compare-amounts-with-the-same-format">Compare amounts with the same format</h3>
+<p>For each service, map the returned fields to the names your accounting import expects. Keep the original response where an authorized reviewer can open it. That way a change in the service response wonât silently change the meaning of the amount column.</p>
+<p>For already-normalized fixtures, an amount comparison can be strict and explicit:</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>from</span><span> decimal </span><span>import</span><span> Decimal, InvalidOperation</span></span>
+<span class="line"><span>import</span><span> re</span></span>
+<span class="line"></span>
+<span class="line"><span>def</span><span> same_amount</span><span>(expected, observed):</span></span>
+<span class="line"><span>    currency </span><span>=</span><span> expected.get(</span><span>"currency"</span><span>)</span></span>
+<span class="line"><span>    if</span><span> not</span><span> isinstance</span><span>(currency, </span><span>str</span><span>) </span><span>or</span><span> not</span><span> re.fullmatch(</span><span>r</span><span>"</span><span>[A-Z]</span><span>{3}</span><span>"</span><span>, currency):</span></span>
+<span class="line"><span>        return</span><span> False</span></span>
+<span class="line"><span>    if</span><span> currency </span><span>!=</span><span> observed.get(</span><span>"currency"</span><span>):</span></span>
+<span class="line"><span>        return</span><span> False</span></span>
+<span class="line"><span>    try</span><span>:</span></span>
+<span class="line"><span>        left </span><span>=</span><span> Decimal(</span><span>str</span><span>(expected[</span><span>"amount_due"</span><span>]))</span></span>
+<span class="line"><span>        right </span><span>=</span><span> Decimal(</span><span>str</span><span>(observed[</span><span>"amount_due"</span><span>]))</span></span>
+<span class="line"><span>    except</span><span> (</span><span>KeyError</span><span>, InvalidOperation, </span><span>ValueError</span><span>):</span></span>
+<span class="line"><span>        return</span><span> False</span></span>
+<span class="line"><span>    return</span><span> left.is_finite() </span><span>and</span><span> right.is_finite() </span><span>and</span><span> left </span><span>==</span><span> right</span></span>
+<span class="line"></span>
+<span class="line"><span>assert</span><span> same_amount({</span><span>"currency"</span><span>: </span><span>"EUR"</span><span>, </span><span>"amount_due"</span><span>: </span><span>"120.00"</span><span>},</span></span>
+<span class="line"><span>                   {</span><span>"currency"</span><span>: </span><span>"EUR"</span><span>, </span><span>"amount_due"</span><span>: </span><span>"120.0"</span><span>})</span></span>
+<span class="line"><span>assert</span><span> not</span><span> same_amount({</span><span>"currency"</span><span>: </span><span>"EUR"</span><span>, </span><span>"amount_due"</span><span>: </span><span>"120.00"</span><span>},</span></span>
+<span class="line"><span>                       {</span><span>"currency"</span><span>: </span><span>"USD"</span><span>, </span><span>"amount_due"</span><span>: </span><span>"120.00"</span><span>})</span></span></code></pre>
+<p>The example assumes decimal strings and explicit currency codes after normalization. It does not interpret <code>1.200,00</code>, infer a currency or validate an invoice. Reject unresolved representations before this comparison instead of silently replacing punctuation.</p>
+<h2 id="3-check-what-accounting-can-import-without-a-correction">3. Check what accounting can import without a correction</h2>
+<p>Now try the import with one complete invoice. If the supplier, number, currency and date are right but accounting has to correct the amount, count that invoice as needing review. Keep the individual field results too.</p>
+<p>For each document category, record:</p>
+<ul>
+<li>Required fields correct and supported by the document.</li>
+<li>Missing, ambiguous and unsupported results.</li>
+<li>Manual correction time, not just API response time.</li>
+<li>Retries, parsing failures and model or analyzer configuration.</li>
+<li>Service usage plus the surrounding storage, orchestration and review cost.</li>
+</ul>
+<p>Count invoices accepted automatically and invoices accepted after someone checked them separately. Include the review time when you compare costs. A higher API price per call can still work out cheaper per accepted invoice if the reviewer has fewer corrections to make.</p>
+<p>One wrong digit in the invoice number can send you to the wrong record. If you also collect numbers over the phone, try the <a href="/azure-speech-llm-202609-evaluation/">same check with ticket numbers in a speech transcript</a>.</p>
+<p>You may find that your existing extractor handles the usual supplier invoices just fine. Keep it for those and try the other analyzer on documents where the surrounding text matters. Write down which document goes where and version that rule, especially if someone still needs to check individual fields.</p>
+<p>Before choosing a service, try three invoices or documents the setup has to handle.</p>
+<ul>
+<li>Use a supplier layout it hasnât seen.</li>
+<li>Send a document type the import doesnât support.</li>
+<li>Repeat a case someone previously corrected.</li>
+</ul>
+<p>Check what reached accounting in each case and who received the items that needed review.</p>
+<p>For the invoice we started with you can do one last check yourself. Open the imported record and look at the payable amount. It should be USD 665. The USD 500 belongs to BalanceForward. I hope this gives you a simple first test for your own invoices.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
