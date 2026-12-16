@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditing Windows devices using the STIG and CIS audit baselines</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Peter van der Woude</span>
+    <span class="date">December 14, 2026</span>
+  </div>
+  <h1>Auditing Windows devices using the STIG and CIS audit baselines</h1>
+  <div class="orig">Saved for offline reading · <a href="https://petervanderwoude.nl/post/auditing-windows-devices-using-the-stig-and-cis-audit-baselines/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content" itemprop="text"><p class="wp-block-paragraph">This week is all about auditing Windows devices using the audit baselines in Intune. Configuring security settings on Windows devices is nothing new. Demonstrating that those devices actually meet a specific security standard is a different story. That often requires separate scanning tools and a lot of manual work, especially for organizations that must comply with the Security Technical Implementation Guides (STIGs) of the Defense Information Systems Agency (DISA), or with the benchmarks of the Center for Internet Security (CIS). Intune now provides audit baselines for exactly that purpose. An audit baseline does not configure anything on the device, but only measures the actual configuration of the device against a published standard. The first audit baseline is based on the STIG, and recently a second one became available, based on the CIS benchmark. That means that the organization can demonstrate how the devices are configured, instead of assuming it. This post will provide a closer look at both audit baselines, followed with the configuration and the experience with the audit results.</p><p class="has-background wp-block-paragraph"><strong>Note</strong>: Both audit baselines require Intune Advanced Analytics. The CIS audit baseline is currently still in public preview.</p><h2 class="wp-block-heading">Introducing the audit baselines</h2><p class="wp-block-paragraph">When looking at the audit baselines, it is good to understand that those are read-only baselines. The audit is done on the device itself, which provides insight in the actual configuration of the device, no matter if that configuration is applied via Intune, Group Policy, or something else. The rules and the expected values are defined by DISA and CIS, so the IT administrator cannot select or modify individual settings. On top of that, an audit baseline does not conflict with existing configuration profiles or other security baselines, which makes it pretty safe to assign the audit baselines to all devices.</p><p class="wp-block-paragraph">Besides that, there are some differences between both audit baselines, as summarized below.</p><table class="wp-block-advgb-table advgb-table-frontend"><thead><tr><th><strong>Property</strong></th><th><strong>STIG audit baseline</strong></th><th><strong>CIS audit baseline</strong></th></tr></thead><tbody><tr><td>Standard</td><td>Microsoft Windows 11 STIG SCAP Benchmark, Version 2, Release 3</td><td>CIS Microsoft Intune for Windows 11 Benchmark, version 5.0.0</td></tr><tr><td>Number of rules</td><td>216</td><td>405, covering Level 1, Level 2, and BitLocker</td></tr><tr><td>Prioritization</td><td>Severity of <em>CAT I</em> (high), <em>CAT II</em> (medium), or <em>CAT III</em> (low)</td><td>Reference Id of the CIS recommendation</td></tr><tr><td>Operating system</td><td>Windows 10 and Windows 11</td><td>Windows 11</td></tr><tr><td>Status</td><td>Generally available</td><td>Public preview</td></tr></tbody></table><h2 class="wp-block-heading">Configuring the audit baselines</h2><p class="wp-block-paragraph">When looking at configuring the audit baselines, it is pretty straightforward. Mainly as the audit baseline only needs to be assigned to the devices. The only thing to keep in mind is that the IT administrator requires the permissions to create and assign security baselines, which are included in the <em>Endpoint Security Manager</em> role, and the permission to view the reports of device configurations. The following steps walk through the creation of an audit baseline profile, and those steps are the same for both audit baselines.</p><ol class="wp-block-list"><li>Open the <a href="https://intune.microsoft.com/">Microsoft Intune admin center</a> portal and navigate to <strong>Endpoint security</strong> &gt; <strong>Security baselines</strong></li><li>On the <strong>Endpoint security | Security baselines</strong> blade, select <strong>Microsoft Windows 11 Security Technical Implementation Guide (Audit Only)</strong> or <strong>CIS Microsoft Intune for Windows 11 Benchmark (Audit Only)</strong></li><li>On the <strong>Profiles</strong> blade of the selected baseline, click <strong>Create profile</strong></li><li>On the <strong>Basics</strong> page, provide at least a unique name to distinguish it from similar profiles and click <strong>Next</strong></li><li>On the <strong>Configuration settings</strong> page, as shown below in Figure 1 and 2, no configuration is required and click <strong>Next</strong></li></ol><figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex"><figure class="wp-block-image size-large"><a href="https://petervanderwoude.nl/wordpress/wp-content/uploads/CSB-CISConfigurationSettings.png"><img alt="" class="wp-image-23549" data-id="23549" decoding="async" fetchpriority="high" src="assets/786d9c01f26efa89/img_0.png"/></a><figcaption class="wp-element-caption">Figure 1: Overview of the configuration for the CIS baseline</figcaption></figure><figure class="wp-block-image size-large"><a href="https://petervanderwoude.nl/wordpress/wp-content/uploads/CSB-STIGConfigurationSettings.png"><img alt="" class="wp-image-23547" data-id="23547" decoding="async" src="assets/786d9c01f26efa89/img_1.png"/></a><figcaption class="wp-element-caption">Figure 2: Overview of the configuration for the STIG baseline</figcaption></figure></figure><ol class="wp-block-list" start="6"><li>On the <strong>Scope tags</strong> page, configure the required scope tags and click <strong>Next</strong></li><li>On the <strong>Assignments</strong> page, configure the assignment for the required devices and click <strong>Next</strong></li><li>On the <strong>Review + create</strong> page, verify the configuration and click <strong>Create</strong></li></ol><h2 class="wp-block-heading">Exporting the audit results</h2><p class="wp-block-paragraph">When the configuration is in place, it is pretty straightforward to experience the configuration. In this case, that means looking at the audit results. Those results are available in the <strong>Audit report</strong> of the created profile. Keep in mind that the initial results can take 24 hours or longer. That report shows every rule with the number of devices that passed the check, and selecting that number provides the status of that rule on every device. Below in Figure 2 is an example of the CIS recommendation <em>l1-99.2</em>, about Windows Ink Workspace, that passed on one device and resulted in an error on the other device.</p><figure class="wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-2 is-layout-flex wp-block-gallery-is-layout-flex"><figure class="wp-block-image size-large"><a href="https://petervanderwoude.nl/wordpress/wp-content/uploads/CSB-ConfigurationExperience.png"><img alt="" class="wp-image-23548" data-id="23548" decoding="async" src="assets/786d9c01f26efa89/img_2.png"/></a><figcaption class="wp-element-caption">Figure 3: Overview of the results of the specific setting</figcaption></figure></figure><p class="wp-block-paragraph">The <strong>Export</strong> option in the audit report only provides the number of compliant devices per rule. For the results per device, Microsoft Graph is the preferred route. That works exactly the same as for other Intune reports, as shown in <a href="https://petervanderwoude.nl/post/easily-exporting-intune-reports-using-microsoft-graph/" rel="noopener" target="_blank">this post</a>. For both audit baselines, the report name is <em>IndustryBaselinePerSettingDeviceAuditList</em>, with a filter on the <em>PolicyId</em> of the created profile. That <em>PolicyId</em> is simply the GUID in the URL of the profile, after <em>/policyID/</em>. The PowerShell script below uses that export job for both audit baselines, and counts the results per audit baseline. The value of <em>MaxSettingStatus</em> is <em>2</em> for a passed rule, <em>4</em> for a failed rule, <em>5</em> for an error, and <em>1</em> for a rule that is not applicable. The script requires the <em>Microsoft.Graph.Authentication</em> module and the <em>DeviceManagementConfiguration.ReadWrite.All</em> permission.</p><pre class="wp-block-code"><code class="language-powershell" lang="powershell">Connect-MgGraph -Scopes "DeviceManagementConfiguration.ReadWrite.All"
+
+$baselines = @{ "STIG" = "&lt;PolicyId&gt;"; "CIS" = "&lt;PolicyId&gt;" }
+foreach ($baseline in $baselines.Keys) {
+    $body = @{
+        reportName = "IndustryBaselinePerSettingDeviceAuditList"
+        filter     = "(PolicyId eq '$($baselines[$baseline])')"
+        format     = "csv"
+        select     = @("SettingId", "DeviceName", "MaxSettingStatus")
+    }
+    $job = Invoke-MgGraphRequest -Method POST -Uri "https://graph.microsoft.com/beta/deviceManagement/reports/exportJobs" -Body ($body | ConvertTo-Json) -ContentType "application/json"
+    do {
+        Start-Sleep -Seconds 5
+        $job = Invoke-MgGraphRequest -Method GET -Uri "https://graph.microsoft.com/beta/deviceManagement/reports/exportJobs('$($job.id)')"
+    } while ($job.status -notin @("completed", "failed"))
+    Invoke-WebRequest -Uri $job.url -OutFile "$env:TEMP\$baseline.zip"
+    Remove-Item -Path "$env:TEMP\$baseline" -Recurse -ErrorAction SilentlyContinue
+    Expand-Archive -Path "$env:TEMP\$baseline.zip" -DestinationPath "$env:TEMP\$baseline"
+    $results = Import-Csv -Path (Get-ChildItem -Path "$env:TEMP\$baseline" -Filter "*.csv").FullName
+    $pass = @($results | Where-Object { $_.MaxSettingStatus -eq "2" }).Count
+    $fail = @($results | Where-Object { $_.MaxSettingStatus -eq "4" }).Count
+    $errors = @($results | Where-Object { $_.MaxSettingStatus -eq "5" }).Count
+    $na = @($results | Where-Object { $_.MaxSettingStatus -eq "1" }).Count
+    "{0}: {1} passed, {2} failed, {3} errors, and {4} not applicable" -f $baseline, $pass, $fail, $errors, $na
+}</code></pre><p class="wp-block-paragraph">Below is an example of the output, which can easily be used for periodic reporting. The CSV files remain available in the <em>TEMP</em> folder, for further analysis of the results per device.</p><pre class="wp-block-code"><code class="language-powershell" lang="powershell">CIS: 397 passed, 0 failed, 413 errors, and 0 not applicable
+STIG: 299 passed, 0 failed, 113 errors, and 20 not applicable</code></pre><p class="wp-block-paragraph">To make it a little bit more interesting, both audit baselines were assigned to two virtual devices that already have the Microsoft security baseline for Windows applied. According to the PowerShell script, those devices passed 299 of the 432 STIG results and 397 of the 810 CIS results. Remarkably enough, not a single rule failed. All the other results were errors, which means that the audit could not evaluate those rules on the device. That is especially applicable to CIS, as 97% of the Level 2 recommendations and 79% of the BitLocker recommendations resulted in an error.</p><p class="wp-block-paragraph">That is also visible in a few odd results during the test. The audit reported an error for the auditing of account lockout failures, while that was actually configured on the device. Even after disabling the Microsoft iSCSI Initiator Service, the related CIS recommendation still resulted in an error. For disabling Wi-Fi Sense, there is a likely reason. The STIG rule describes a registry value that is normally configured via Group Policy. That registry value was not available on the device, while the setting was configured via MDM. That suggests that the audit does not look at the MDM configuration of that setting. In other words, an error does not automatically mean that the device deviates from the standard. So, make sure to verify those rules on the device itself. The remediation is still up to the IT administrator, preferably via the <em>Settings Catalog</em>.</p><h2 class="wp-block-heading">More information</h2><p class="wp-block-paragraph">For more information about the audit baselines, refer to the following docs.</p><div class="wp-block-group has-border-color"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow"><hr class="wp-block-separator has-alpha-channel-opacity is-style-wide"/><h3 class="wp-block-heading has-text-align-center">Discover more from All about Microsoft Intune</h3><p class="has-text-align-center wp-block-paragraph">Subscribe to get the latest posts sent to your email.</p></div></div></div></div></div>
+</article>
+</body>
+</html>
