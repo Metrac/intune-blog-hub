@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to review invoice fields in Azure Content Understanding</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 17, 2026</span>
+  </div>
+  <h1>How to review invoice fields in Azure Content Understanding</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/content-understanding-confidence-review-gates/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Use the invoice number, its confidence score and the highlighted text in the PDF to decide which Content Understanding results need a second look.</p><p>On the sample invoice in my Modern Device Management project, Content Understanding gave the invoice number <code>INV-100</code> a confidence of <strong>97.2%</strong>. What I wanted to see was where it had found that number. Click <strong>InvoiceId</strong> in the playground and the matching part of the PDF lights up. You can now read the label on the invoice yourself.</p>
+<p>Letâs use this pre-analyzed invoice to build the view a colleague would need to check a doubtful field. The percentage belongs to <strong>InvoiceId</strong> on this page. Microsoft explains the score and source location in <a href="https://devblogs.microsoft.com/foundry/content-understanding-confidence-grounding-hitl/">Microsoftâs grounding and human-review guide</a>.</p>
+<h2 id="1-follow-the-invoice-number-back-to-the-pdf">1. Follow the invoice number back to the PDF</h2>
+<p>Keep the number and the highlighted area together. When you pass the value to accounting, pass the source location too, if the analyzer returned one. Later the reviewer can open the invoice at exactly the place you are looking at now.</p>
+<figure class="technical-figure"><button aria-label="Enlarge image: Microsoft invoice sample in Content Understanding with InvoiceId INV-100, 97.2 percent field confidence and the highlighted source region." class="jr-zoom-action" popovertarget="jr-full-image-1" type="button"><img alt="Microsoft invoice sample in Content Understanding with InvoiceId INV-100, 97.2 percent field confidence and the highlighted source region." src="assets/9321f5a2cc527b7d/img_0.webp"/></button><span aria-label="Microsoft invoice sample in Content Understanding with InvoiceId INV-100, 97.2 percent field confidence and the highlighted source region." class="jr-image-viewer" id="jr-full-image-1" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-1" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Microsoft invoice sample in Content Understanding with InvoiceId INV-100, 97.2 percent field confidence and the highlighted source region." decoding="async" src="assets/9321f5a2cc527b7d/img_1.jpg"/></span></span><figcaption><p>Pre-analyzed Microsoft sample, viewed in Modern Device Management on 2 November 2026. The
+displayed field confidence does not establish end-to-end accuracy.</p></figcaption></figure>
+<p>Content Understanding documents opt-in source and confidence estimation for document fields. The configuration includes <code>estimateFieldSourceAndConfidence</code> and per-field <code>estimateSourceAndConfidence</code> options. Check the exact analyzer schema and API version you use rather than assuming every field response contains them. <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview">Document analyzer configuration</a></p>
+<p>For each invoice Iâd save the document reference, analyzer version, raw field, source and score beside the value used for import. If a colleague changes that value, keep the correction and their name as a separate entry. Then you can still see what came back from the analyzer.</p>
+<h3 id="what-if-the-field-or-the-score-is-empty">What if the field or the score is empty?</h3>
+<p>Try the same view with an empty invoice number. The reviewer needs to know whether the number is missing from the page or the analyzer simply didnât return one.</p>
+<p>Hereâs what Iâd put next to the field in each case.</p>
+<ul>
+<li><strong>Invoice ID missing.</strong> Ask the reviewer to find the number on the invoice.</li>
+<li><strong>Number present, score missing.</strong> Keep the score empty so the reviewer can see what the analyzer actually returned.</li>
+<li><strong>Wrong part of the page.</strong> Show the highlighted region even if the score is high.</li>
+<li><strong>Optional reference absent.</strong> Leave it empty if the invoice doesnât have one.</li>
+</ul>
+<p>Keep a missing confidence score empty. Setting it to <code>0.0</code> makes it look as if the model scored the field. Setting it to <code>1.0</code> could send the invoice past review. If a source is available, show the highlighted text so the reviewer can check which number it came from.</p>
+<p>Microsoftâs best practices describe confidence and grounding as capabilities with their own scope, including document-specific behavior. They should be checked per analyzer and field. <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices">Analyzer best practices</a></p>
+<h2 id="2-set-a-threshold-with-invoices-you-have-checked">2. Set a threshold with invoices you have checked</h2>
+<p>Take invoices someone has already checked. Keep one set for choosing thresholds and put a second set aside for the final check. Evaluate invoice IDs, suppliers and amounts separately for each document family. A mix-up between invoice and order numbers needs a different fix from a misread amount.</p>
+<p>For each candidate threshold, measure how many incorrect results would pass automatically and how many correct results would be sent for review. A threshold that reduces review volume while accepting more wrong amounts may be a poor trade even if its average field score improves.</p>
+<p>Confidence values should not be treated as a universal promise that a matching percentage of every document category will be correct. Microsoftâs guidance recommends calibration on the workload and separating missing values from other errors. <a href="https://devblogs.microsoft.com/foundry/content-understanding-confidence-grounding-hitl/">Calibration approach</a></p>
+<p>I would keep a small threshold register: field, document family, threshold, labeled dataset version, observed false accepts and approver. Re-evaluate it after changing the analyzer, schema, examples or service behavior. If the held-out sample is too small to support a reliable estimate for an expensive error, keep that field under review.</p>
+<h3 id="check-the-currency-supplier-and-bank-account">Check the currency, supplier and bank account</h3>
+<p>In invoice intake, I would check currency, subtotal and tax consistency using decimal arithmetic, then resolve the supplier against approved master data. Duplicate checks need a defined business key. A repeated extraction of the same file must not create a second booking request.</p>
+<figure class="technical-figure"><p><button aria-label="Enlarge image: Three checks: keep the source region with the value, apply business rules, and route exceptions to review." class="jr-zoom-action" popovertarget="jr-full-image-2" type="button"><picture class="editorial-graphic" data-graphic="g155-en"><source media="(max-width: 600px)" srcset="/media/2026/11/editorial-graphics-final-20261113/jr13-batch10-confidence-en-mobile.webp"><img alt="Three checks: keep the source region with the value, apply business rules, and route exceptions to review." decoding="async" src="assets/9321f5a2cc527b7d/img_2.webp"/></source></picture></button><span aria-label="Three checks: keep the source region with the value, apply business rules, and route exceptions to review." class="jr-image-viewer" id="jr-full-image-2" popover="auto" role="dialog"><span class="jr-viewer-bar"><label><input type="checkbox"/> Original size</label><button autofocus="" popovertarget="jr-full-image-2" popovertargetaction="hide" type="button">Close image</button></span><span class="jr-viewer-scroll"><img alt="Three checks: keep the source region with the value, apply business rules, and route exceptions to review." decoding="async" src="assets/9321f5a2cc527b7d/img_3.webp"/></span></span></p><figcaption>A high score does not establish that the value came from the right location or that a payment is authorized.</figcaption></figure>
+<p>If the invoice shows a new bank account, send the change through your usual supplier check. The analyzer can read every digit correctly even when the account belongs to somebody else.</p>
+<p>The same distinction applies outside finance. A confidently extracted device identifier still needs to refer to a device in the permitted scope before an agent changes its configuration.</p>
+<h2 id="3-send-the-field-and-its-source-to-the-reviewer">3. Send the field and its source to the reviewer</h2>
+<p>Hereâs the Python function Iâd put behind that message. It takes the field names we already use in our app and returns the reason to show the reviewer.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> math</span></span>
+<span class="line"></span>
+<span class="line"><span>def</span><span> review_reasons</span><span>(fields, thresholds):</span></span>
+<span class="line"><span>    reasons </span><span>=</span><span> []</span></span>
+<span class="line"><span>    for</span><span> name, threshold </span><span>in</span><span> thresholds.items():</span></span>
+<span class="line"><span>        if</span><span> (</span><span>not</span><span> isinstance</span><span>(threshold, (</span><span>int</span><span>, </span><span>float</span><span>)) </span><span>or</span><span> isinstance</span><span>(threshold, </span><span>bool</span><span>)</span></span>
+<span class="line"><span>                or</span><span> not</span><span> math.isfinite(threshold) </span><span>or</span><span> not</span><span> 0</span><span> &lt;=</span><span> threshold </span><span>&lt;=</span><span> 1</span><span>):</span></span>
+<span class="line"><span>            raise</span><span> ValueError</span><span>(</span><span>"Invalid calibrated threshold"</span><span>)</span></span>
+<span class="line"><span>        field </span><span>=</span><span> fields.get(name, {})</span></span>
+<span class="line"><span>        if</span><span> not</span><span> isinstance</span><span>(field, </span><span>dict</span><span>):</span></span>
+<span class="line"><span>            reasons.append(</span><span>f</span><span>"</span><span>{</span><span>name</span><span>}</span><span>:field-invalid"</span><span>)</span></span>
+<span class="line"><span>            continue</span></span>
+<span class="line"><span>        value, score </span><span>=</span><span> field.get(</span><span>"value"</span><span>), field.get(</span><span>"confidence"</span><span>)</span></span>
+<span class="line"><span>        if</span><span> value </span><span>is</span><span> None</span><span> or</span><span> (</span><span>isinstance</span><span>(value, </span><span>str</span><span>) </span><span>and</span><span> not</span><span> value.strip()):</span></span>
+<span class="line"><span>            reasons.append(</span><span>f</span><span>"</span><span>{</span><span>name</span><span>}</span><span>:missing"</span><span>)</span></span>
+<span class="line"><span>            continue</span></span>
+<span class="line"><span>        if</span><span> not</span><span> field.get(</span><span>"source"</span><span>):</span></span>
+<span class="line"><span>            reasons.append(</span><span>f</span><span>"</span><span>{</span><span>name</span><span>}</span><span>:source-missing"</span><span>)</span></span>
+<span class="line"><span>        numeric </span><span>=</span><span> isinstance</span><span>(score, (</span><span>int</span><span>, </span><span>float</span><span>)) </span><span>and</span><span> not</span><span> isinstance</span><span>(score, </span><span>bool</span><span>)</span></span>
+<span class="line"><span>        if</span><span> not</span><span> numeric </span><span>or</span><span> not</span><span> math.isfinite(score) </span><span>or</span><span> not</span><span> 0</span><span> &lt;=</span><span> score </span><span>&lt;=</span><span> 1</span><span>:</span></span>
+<span class="line"><span>            reasons.append(</span><span>f</span><span>"</span><span>{</span><span>name</span><span>}</span><span>:confidence-unknown"</span><span>)</span></span>
+<span class="line"><span>        elif</span><span> score </span><span>&lt;</span><span> threshold:</span></span>
+<span class="line"><span>            reasons.append(</span><span>f</span><span>"</span><span>{</span><span>name</span><span>}</span><span>:below-threshold"</span><span>)</span></span>
+<span class="line"><span>    return</span><span> reasons</span></span></code></pre>
+<p>The example expects your application to supply <code>value</code>, <code>confidence</code> and <code>source</code>. Map the Azure response to those fields first. Use the thresholds you measured for your documents, then run the business checks as well.</p>
+<p>The local tests for the routing function cover missing values, a zero amount, a Boolean score, a missing source and a field below its threshold. To measure the analyzer itself, you still need invoices with known reference values.</p>
+<p>Try the same invoice twice in the local test.</p>
+<ul>
+<li>In the first record, let the ID point to the invoice header.</li>
+<li>In the second, let it point to the purchase-order box. Keep the number just as well formed.</li>
+</ul>
+<p>Both records have a source. A check that only asks whether coordinates exist can pass both. Keep the coordinates and ask the reviewer to mark the second example as a wrong source before adjusting the threshold.</p>
+<h3 id="what-the-reviewer-sees">What the reviewer sees</h3>
+<p>Put the highlighted part of the invoice beside the extracted value. Show what you expected there and why the field stopped. The reviewer can then compare the two without opening the JSON response.</p>
+<p>When somebody corrects the value, ask for the reason as well. Did the highlight land on the order number? Was the scan unreadable? Or did two suppliers have similar names? With that note you know which example to add to your next test. <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/analyzer-improvement">Improving an analyzer</a></p>
+<p>Keep a final manual approval where the process requires one, even when the extraction passed the gate. Preparing a booking draft, approving it and paying it are different operations.</p>
+<h3 id="repeat-the-test-after-an-analyzer-change">Repeat the test after an analyzer change</h3>
+<p>Keep a few clean invoices and a few that went wrong the first time. After an analyzer update, run the same files again. Count the errors that slip through and check how many invoices a person now has to open with your current threshold.</p>
+<p>If the result feeds a Foundry agent, include the final task in the <a href="/microsoft-foundry-agent-evaluations/">agent acceptance evaluation</a> as well. A good extractor does not validate the agentâs subsequent business action.</p>
+<p>Iâd begin with one supplier layout. Agree with accounting how often a wrong critical field may get through, and save the labeled invoices, dataset version and thresholds. The next time the analyzer changes, take out that same invoice and click <strong>InvoiceId</strong> again. Is the right number still highlighted?</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
