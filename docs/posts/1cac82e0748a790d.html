@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What’s new in Microsoft Intune – December</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge official">Microsoft Intune Blog</span>
+    <span class="date">December 16, 2026</span>
+  </div>
+  <h1>What’s new in Microsoft Intune – December</h1>
+  <div class="orig">Saved for offline reading · <a href="https://techcommunity.microsoft.com/t5/microsoft-intune-blog/what-s-new-in-microsoft-intune-december/ba-p/4537398" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="styles_lia-g-message-body__LkV7_ styles_clearfix__xFEoC styles_lia-g-message-body-blog__TUnqH styles_text-body__F7QRV" id=":R3jciuiqhd6nrkm:"><p>This year, Microsoft Intune gave admins more control over when devices update and which apps are ready when an employee signs in.</p>
+<p>In November, our <a class="lia-external-url" href="https://aka.ms/IntuneatIgnite" rel="noopener noreferrer" target="_blank">Microsoft Ignite roundup</a> covered how Intune can help IT secure the environments where AI runs and reduce exposure across the digital estate. This month focuses on what IT admins can use now, starting with scheduling device restarts. For an IT admin supporting a retail store during the holiday rush, the challenge is finding a time to restart checkout PCs when customers are no longer in line. With a maintenance window in Intune, the admin can have automatic Windows update restarts begin after the store closes.</p>
+<p>Device restart timing matters for kiosks and for medical or manufacturing equipment that must be available during operating hours. With <a class="lia-external-url" href="https://learn.microsoft.com/intune/device-updates/maintenance-windows" rel="noopener noreferrer" target="_blank">maintenance windows for Windows updates</a>, now generally available, admins choose when to begin automatic update actions: Download, install, and restart, Install and restart, or "Restart only. They set the start date, time, and duration, and whether the maintenance window occurs once or repeats daily, weekly, or monthly.</p>
+<p>The maintenance window includes all Windows Update content, including monthly security and Hotpatch updates, .NET and Microsoft Defender updates, drivers, firmware, and feature updates. It uses each device’s local time. Actions can finish after the window ends, and people can still start updates themselves.</p>
+<p>Scheduled maintenance windows are only available for devices running Windows 11, version 24H2 or later, along with the February 2026 security update or later.</p>
+<p>To set up a maintenance window, go to Devices &gt; Manage devices &gt; Maintenance windows in the Intune admin center, and see <a class="lia-internal-link lia-internal-url lia-internal-url-content-type-blog" data-lia-auto-title="Windows IT Pro blog" data-lia-auto-title-active="0" href="https://techcommunity.microsoft.com/blog/windows-itpro-blog/maintenance-windows-for-cloud-managed-systems/4508203" target="_blank">Windows IT Pro blog</a> for steps and examples.</p>
+<span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label='Enlarge Image &lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;Figure &lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;1&lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;: &lt;/span&gt;&lt;span data-ccp-parastyle="caption"&gt;Maintenance window policies in the Microsoft Intune admin center.&lt;/span&gt;&lt;/span&gt;' aria-labelledby="6O5QGs_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/1cac82e0748a790d/img_0.png"/></button><span class="lia-media-caption-text" id="6O5QGs_caption"><span data-contrast="none"><span data-ccp-parastyle="caption">Figure </span></span><span data-contrast="none"><span data-ccp-parastyle="caption">1</span></span><span data-contrast="none"><span data-ccp-parastyle="caption">: </span><span data-ccp-parastyle="caption">Maintenance window policies in the Microsoft Intune admin center.</span></span></span></span>
+<p>App updates are scheduled separately. When admins add an app in Microsoft Intune Enterprise App Management (EAM) catalog, they decide how it updates. EAM <a class="lia-external-url" href="https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management" rel="noopener noreferrer" target="_blank">automatic updates</a> for apps with a Required assignment is now generally available. With auto-update turned on, Intune updates the app on targeted devices when a newer version is available in the EAM catalog, with no new app or supersedence relationship each time. For apps that need testing first, admins can keep reviewing each update before it is applied.</p>
+<p><a class="lia-external-url" href="https://learn.microsoft.com/intune/device-security/compliance/overview" rel="noopener noreferrer" target="_blank">Software compliance policy for Windows</a>, which we announced at Microsoft Ignite, is now rolling out in public preview. That policy can also mark that same PC noncompliant if Intune detects a restricted app. Admins can now identify restricted apps, including supported host apps for <a class="lia-external-url" href="https://aka.ms/LocalAIManagement" rel="noopener noreferrer" target="_blank">local AI agents</a>, by MSI product code or package full name. If Conditional Access policies require a compliant device, the policy will block device access to protected resources, and the user is guided to remove the app. Intune confirms compliance through a requested check or automatic refresh.</p>
+<p>At shift change, the Windows PC stays at the counter, and the shared Android mobile device goes back on its charger. Intune administrators can trigger <a class="lia-external-url" href="https://learn.microsoft.com/intune/device-configuration/templates/configure-local-actions-android" rel="noopener noreferrer" target="_blank">local actions, now generally available</a>, on Android Enterprise fully managed and dedicated devices. An admin can action a global sign-out from Managed Home Screen when it is placed on the charger. For apps that support global sign-out, this action helps reduce the risk of users retaining access to app sessions and locally stored information after they hand off the device. Admins can configure up to five actions per event. See the <a class="lia-external-url" href="https://learn.microsoft.com/intune/device-configuration/templates/configure-local-actions-android" rel="noopener noreferrer" target="_blank">local actions guidance</a> for all supported triggers, actions, and JSON examples.</p>
+<p>During that shift, a supervisor might use their work profile on their personal Android phone to check a delivery confirmation in Gmail. Organizations using Google Workspace can now require employees to sign in with a managed Google Account on personal work-profile devices managed through Intune policies set via the Android Management API. After the device receives the policy, the employee will see a prompt to sign in with their work account. If Gmail in the work profile is installed, it will be disabled until authentication is complete. After authentication, the managed Google Account replaces the work profile’s managed Google Play account and provides access to assigned Google apps and services. The policy doesn't change the Microsoft Entra account associated with the managed device. For prerequisites and personal work-profile configuration, see the <a class="lia-external-url" href="https://learn.microsoft.com/intune/device-configuration/settings-catalog/require-google-workspace-authentication-android" rel="noopener noreferrer" target="_blank">setup guide</a>. For corporate-owned devices, please refer to our Intune Customer Success <a class="lia-external-url" href="https://aka.ms/Intune/ManagedGoogleAccount" rel="noopener noreferrer" target="_blank">walkthrough</a>.</p>
+<p>When a delivery arrives, an employee helping with stock count opens Company Portal on a work iPad, installs the store’s inventory app, and follows its installation progress. This status change on iPadOS devices is now reported back to the Intune admin, who can follow the same installation progress in the Device install status report.</p>
+<p>Earlier this year, declarative device management (DDM) brought new per-app controls and faster status reporting to iPhone and iPad. Admins can now also make volume-purchased and line-of-business apps available in Company Portal, so employees choose which apps to install. To set this up, select DDM as the Management type when creating a line-of-business app or uploading a volume purchase token. For a walkthrough of the setup and per-app controls, including automatic app updates, check out our blog on <a class="lia-external-url" href="https://aka.ms/IntuneDDMApps" rel="noopener noreferrer" target="_blank">introducing the new DDM available app experience in Microsoft Intune</a>.</p>
+<p>Windows Autopilot device preparation helps secure devices and get employees to the desktop sooner, while remaining required apps finish installing in the background. With desktop onboarding, Company Portal opens automatically, giving employees visibility into the onboarding process, including which apps are still installing or need attention. Employees can check their device’s compliance status and start working with apps that are ready.</p>
+<p>Admins choose which apps must install before desktop access in the Autopilot device preparation policy, and Company Portal must be one of them. Admins can enable or disable the desktop onboarding experience with a new setting in the device preparation policy.</p>
+<span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label='Enlarge Image &lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;Figure &lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;2&lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;: &lt;/span&gt;&lt;span data-ccp-parastyle="caption"&gt;Company Portal displays device compliance and app installation progress during Windows Autopilot device preparation.&lt;/span&gt;&lt;/span&gt;' aria-labelledby="AFbOQb_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/1cac82e0748a790d/img_1.png"/></button><span class="lia-media-caption-text" id="AFbOQb_caption"><span data-contrast="none"><span data-ccp-parastyle="caption">Figure </span></span><span data-contrast="none"><span data-ccp-parastyle="caption">2</span></span><span data-contrast="none"><span data-ccp-parastyle="caption">: </span><span data-ccp-parastyle="caption">Company Portal displays device compliance and app installation progress during Windows Autopilot device preparation.</span></span></span></span>
+<p>For a closer look at what employees see and how to configure it, read the blog on <a class="lia-external-url" href="https://aka.ms/IntuneDesktopOnboarding" rel="noopener noreferrer" target="_blank">Desktop onboarding for Windows Autopilot device preparation</a>.</p>
+<p>Many retail branch IT teams look after the store's servers as well as its PCs, often on-premises and without access to Azure. Windows Server management, now in Windows Insider Preview, gives those teams one cloud console for both servers and PCs in Intune. The functionality is designed to help IT manage servers that need ongoing patching, inventory, and troubleshooting, such as workstations, jump boxes, remote desktop session hosts, and edge and branch servers.</p>
+<p>Servers can now be included in the same configuration workflow for device compliance and Conditional Access, so they no longer need to be excluded from organization-wide requirements. Server enrollment is off by default, and teams can move one workload at a time from Configuration Manager or Group Policy, such as configuration, apps, compliance, or update rings. The preview runs on eligible Windows Server Insider Preview builds and currently is designed only for nonproduction environments. For an overview, read the <a class="lia-external-url" href="https://aka.ms/IntuneServerPreview" rel="noopener noreferrer" target="_blank">latest blog on Windows Server with Microsoft Intune</a> and the <a class="lia-external-url" href="https://aka.ms/IntuneServerGuide" rel="noopener noreferrer" target="_blank">planning guide</a>.</p>
+<span class="lia-media-object lia-media-is-center lia-media-size-default" data-image-alt=""><button aria-haspopup="true" aria-label='Enlarge Image &lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;Figure &lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;3&lt;/span&gt;&lt;/span&gt;
+&lt;span data-contrast="none"&gt;&lt;span data-ccp-parastyle="caption"&gt;: &lt;/span&gt;&lt;span data-ccp-parastyle="caption"&gt;Windows Server connected to Microsoft Entra ID and managed by Microsoft Intune, as shown in Windows Settings.&lt;/span&gt;&lt;/span&gt;' aria-labelledby="rdW7sb_caption" class="lia-media-unstyled-btn" type="button"><img alt="" src="assets/1cac82e0748a790d/img_2.png"/></button><span class="lia-media-caption-text" id="rdW7sb_caption"><span data-contrast="none"><span data-ccp-parastyle="caption">Figure </span></span><span data-contrast="none"><span data-ccp-parastyle="caption">3</span></span><span data-contrast="none"><span data-ccp-parastyle="caption">: </span><span data-ccp-parastyle="caption">Windows Server connected to Microsoft Entra ID and managed by Microsoft Intune, as shown in Windows Settings.</span></span></span></span>
+<p>A rollout that goes to plan can look uneventful to everyone except the team behind it, and that's worth celebrating. Thanks for reading and sharing your experiences with us this year. See you in late January!</p>
+<hr/>
+<p><em>Stay up to date! Bookmark the <a data-lia-auto-title="Microsoft Intune Blog" data-lia-auto-title-active="0" href="https://techcommunity.microsoft.com/category/microsoftintune/blog/microsoftintuneblog" target="_blank">Microsoft Intune Blog</a> and follow us on <a href="https://www.linkedin.com/company/microsoft-intune-product" rel="noopener nofollow noreferrer" target="_blank">LinkedIn </a>or <a href="https://twitter.com/MSIntune" rel="noopener nofollow noreferrer" target="_blank">@MSIntune </a>and <a href="https://x.com/IntuneSuppTeam" rel="noopener nofollow noreferrer" target="_blank">@IntuneSuppTeam </a>on X to continue the conversation.</em></p></div></div></div>
+</article>
+</body>
+</html>
