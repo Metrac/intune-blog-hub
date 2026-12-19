@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Device Query moving from the IME to Device Inventory?</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 18, 2026</span>
+  </div>
+  <h1>Is Device Query moving from the IME to Device Inventory?</h1>
+  <div class="orig">Saved for offline reading · <a href="https://call4cloud.nl/device-query-moving-from-the-ime-to-device-inventory/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p>In this blog, I’ll explain why I think <strong>Device Query</strong> is <strong>moving house</strong> from the <strong>Intune Management Extension </strong>to the <strong>Device Inventory agent </strong>and show you what that could look like.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_page_title" id="ezoic-pub-ad-placeholder-102"></p>
+<p>The Device Inventory agent already asks Windows which updates are installed on my laptop. When I run a live Device Query, the IME asks the very same question. I get why I’d ask Windows twice. <strong>Why do I need two agents to do it?</strong></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Introduction"></span><strong>Introduction</strong><span class="ez-toc-section-end"></span></h2>
+<p>First, we got the Intune Management Extension (IME/Sidecar). That’s the one that installs our Win32 apps and runs our PowerShell scripts. Back in February 2024, I <a href="https://call4cloud.nl/device-query-intune/">traced a live Device Query all the way down to the Pivot plugin in the IME</a>.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_first_paragraph" id="ezoic-pub-ad-placeholder-110"></p>
+<p>A while later, we got the option to configure a<strong> Properties Catalog policy</strong> in Intune to start harvesting data from our Windows devices. Well, that got us the <a href="https://call4cloud.nl/intune-device-inventory-agent/">Device Inventory agent</a>. Now have a look at what I found in the Device Inventory installer. Microsoft.Intune.Inventory.DeviceQuery.dll</p>
+<figure class="wp-block-image size-full"><img alt="" class="wp-image-26359" decoding="async" src="assets/36dcf2f0c7c669eb/img_0.png"/></figure>
+<p>Device Query? Hang on. Wasn’t the IME already doing that? I went back and checked. <strong>It still is.</strong>  What if the IME picked up my query from Intune as usual and let the Inventory agent ask Windows for the answer?  I haven’t seen the IME hand over a live query yet. But I did find a rather interesting comment in one of the Inventory agent’s XML files.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_does_the_Inventory_agent_mention_the_IME"></span><strong>Why does the Inventory agent mention the IME?</strong><span class="ez-toc-section-end"></span></h2>
+<p>Have a look at this line in the Microsoft.Intune.Inventory.Flighting.Abstractions.xml file, right next to the feature switch for Device Query.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_second_paragraph" id="ezoic-pub-ad-placeholder-111"></p>
+<p><strong>“This exact key is shared with Sidecar routing.”</strong></p>
+<figure class="wp-block-image size-large"><img alt="" class="wp-image-26360" decoding="async" src="assets/36dcf2f0c7c669eb/img_1.png"/></figure>
+<p><strong>Sidecar.</strong> That’s what Microsoft calls the IME. And it’s that last word, <em>routing</em>, that got me thinking. Where else could the IME send my query?</p>
+<p>Remember the drawing from my blog about <a href="https://call4cloud.nl/device-query-for-multiple-devices/">Device Query for Multiple Devices</a>? I’ve added two orange arrows. Ignore those for a minute.</p>
+<figure class="wp-block-image"><img alt="The IME runs a live query and Inventory supplies stored data for multiple devices. Orange dashed arrows identify a proposed local request and response for the live query." class="wp-image-26353" decoding="async" src="assets/36dcf2f0c7c669eb/img_2.png"/></figure>
+<p>Let’s say I want a list of all our laptops that have a particular Windows update installed. Follow the green arrows. Intune can query the data the Device Inventory agent has already harvested. My laptop could be switched off and still show up in the results.</p>
+<p>Now suppose I install that update on my laptop five minutes after the agent has finished collecting inventory. My laptop is missing from the list. Fair enough.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="mid_content" id="ezoic-pub-ad-placeholder-112"></p>
+<p>I open my laptop in Intune and run a <a href="https://learn.microsoft.com/en-us/intune/advanced-analytics/device-query" rel="noopener" target="_blank">Single Device Query</a>. Follow the blue arrows. My laptop needs to be online, and this time it’s the IME asking Windows which updates are installed.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Who_runs_the_Device_query_when_I_click_Run"></span><strong>Who runs the Device query when I click Run?</strong><span class="ez-toc-section-end"></span></h2>
+<p>When I first traced Device Query, <a href="https://patchmypc.com/blog/how-windows-intune-really-syncs-policies-vs-apps/" rel="noopener" target="_blank">Windows Push Notification Services (WNS) woke up the IME</a>. The IME went back to Intune to pick up my query. Now have a look at <strong>step 4</strong>. By then the IME already has my query. Who says it has to run it?</p>
+<figure class="wp-block-image"><img alt="At step 4 the IME could ask the Device Inventory agent to run the query on the same laptop. The IME would still receive the push, fetch the query and send the results to Intune. The dashed arrows show the exchange I have yet to see." class="wp-image-26354" decoding="async" src="assets/36dcf2f0c7c669eb/img_3.png"/></figure>
+<p>The IME normally hands the query to its Pivot plugin. Now follow those two orange arrows. What if the IME asked the Device Inventory agent instead, to check which updates are installed on my laptop and send the list back?</p>
+<p>With the <strong>feature switch</strong> enabled, the Inventory agent tries to open a <strong>named pipe for Device Query.</strong> That gives two agents on the same laptop a way to talk to each other. (it’s also exactly how the IME and the Company Portal can talk with eachother)</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="long_content" id="ezoic-pub-ad-placeholder-113"></p>
+<p>I found the code to send a query through that pipe and the code to answer it. Guess where I found both? <strong>In the Device Inventory package.</strong> I still haven’t seen the IME use that pipe. That’s why I drew those arrows with dashed lines. But let’s say it did. What would we gain?</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_Id_move_Device_Query_to_Device_Inventory"></span><strong>Why I’d move Device Query to Device Inventory</strong><span class="ez-toc-section-end"></span></h2>
+<p>I might have to go back and change a line in the blog <a href="https://patchmypc.com/blog/cmpivot-vs-device-query/" rel="noopener" target="_blank">Liviu and I wrote about CMPivot and Device Query</a> in August 2024. <strong>“Device Query is for troubleshooting, Device Inventory is a reporting tool.”</strong></p>
+<p>Well, then Microsoft gave us <a href="https://learn.microsoft.com/en-us/intune/advanced-analytics/device-query-multiple-devices" rel="noopener" target="_blank">Device Query for Multiple Devices</a>. That list of laptops I mentioned earlier? <strong>That’s a report.</strong> And I used Device Query to create it. If I open my laptop to find out why it’s missing from that report, I’m troubleshooting. <strong>I’m still looking for the very same update.</strong></p>
+<figure class="wp-block-image"><img alt="The Device Inventory agent collects installed updates for Intune reporting. In the proposed live route, the IME would ask that agent to check Windows again through the same WMI provider and return the results." class="wp-image-26355" decoding="async" src="assets/36dcf2f0c7c669eb/img_4.png"/></figure>
+<p>As far as I’m concerned, Device Query belongs with reporting. And we’ve already got an <strong>extensible</strong> agent harvesting the data for those reports.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longer_content" id="ezoic-pub-ad-placeholder-114"></p>
+<p>When Microsoft added <a href="https://patchmypc.com/blog/intune-app-inventory-from-four-hours-to-about-five-minutes/" rel="noopener" target="_blank">App Inventory</a>, we didn’t get an App Inventory agent. When we got the option to <a href="https://patchmypc.com/blog/windows-registry-data-is-coming-to-intune-device-inventory/" rel="noopener" target="_blank">harvest registry values</a>, we didn’t get a Registry Inventory agent either. Microsoft kept extending the one we already had. That same agent checks Windows settings against the <a href="https://patchmypc.com/blog/intune-stig-cis-audit-what-happens-after-you-click-create/" rel="noopener" target="_blank">STIG and CIS audit baselines</a> and handles the <a href="https://patchmypc.com/blog/how-the-intune-software-compliance-policy-checks-installed-apps/" rel="noopener" target="_blank">Software Compliance policy</a>. </p>
+<p>For a live Device Query, that earlier list of updates is already out of date.</p>
+<p>That’s why I’d move query execution to the Inventory agent. It can reuse <strong>the code that collected the list</strong> and ask Windows again when I click Run. The XML that came with the Device Query DLL even mentions “<strong>the same collection infrastructure used by regular inventory harvesting</strong>”.  </p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Would_the_WNS_push_have_to_move_too"></span><strong>Would the WNS push have to move too?</strong><span class="ez-toc-section-end"></span></h2>
+<p>At this point I went back to my own drawing. I’d moved step 4 to the Inventory agent. What about <strong>step 2</strong>? How would the agent know I’d just clicked Run? I could see where the IME registers for push notifications. So I went looking for the same thing in Device Inventory 26.11.2.1. <strong>I couldn’t find a WNS registration for the Inventory agent itself.</strong></p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longest_content" id="ezoic-pub-ad-placeholder-115"></p>
+<p>I did find a reference to WNS in the Inventory package. Have a look at what that push was for.</p>
+<figure class="wp-block-image"><img alt="For a live query, WNS notifies the IME. For an inventory refresh, WNS prompts Windows to check in with Intune. Windows then passes the request to Device Inventory through the existing policy pipe." class="wp-image-26357" decoding="async" src="assets/36dcf2f0c7c669eb/img_5.png"/></figure>
+<p><strong>CollectNow.</strong> Intune wants fresh inventory. The push <a href="https://learn.microsoft.com/en-us/windows/client-management/push-notification-windows-mdm" rel="noopener" target="_blank">wakes up Windows</a> so it can check in with Intune. <a href="https://learn.microsoft.com/en-us/windows/client-management/declared-configuration" rel="noopener" target="_blank">Windows Declared Configuration</a> then passes the request to the Inventory agent.</p>
+<p>That request goes through the pipe Windows already uses for inventory policies. The Inventory agent has a separate pipe for live queries.</p>
+<p>So I went back to the request that goes through the Device Query pipe. Along with my query, the Inventory agent can receive <strong>the ID of the push notification.</strong></p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_5" id="ezoic-pub-ad-placeholder-116"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="What_would_the_IME_still_do"></span><strong>What would the IME still do?</strong><span class="ez-toc-section-end"></span></h2>
+<p>Who already has that notification ID by the time we get to step 4? <strong>The IME.</strong> It could pass the ID along with my query and wait for the results. The Device Inventory agent could then run the query without ever receiving a push of its own.</p>
+<figure class="wp-block-image"><img alt="Steps 2, 3 and 5 stay with the IME in both the current and proposed routes. At step 4, the proposed path curves from the IME to InventoryService to run the query, then returns to the IME. The last column shows a hypothetical route where Inventory handles all four steps." class="wp-image-26358" decoding="async" src="assets/36dcf2f0c7c669eb/img_6.png"/></figure>
+<p>I’d put my money on the middle column. It would explain why the comment next to the feature switch mentions Sidecar. The IME could still pick up the query and send the results back to Intune. Only <strong>step 4</strong> would move.</p>
+<p>Could the Inventory agent register for WNS in a future build? Maybe. I’d also want to see it pick up the query and send the results straight back to Intune before I’d put it in the last column.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Has_the_IME_handed_over_a_live_query"></span><strong>Has the IME handed over a live query?</strong><span class="ez-toc-section-end"></span></h2>
+<p><strong>I haven’t caught it doing that yet.</strong> Both agents could give me exactly the same rows. I want to see the IME send my query through that pipe and get the results back from the Inventory agent.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_6" id="ezoic-pub-ad-placeholder-117"></p>
+<p>The IME can keep installing my Win32 apps and running my scripts. I’d even keep the Pivot plugin as a fallback. After all, what if I wanted to use Device Query to find out why the Device Inventory agent had stopped working?</p>
+<p><strong>One agent to collect them all. I’d start with Device Query.</strong></p>
+</div>
+</div></div>
+</article>
+</body>
+</html>
