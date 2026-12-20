@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Intune Expedite Policies Bypass Windows Update Deferrals</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 19, 2026</span>
+  </div>
+  <h1>How Intune Expedite Policies Bypass Windows Update Deferrals</h1>
+  <div class="orig">Saved for offline reading · <a href="https://patchmypc.com/blog/how-intune-expedite-policies-bypass-windows-update-deferrals/?utm_term=rss" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="post-content">
+<p class="wp-block-paragraph">Your Windows update Policy tells Windows to wait six days before offering quality updates. This month, though, there’s a security update you’d like to install right away. Can you expedite that release without changing the ring?</p>
+<p class="wp-block-paragraph">You configure both policies in the Intune admin center. But do they follow the same path to Windows? Let’s follow them from the portal to the update check on one device.</p>
+<h2 class="wp-block-heading" id="h-from-the-update-ring-to-the-registry">From the Update Ring to the Registry<span class="clth-copy-icon" data-heading-id="h-from-the-update-ring-to-the-registry"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">We’ll start with the last setting in this update ring.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-d5a89220.png"><picture class="wp-image-205184" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-d5a89220.png.webp 368w, https://patchmypc.com/app/uploads/2026/12/image-d5a89220-300x126.png.webp 300w" sizes="(max-width: 368px) 100vw, 368px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 368px) 100vw, 368px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-d5a89220.png 368w, https://patchmypc.com/app/uploads/2026/12/image-d5a89220-300x126.png 300w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_0.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">The <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update#deferqualityupdatesperiodindays">quality update deferral</a> is set to <strong>six days</strong>. The count starts on the release date. For a security update released on Patch Tuesday, that means the following Monday.</p>
+<p class="wp-block-paragraph">How does Windows know to wait? When the device checks in with Intune, it receives the ring settings through <a href="https://learn.microsoft.com/en-us/windows/client-management/windows-mdm-enterprise-settings">mobile device management (MDM)</a>. A built-in Windows component called the <a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-protection/troubleshoot-update-rings#what-windows-update-ring-policies-do">Policy configuration service provider (CSP)</a> writes those settings to the registry.</p>
+<p class="wp-block-paragraph">In Registry Editor, look for DeferQualityUpdatesPeriodInDays under the following key.</p>
+<p class="wp-block-paragraph"><strong>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Update</strong></p>
+<figure class="wp-block-image size-full is-resized"><a data-caption="The (6) at the end of the row matches the six days we saw in Intune. That’s the normal wait for this device." data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-709d1789.jpg"><picture class="wp-image-205185" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-709d1789.jpg.webp 552w, https://patchmypc.com/app/uploads/2026/12/image-709d1789-300x13.png.webp 300w" sizes="(max-width: 552px) 100vw, 552px" type="image/webp"/>
+<img alt="The (6) at the end of the row matches the six days we saw in Intune. That’s the normal wait for this device." data-lazy-sizes="(max-width: 552px) 100vw, 552px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-709d1789.jpg 552w, https://patchmypc.com/app/uploads/2026/12/image-709d1789-300x13.png 300w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_1.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Now imagine you expedite Tuesday’s update. By Wednesday, Windows has installed it. If you check that same registry value again, it can still say <strong>6</strong>.</p>
+<p class="wp-block-paragraph"><strong>How did Windows know it could install the update before Monday?</strong></p>
+<h2 class="wp-block-heading" id="h-where-autopatch-and-windows-update-policy-meet">Where Autopatch and Windows Update Policy Meet<span class="clth-copy-icon" data-heading-id="h-where-autopatch-and-windows-update-policy-meet"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Windows Update gets that instruction directly from Windows Autopatch. It retrieves the Expedite Policy request over its own service connection and saves a copy of the reply in a local database called store.db.</p>
+<p class="wp-block-paragraph">Follow the two arrows down the diagram. The ring on the left sets the normal six-day wait. The Expedite Policy on the right gives Windows a temporary exception for Tuesday’s release. Windows brings the two together when it prepares the update check.</p>
+<figure class="wp-block-image size-full is-resized"><a data-caption="The ring and the Expedite request meet at the Windows Update check." data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-9c96bb53.jpg"><picture class="wp-image-205186" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-9c96bb53.jpg.webp 625w, https://patchmypc.com/app/uploads/2026/12/image-9c96bb53-300x266.png.webp 300w" sizes="(max-width: 625px) 100vw, 625px" type="image/webp"/>
+<img alt="The ring and the Expedite request meet at the Windows Update check." data-lazy-sizes="(max-width: 625px) 100vw, 625px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-9c96bb53.jpg 625w, https://patchmypc.com/app/uploads/2026/12/image-9c96bb53-300x266.png 300w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_2.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">We’ve seen where Intune sets the six days. If you wanted to shorten that wait for one release, where would you enter the new number?</p>
+<h2 class="wp-block-heading" id="h-what-you-choose-in-an-expedite-policy">What You Choose in an Expedite Policy<span class="clth-copy-icon" data-heading-id="h-what-you-choose-in-an-expedite-policy"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Look at the two settings in this <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy">Expedite policy</a>. The first identifies the release we want to expedite. The second controls how long users have to restart if the update requires it.</p>
+<figure class="wp-block-image size-full is-resized"><a data-caption="The selected release and two-day restart grace period in an Expedite example from CloudInfra." data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-13721b03.jpg"><picture class="wp-image-205183" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-13721b03.jpg.webp 624w, https://patchmypc.com/app/uploads/2026/12/image-13721b03-300x43.png.webp 300w" sizes="(max-width: 624px) 100vw, 624px" type="image/webp"/>
+<img alt="The selected release and two-day restart grace period in an Expedite example from CloudInfra." data-lazy-sizes="(max-width: 624px) 100vw, 624px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-13721b03.jpg 624w, https://patchmypc.com/app/uploads/2026/12/image-13721b03-300x43.png 300w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_3.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">There’s a number in that second row, but it’s easy to misread. The <strong>two days</strong> start <strong>after installation</strong>. If Windows installs the update on Wednesday, that’s when the user’s time to restart begins.</p>
+<p class="wp-block-paragraph"><strong>You don’t enter a new deferral.</strong> When you assign the Expedite policy, Intune <a href="https://learn.microsoft.com/en-us/graph/windowsupdates-deployments">creates a deployment in Windows Autopatch</a>. That deployment tells the service which release to expedite and which devices to target.</p>
+<p class="wp-block-paragraph">The selected release sets a <a href="https://learn.microsoft.com/en-us/graph/windowsupdates-deploy-expedited-update">minimum update level</a>. A device that already has that release or a newer one has met the target. Our device is still on last month’s update. How does it find out that Tuesday’s release can come down early?</p>
+<h2 class="wp-block-heading" id="h-how-does-windows-pick-up-the-expedite-request">How Does Windows Pick Up the Expedite Request?<span class="clth-copy-icon" data-heading-id="h-how-does-windows-pick-up-the-expedite-request"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">You might expect the device to pick up the Expedite Policy as soon as you click <strong>Sync</strong> in Intune. That button asks the device to check in with Intune over MDM. Windows Update checks with Autopatch separately, so the request can arrive later.</p>
+<p class="wp-block-paragraph">On <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy#update-health-tools">Windows 11, version 24H2 and later</a>, Expedite is built into Windows Update. When Windows needs the latest policy, a background process (MoUsoCoreWorker.exe) contacts Autopatch. On the x64 device we checked, we found the file here.</p>
+<p class="wp-block-paragraph">C:\Windows\UUS\amd64\MoUsoCoreWorker.exe</p>
+<p class="wp-block-paragraph">We saw this same service connection in our <a href="https://patchmypc.com/blog/windows-11-hotpatch-rebootless-updates/">Windows 11 Hotpatch walkthrough</a>.</p>
+<p class="wp-block-paragraph">Let’s follow Tuesday’s update through the five steps in the diagram. Keep an eye on <strong>step 4</strong>. That’s where Windows can skip the six-day wait for this release.</p>
+<figure class="wp-block-image size-large"><a href="https://patchmypc.com/app/uploads/2026/12/image-84.png"><picture class="wp-image-205190" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-84-816x1024.png.webp 816w, https://patchmypc.com/app/uploads/2026/12/image-84-239x300.png.webp 239w, https://patchmypc.com/app/uploads/2026/12/image-84-768x964.png.webp 768w, https://patchmypc.com/app/uploads/2026/12/image-84-1223x1536.png.webp 1223w, https://patchmypc.com/app/uploads/2026/12/image-84.png.webp 1248w" sizes="(max-width: 816px) 100vw, 816px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 816px) 100vw, 816px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-84-816x1024.png 816w, https://patchmypc.com/app/uploads/2026/12/image-84-239x300.png 239w, https://patchmypc.com/app/uploads/2026/12/image-84-768x964.png 768w, https://patchmypc.com/app/uploads/2026/12/image-84-1223x1536.png 1223w, https://patchmypc.com/app/uploads/2026/12/image-84.png 1248w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_4.png"/>
+</picture>
+</a></figure>
+<h3 class="wp-block-heading" id="h-1-schedule-the-check">1. Schedule the check<span class="clth-copy-icon" data-heading-id="h-1-schedule-the-check"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Windows can request an update check through a built-in tool (UsoClient.exe) in C:\Windows\System32. A scheduled task can also start the process. The <a href="https://learn.microsoft.com/en-us/windows/deployment/update/windows-update-overview">Update Orchestrator service</a> (UsoSvc) coordinates when the check runs.</p>
+<h3 class="wp-block-heading" id="h-2-get-the-policy">2. Get the policy<span class="clth-copy-icon" data-heading-id="h-2-get-the-policy"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Inside MoUsoCoreWorker.exe, one component retrieves the policy from Autopatch (<strong>GraphProvider</strong>). When it needs a fresh copy, it asks the Windows authentication broker for a <a href="https://learn.microsoft.com/en-us/uwp/api/windows.security.authentication.web.core.webauthenticationcoremanager.gettokensilentlyasync">device token</a>. It sends that token in the Authorization header as a bearer token. On the device we checked, the request goes here.</p>
+<p class="wp-block-paragraph"><a href="https://services.autopatch.microsoft.com/deployment-scheduler-uhs/api/v3.0/UpdateManagementPolicy">https://services.autopatch.microsoft.com/deployment-scheduler-uhs/api/v3.0/UpdateManagementPolicy</a></p>
+<p class="wp-block-paragraph">The device sends its architecture, Windows version, update revision and current quality update deferral. Our example device tells Autopatch it normally waits <strong>six days</strong>. Autopatch can send back a different deferral for Tuesday’s release.</p>
+<h3 class="wp-block-heading" id="h-3-save-the-reply">3. Save the reply<span class="clth-copy-icon" data-heading-id="h-3-save-the-reply"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Windows keeps a copy of the reply in its local update database.</p>
+<p class="wp-block-paragraph"><strong>C:\ProgramData\USOPrivate\UpdateStore\store.db</strong></p>
+<p class="wp-block-paragraph">In the PROVIDERSPROP table, the ScanCache entry for GraphProvider holds the reply in its VALUE column. We found these fields in copies of store.db from two devices. </p>
+<figure class="wp-block-image size-full"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-85.png"><picture class="wp-image-205191" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-85.png.webp 837w, https://patchmypc.com/app/uploads/2026/12/image-85-300x90.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-85-767x231.png.webp 767w" sizes="(max-width: 837px) 100vw, 837px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 837px) 100vw, 837px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-85.png 837w, https://patchmypc.com/app/uploads/2026/12/image-85-300x90.png 300w, https://patchmypc.com/app/uploads/2026/12/image-85-767x231.png 767w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_5.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">{<br/>  “Orchestrator”: {<br/>    “UpdateExpeditePayload”: {<br/>      “PolicyId”: null,<br/>      “UBR”: 0,<br/>      “DaysUntilForcedReboot”: 0,<br/>      “PolicyExpirationDate”: null,<br/>      “QUDeferral”: 0<br/>    }<br/>  }<br/>}</p>
+<p class="wp-block-paragraph">It’s tempting to read QUDeferral: 0 as “install now.” Look at PolicyId near the top. It’s null, and neither device had active Expedite settings in the VARIABLES table. That zero tells us nothing about the ring’s deferral.</p>
+<p class="wp-block-paragraph">When Windows accepts a valid request, it saves the policy ID, target revision, restart grace period, and expiration separately in VARIABLES. It also saves QUDeferral as ExpediteQUDeferralInDays. That’s the value Windows needs in step 4.</p>
+<h3 class="wp-block-heading" id="h-4-apply-the-deferral-exception">4. Apply the Deferral exception<span class="clth-copy-icon" data-heading-id="h-4-apply-the-deferral-exception"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Back on our example device, Windows has accepted the Expedite request. The component that prepares the check (<strong>WuProvider</strong>) uses the Windows Update Agent API to create a <strong>searcher</strong>. It holds the options for this check, including the temporary deferral saved in step 3.</p>
+<figure class="wp-block-image size-full is-resized"><a data-caption="WuProvider puts the temporary deferral on the searcher for this check." data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-2b6e07ad.jpg"><picture class="wp-image-205188" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-2b6e07ad.jpg.webp 625w, https://patchmypc.com/app/uploads/2026/12/image-2b6e07ad-300x153.png.webp 300w" sizes="(max-width: 625px) 100vw, 625px" type="image/webp"/>
+<img alt="WuProvider puts the temporary deferral on the searcher for this check." data-lazy-sizes="(max-width: 625px) 100vw, 625px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-2b6e07ad.jpg 625w, https://patchmypc.com/app/uploads/2026/12/image-2b6e07ad-300x153.png 300w" decoding="async" src="assets/86fa7c2dce8ab0b0/img_6.jpg"/>
+</picture>
+</a></figure>
+<h3 class="wp-block-heading" id="h-5-install-if-needed">5. Install if needed<span class="clth-copy-icon" data-heading-id="h-5-install-if-needed"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Windows Update can now offer, download and install Tuesday’s update early. It can finish on Wednesday while Registry Editor still shows <strong>(6)</strong>. If the device needs a restart, the two-day grace period starts after installation.</p>
+<p class="wp-block-paragraph"><strong>What if a newer update is available?</strong> A <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy#identify-the-latest-applicable-update">newer cumulative update can satisfy the request</a> if it applies to the device and its own deferral has passed.</p>
+<p class="wp-block-paragraph"><strong>What if quality updates are paused?</strong> <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy#identify-the-latest-applicable-update">Expedite waits until the pause ends or you remove it.</a></p>
+<p class="wp-block-paragraph"><strong>What about the next scan?</strong> A regular scan doesn’t automatically inherit the exception. Windows clears the Expedite settings when the device reaches the target or the request expires or becomes invalid.</p>
+<h2 class="wp-block-heading" id="h-what-happens-after-an-expedited-update">What Happens After an Expedited Update?<span class="clth-copy-icon" data-heading-id="h-what-happens-after-an-expedited-update"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">So, Tuesday’s update is installed, the device has restarted, and our update ring still shows a six-day deferral. What happens the next time Windows checks for updates?</p>
+<h3 class="wp-block-heading" id="h-does-the-exception-carry-over-to-the-next-windows-update-scan">-Does the exception carry over to the next Windows Update scan?<span class="clth-copy-icon" data-heading-id="h-does-the-exception-carry-over-to-the-next-windows-update-scan"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Remember the searcher we discussed in <strong>step 4</strong>? That’s where Windows applied the temporary deferral override.</p>
+<p class="wp-block-paragraph">Once the device reaches the requested update level, Windows clears the temporary Expedite settings. The next regular Windows Update scan follows the existing update ring settings.</p>
+<p class="wp-block-paragraph">Windows can still check for updates every day. The six-day deferral determines when a new quality update can be offered.</p>
+<h3 class="wp-block-heading" id="h-does-intune-have-to-restore-the-original-deferral">-Does Intune have to restore the original deferral?<span class="clth-copy-icon" data-heading-id="h-does-intune-have-to-restore-the-original-deferral"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph"><strong>No. There’s actually nothing to restore.</strong></p>
+<p class="wp-block-paragraph">The <code>DeferQualityUpdatesPeriodInDays</code> registry value remained at <strong>6</strong> throughout the entire process.</p>
+<p class="wp-block-paragraph">If Microsoft releases another quality update on Friday, the six-day deferral applies to that release as usual. Unless you expedite that update as well, Windows can offer it the following Thursday.</p>
+<h3 class="wp-block-heading" id="h-what-if-a-newer-quality-update-is-available">-What if a newer quality update is available?<span class="clth-copy-icon" data-heading-id="h-what-if-a-newer-quality-update-is-available"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">This is where things get interesting.</p>
+<p class="wp-block-paragraph">Imagine a second laptop with the same update ring and Expedite policy. It has been offline since Patch Tuesday. Meanwhile, Microsoft releases another cumulative update on Friday that includes Tuesday’s fix.</p>
+<p class="wp-block-paragraph">Which update will this device install?</p>
+<ul class="wp-block-list">
+<li><strong>If it comes online on Saturday</strong>, Friday’s update is still deferred. Windows can install Tuesday’s expedited update.</li>
+<li><strong>If it comes online the following Thursday</strong>, Friday’s deferral has passed. Windows can install the newer cumulative update instead.</li>
+</ul>
+<p class="wp-block-paragraph">As <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy#identify-the-latest-applicable-update">Microsoft explains in its documentation</a>, the Expedite policy only overrides the deferral for the specified update. Other updates retain their own deferrals.</p>
+<h3 class="wp-block-heading" id="h-can-expedite-override-paused-windows-updates">-Can Expedite override paused Windows updates?<span class="clth-copy-icon" data-heading-id="h-can-expedite-override-paused-windows-updates"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">There’s one more thing worth mentioning. A deferral and a pause behave differently.</p>
+<p class="wp-block-paragraph">If you’ve paused quality updates on a device, <a href="https://learn.microsoft.com/en-us/intune/device-updates/windows/configure-expedite-policy#identify-the-latest-applicable-update">Expedite will have to wait</a> until the pause expires or you remove it.</p>
+<p class="wp-block-paragraph">You can leave the six-day deferral exactly where it is.</p>
+<h2 class="wp-block-heading" id="h-summary">Summary<span class="clth-copy-icon" data-heading-id="h-summary"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">You can expedite a quality update and leave the six-day ring in place. Intune delivers the ring through MDM. Windows Update retrieves the Expedite request from Autopatch and applies the exception when it checks for the targeted release. The next monthly release still follows the ring.</p>
+</div>
+</div></div>
+</article>
+</body>
+</html>
