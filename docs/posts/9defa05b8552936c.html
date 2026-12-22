@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where to look when a file is missing in Microsoft Foundry File Search</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>Where to look when a file is missing in Microsoft Foundry File Search</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/microsoft-foundry-file-search-vector-store/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">My Files filter returned nothing. The onboarding document was in the vector store. Follow it through the agent and check the file behind a citation.</p><p>I have one file attached to my onboarding agent in Microsoft Foundry. If I go to <strong>Data</strong> in the same project, click on <strong>Files</strong> and search for <code>demolab</code>, this is what I get.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: No files available appears for the filter demolab on the Files tab." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="No files available appears for the filter demolab on the Files tab." decoding="async" fetchpriority="auto" src="assets/9defa05b8552936c/img_0.webp"/></button><dialog aria-label="No files available appears for the filter demolab on the Files tab." data-astro-cid-6xrz5jv3=""><img alt="No files available appears for the filter demolab on the Files tab." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9defa05b8552936c/img_1.png"/></dialog></figure>
+<p>Would you upload the file again? Before you do, have a look at the tab next to Files.</p>
+<h2 id="1-open-vector-stores-under-data">1. Open Vector stores under Data</h2>
+<p>In my project I have an entry called <code>demolab-onboarding-synthetic</code>. The entry above it also shows a 1. Have a look at the last column.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The onboarding store uses File search. The policy store above it uses Azure AI Search." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The onboarding store uses File search. The policy store above it uses Azure AI Search." decoding="async" fetchpriority="auto" src="assets/9defa05b8552936c/img_2.webp"/></button><dialog aria-label="The onboarding store uses File search. The policy store above it uses Azure AI Search." data-astro-cid-6xrz5jv3=""><img alt="The onboarding store uses File search. The policy store above it uses Azure AI Search." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9defa05b8552936c/img_3.png"/></dialog></figure>
+<p>The first row says <strong>Azure AI Search</strong>. My onboarding example uses <strong>File search</strong>. Iâll stick to File Search for this post. If you already have a search index you might want to have a look at <a href="/foundry-iq-knowledge-bases/">my Foundry IQ example</a>.</p>
+<p>Click on the name of the store. Thereâs the file I was looking for.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The store lists demolab-onboarding-synthetic.md as completed with a size of 883 B." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The store lists demolab-onboarding-synthetic.md as completed with a size of 883 B." decoding="async" fetchpriority="auto" src="assets/9defa05b8552936c/img_4.webp"/></button><dialog aria-label="The store lists demolab-onboarding-synthetic.md as completed with a size of 883 B." data-astro-cid-6xrz5jv3=""><img alt="The store lists demolab-onboarding-synthetic.md as completed with a size of 883 B." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9defa05b8552936c/img_5.png"/></dialog></figure>
+<p>The status of <code>demolab-onboarding-synthetic.md</code> is <code>completed</code>. If yours still shows <code>in_progress</code>, give it some time to finish. For <code>failed</code>, have a look at the error on the file first. Microsoft explains what happens to the content during processing in the <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/vector-stores">vector stores documentation</a>.</p>
+<p>I canât tell you from these two screens why my first search didnât return a result. What I do have now is the name of the store I need to check on the agent.</p>
+<h2 id="2-check-which-store-you-selected-on-the-agent">2. Check which store you selected on the agent</h2>
+<p>Under <strong>Agents</strong> open the version of the agent youâre using. In my case this was <code>Demo-Document-Reader</code>. Go to <strong>Tools</strong>, open File search and have a look at <strong>Index option</strong> in the <strong>Attach files</strong> dialog.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The agentâs Attach files dialog shows the selected onboarding store and one completed Markdown file." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The agentâs Attach files dialog shows the selected onboarding store and one completed Markdown file." decoding="async" fetchpriority="auto" src="assets/9defa05b8552936c/img_6.webp"/></button><dialog aria-label="The agentâs Attach files dialog shows the selected onboarding store and one completed Markdown file." data-astro-cid-6xrz5jv3=""><img alt="The agentâs Attach files dialog shows the selected onboarding store and one completed Markdown file." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9defa05b8552936c/img_7.png"/></dialog></figure>
+<p>Thereâs <code>demolab-onboarding-synthetic</code> again, with one file. Did you spot the difference between the two screenshots? I see 883 B in the store and 1.85 KB in the dialog. The filename and the time are the same.</p>
+<p>Iâd leave the size out of the comparison. If you uploaded two versions of your instructions called <code>onboarding.md</code>, the filename wonât get you very far either. What I want to compare is the file ID in the store with the ID in the citation on the reply. If you create the agent version in code, have a look at <code>vector_store_ids</code> in <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search">Microsoftâs File Search example</a>.</p>
+<h2 id="3-ask-a-question-you-can-answer-yourself">3. Ask a question you can answer yourself</h2>
+<p>I like to use a detail you wonât find in any public manual. In <a download="file-search-check.zip" href="">my local example</a> I used the counter where you can collect a docking station. I made up both locations for the exercise. Theyâre independent of the file in the screenshots.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>Version 1    Collect the demo dock at counter E-09.</span></span>
+<span class="line"><span>Version 2    Collect the demo dock at counter F-17.</span></span></code></pre>
+<p>If you want to try this with your own test document, open a fresh chat. Ask âWhere can I pick up my demo dock?â and request the source. Of course you donât want to give away the counter in the question.</p>
+<p>I would put these three things next to each other.</p>
+<table class="jr-table" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Where do I look?</th>
+<th role="columnheader" scope="col">What do I expect for version 2?</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="Where do I look?" role="cell">File in the selected store</td>
+<td data-column="What do I expect for version 2?" role="cell">The ID of the second file and a status of <code>completed</code></td>
+</tr>
+<tr role="row">
+<td data-column="Where do I look?" role="cell">Citation on the reply</td>
+<td data-column="What do I expect for version 2?" role="cell">The same ID in a <code>file_citation</code></td>
+</tr>
+<tr role="row">
+<td data-column="Where do I look?" role="cell">Passage in the original document</td>
+<td data-column="What do I expect for version 2?" role="cell">Counter F-17 for the docking station</td>
+</tr>
+</tbody>
+</table>
+<p>The agent could get F-17 right by chance. It could also pick up the collection point for a different device from the same document. Thatâs why I would still open the document and read the sentence.</p>
+<h2 id="4-read-the-citations-from-the-full-response">4. Read the citations from the full response</h2>
+<p>Extract the download, open a terminal in the folder and run <code>python3 file_check.py</code>. If you use the Windows Python launcher you can run <code>py -3 file_check.py</code>. I prepared five shortened responses for <code>examples.json</code>. All you need for this part is Python 3.11 or later.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>current -&gt; expected ID cited; check the passage</span></span>
+<span class="line"><span>same name, older file -&gt; different file cited</span></span>
+<span class="line"><span>plain text only -&gt; no file citation</span></span>
+<span class="line"><span>still processing -&gt; file in_progress</span></span>
+<span class="line"><span>other store -&gt; missing or ambiguous membership</span></span></code></pre>
+<p>Open the first two responses in the JSON file. Both say F-17. Even <code>filename</code> is the same. In the second example only change <code>file-demo-v1</code> to <code>file-demo-v2</code> under <code>annotations</code> and run the script again.</p>
+<p>This part of the script reads the <a href="https://developers.openai.com/api/docs/guides/tools-file-search/">file citations from the Responses API</a>. If youâve only kept <code>response.output_text</code> in your application, this is the information youâre missing.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> cited_files</span><span>(response):</span></span>
+<span class="line"><span>    ids </span><span>=</span><span> set</span><span>()</span></span>
+<span class="line"><span>    for</span><span> item </span><span>in</span><span> response.get(</span><span>"output"</span><span>) </span><span>or</span><span> []:</span></span>
+<span class="line"><span>        if</span><span> item.get(</span><span>"type"</span><span>) </span><span>!=</span><span> "message"</span><span> or</span><span> item.get(</span><span>"role"</span><span>) </span><span>!=</span><span> "assistant"</span><span>:</span></span>
+<span class="line"><span>            continue</span></span>
+<span class="line"><span>        for</span><span> part </span><span>in</span><span> item.get(</span><span>"content"</span><span>) </span><span>or</span><span> []:</span></span>
+<span class="line"><span>            if</span><span> part.get(</span><span>"type"</span><span>) </span><span>!=</span><span> "output_text"</span><span>:</span></span>
+<span class="line"><span>                continue</span></span>
+<span class="line"><span>            for</span><span> mark </span><span>in</span><span> part.get(</span><span>"annotations"</span><span>) </span><span>or</span><span> []:</span></span>
+<span class="line"><span>                if</span><span> mark.get(</span><span>"type"</span><span>) </span><span>==</span><span> "file_citation"</span><span> and</span><span> mark.get(</span><span>"file_id"</span><span>):</span></span>
+<span class="line"><span>                    ids.add(mark[</span><span>"file_id"</span><span>])</span></span>
+<span class="line"><span>    return</span><span> ids</span></span></code></pre>
+<p>There can be several citations in a single answer. Thatâs why I go through all the messages and collect the file IDs. You can also have the same file in more than one store. To see which store the agent searched on that particular request youâll need to check the tool call as well.</p>
+<h2 id="5-check-a-response-you-already-have-in-your-project">5. Check a response you already have in your project</h2>
+<p>For this optional step youâll need the Azure CLI, read access to your test project and the IDs of an existing store, a retrievable response and the expected file. Take <code>FILE_ID</code> from the upload result of the approved version or your file inventory. If you copy it from the response youâre checking, the second example will pass as well.</p>
+<p>Hereâs how to create a virtual environment using PowerShell on Windows. Replace the placeholders with your own values. Youâll find the <strong>Project endpoint</strong> on the project overview page.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>py </span><span>-3</span><span> -</span><span>m venv .venv</span></span>
+<span class="line"><span>$python </span><span>=</span><span> ".\.venv\Scripts\python.exe"</span></span>
+<span class="line"><span>&amp;</span><span> $python </span><span>-</span><span>m pip install </span><span>-</span><span>r requirements.txt</span></span>
+<span class="line"><span>&amp;</span><span> $python mock_sdk.py</span></span>
+<span class="line"><span>az login</span></span>
+<span class="line"><span>az account show </span><span>--</span><span>query </span><span>"{tenant:tenantId, subscription:name}"</span></span>
+<span class="line"><span>$</span><span>env:</span><span>FOUNDRY_PROJECT_ENDPOINT </span><span>=</span><span> "https://ACCOUNT.services.ai.azure.com/api/projects/PROJECT"</span></span>
+<span class="line"><span>&amp;</span><span> $python file_check.py </span><span>--</span><span>read-existing</span><span> STORE_ID RESPONSE_ID FILE_ID</span></span></code></pre>
+<p>Check the tenant before you run the last line. The script reads the file list and the saved response. If the response is no longer available, youâll need the metadata you kept at the time of the request. I ran the five examples locally without sending a new question to a model. I also used <code>mock_sdk.py</code> to check that the SDK picked up the second page of files. Both pages came from the local test.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> inspect_existing</span><span>(client, store_id, response_id):</span></span>
+<span class="line"><span>    # Iteration also requests subsequent pages when the SDK sees has_more.</span></span>
+<span class="line"><span>    files </span><span>=</span><span> [</span></span>
+<span class="line"><span>        {</span><span>"id"</span><span>: f.id, </span><span>"status"</span><span>: f.status}</span></span>
+<span class="line"><span>        for</span><span> f </span><span>in</span><span> client.vector_stores.files.list(</span><span>vector_store_id</span><span>=</span><span>store_id)</span></span>
+<span class="line"><span>    ]</span></span>
+<span class="line"><span>    reply </span><span>=</span><span> client.responses.retrieve(response_id)</span></span>
+<span class="line"><span>    return</span><span> files, reply.model_dump(</span><span>mode</span><span>=</span><span>"json"</span><span>)</span></span></code></pre>
+<p>If you have the correct document but the answer is still wrong, Iâve covered <a href="/rag-groundedness-check-answer-citations/">how to check individual claims in an answer</a> in another post.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>By the way, I didnât upload the onboarding document a second time for the screenshot. In my case clicking on <strong>Vector stores</strong> was all it took.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

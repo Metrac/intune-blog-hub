@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to troubleshoot Azure OpenAI HTTP 429 with TPM, RPM and retry headers</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>How to troubleshoot Azure OpenAI HTTP 429 with TPM, RPM and retry headers</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/azure-openai-429-tpm-rpm/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Check requests and tokens per minute for the right deployment. Read the retry headers and test a bounded retry in Python without sending a model request.</p><p>Letâs say you open the Intune report and see 20 failed app installations. You want Azure OpenAI to summarise each error for you. You try the first entry and it works. So you start all 20 requests in parallel and some of them come back with <strong>HTTP 429</strong>.</p>
+<p>You open the deployment and see 300 requests per minute. So why do you get 429 errors after sending only 20 requests?</p>
+<p>Iâll show you where to find both limits in Microsoft Foundry and how to use the wait time returned by the service in your script. For the screenshots I opened two existing deployments in my project. I simulated the 429 locally so you can test this without using up your quota.</p>
+<h2 id="1-find-the-deployment-your-script-calls">1. Find the deployment your script calls</h2>
+<p>Open <strong>Models</strong>, click on <strong>Deployments</strong> and search for the name you pass to <code>model</code> in your script. My deployment is called <code>model-chat-001</code>. In the next column you can see the model name <code>gpt-4.1-mini</code>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The deployment model-chat-001 uses gpt-4.1-mini version 2025-04-14." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The deployment model-chat-001 uses gpt-4.1-mini version 2025-04-14." decoding="async" fetchpriority="auto" src="assets/9df9c1ea0b394ac6/img_0.webp"/></button><dialog aria-label="The deployment model-chat-001 uses gpt-4.1-mini version 2025-04-14." data-astro-cid-6xrz5jv3=""><img alt="The deployment model-chat-001 uses gpt-4.1-mini version 2025-04-14." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9df9c1ea0b394ac6/img_1.png"/></dialog></figure>
+<p>Click on the deployment and open <strong>Details</strong>. In my test environment this deployment has a limit of <strong>300,000 tokens per minute</strong> (TPM) and <strong>300 requests per minute</strong> (RPM).</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The gpt-4.1-mini deployment allows 300,000 tokens and 300 requests per minute." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The gpt-4.1-mini deployment allows 300,000 tokens and 300 requests per minute." decoding="async" fetchpriority="auto" src="assets/9df9c1ea0b394ac6/img_2.webp"/></button><dialog aria-label="The gpt-4.1-mini deployment allows 300,000 tokens and 300 requests per minute." data-astro-cid-6xrz5jv3=""><img alt="The gpt-4.1-mini deployment allows 300,000 tokens and 300 requests per minute." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9df9c1ea0b394ac6/img_3.png"/></dialog></figure>
+<p>For comparison I also opened the model router in the same project.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The model-router deployment has different limits of 100,000 tokens and 100 requests per minute." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The model-router deployment has different limits of 100,000 tokens and 100 requests per minute." decoding="async" fetchpriority="auto" src="assets/9df9c1ea0b394ac6/img_4.webp"/></button><dialog aria-label="The model-router deployment has different limits of 100,000 tokens and 100 requests per minute." data-astro-cid-6xrz5jv3=""><img alt="The model-router deployment has different limits of 100,000 tokens and 100 requests per minute." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9df9c1ea0b394ac6/img_5.png"/></dialog></figure>
+<p>Here I have 100,000 TPM and 100 RPM. If the error only occurs in one of my scripts, the first two things Iâd log are the deployment name and the time of the request. At this point I donât even need the error message from Intune.</p>
+<h2 id="2-do-the-maths-for-our-20-requests">2. Do the maths for our 20 requests</h2>
+<p>300 evenly distributed requests per minute work out to five requests per second. With 20 parallel jobs youâve just sent four times that number in the first second. Azure can evaluate the incoming requests over shorter intervals. Microsoft gives examples of one and ten seconds in the <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota">quota and rate limit documentation</a>.</p>
+<p>I use the five requests per second as a starting point. The number in the portal alone wonât tell you the exact window used for your request. Provisioned throughput has its own rules.</p>
+<p>Now replace those two lines of error text with the entire log file. Assume each call uses 20,000 actual input and generated tokens in total. The 20 requests now add up to 400,000 tokens. Even if you spread them across the minute youâd be over the 300,000 TPM in this example.</p>
+<p>Iâd first try sending only the log entries for the affected app. If you send the same 200 lines with every failure, have a look at the input before requesting more capacity.</p>
+<p>Use actual input and generated tokens here. Raising the maximum output length alone doesnât reserve additional tokens against this limit.</p>
+<div class="example" data-astro-cid-uni4wphw="" data-tpm="" id="token-budget" lang="en"><p class="top" data-astro-cid-uni4wphw=""><strong data-astro-cid-uni4wphw="">20 requests in one minute</strong><small data-astro-cid-uni4wphw="">Example</small></p><div class="readout" data-astro-cid-uni4wphw=""><p data-astro-cid-uni4wphw=""><span data-astro-cid-uni4wphw="">Tokens per call</span><b data-astro-cid-uni4wphw="" data-size="">20,000</b></p><p data-astro-cid-uni4wphw=""><span data-astro-cid-uni4wphw="">Total tokens</span><b data-astro-cid-uni4wphw="" data-total="">400,000</b></p></div><p aria-atomic="true" class="result" data-astro-cid-uni4wphw="" role="status">100,000 tokens over the limit.</p></div>
+<p>Try 15,000 tokens. The numbers now work out exactly. What if a colleague uses this deployment in the same minute? A second script using the same deployment shares the same budget. The calculation still tells you very little about how many requests arrive in the first second.</p>
+<h2 id="3-compare-the-time-of-the-request-with-the-monitor-tab">3. Compare the time of the request with the Monitor tab</h2>
+<p>Hereâs the one-month view for <code>model-chat-001</code> in my environment. Between November 21 and December 21 I see a total of 18 requests and 42.09K tokens.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The one-month view for model-chat-001 reports 18 requests and 42.09K total tokens." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The one-month view for model-chat-001 reports 18 requests and 42.09K total tokens." decoding="async" fetchpriority="auto" src="assets/9df9c1ea0b394ac6/img_6.webp"/></button><dialog aria-label="The one-month view for model-chat-001 reports 18 requests and 42.09K total tokens." data-astro-cid-6xrz5jv3=""><img alt="The one-month view for model-chat-001 reports 18 requests and 42.09K total tokens." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/9df9c1ea0b394ac6/img_7.png"/></dialog></figure>
+<p>Those are the actual figures for my demo deployment. The 20 parallel requests above were an example. I canât tell from the monthly totals whether a request was throttled. Narrow down the time around the failure and open the headers of a successful request from the same time as well.</p>
+<p>These are the values I would capture along with the UTC timestamp, the deployment and the attempt number. The numbers below are examples.</p>
+<table class="jr-table" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Response header</th>
+<th role="columnheader" scope="col">Example</th>
+<th role="columnheader" scope="col">What I check</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="Response header" role="cell"><code>x-ratelimit-limit-tokens</code></td>
+<td data-column="Example" role="cell">300000</td>
+<td data-column="What I check" role="cell">What token limit per minute did the deployment report on this call?</td>
+</tr>
+<tr role="row">
+<td data-column="Response header" role="cell"><code>x-ratelimit-remaining-requests</code></td>
+<td data-column="Example" role="cell">0</td>
+<td data-column="What I check" role="cell">Is there room for another request?</td>
+</tr>
+<tr role="row">
+<td data-column="Response header" role="cell"><code>x-ratelimit-remaining-tokens</code></td>
+<td data-column="Example" role="cell">82000</td>
+<td data-column="What I check" role="cell">How many tokens does the service report as available?</td>
+</tr>
+<tr role="row">
+<td data-column="Response header" role="cell"><code>retry-after-ms</code></td>
+<td data-column="Example" role="cell">1500</td>
+<td data-column="What I check" role="cell">Wait at least 1.5 seconds before trying again</td>
+</tr>
+<tr role="row">
+<td data-column="Response header" role="cell"><code>Retry-After</code></td>
+<td data-column="Example" role="cell">3</td>
+<td data-column="What I check" role="cell">If I get this value instead, I need to wait three seconds</td>
+</tr>
+</tbody>
+</table>
+<p>If you have tokens left and the remaining requests drop to zero, check whether several jobs start at the same time. If both values look fine, check the error code in the response body and any gateway in front of the deployment. Keep the Authorization header out of your logs.</p>
+<p>One more thing to check on a Standard deployment. Say you see 300,000 TPM in the portal but <code>x-ratelimit-limit-tokens</code> shows 240,000. Check the header on a few more responses from the same deployment. The effective limit can temporarily drop when demand is high. Keep the UTC time and request ID so you can narrow down when this happened.</p>
+<h2 id="4-try-the-retry-logic-locally">4. Try the retry logic locally</h2>
+<p>Extract <a download="retry-429.zip" href="">the Python example with five cases</a> and run <code>python3 retry_429.py</code> or <code>py -3 retry_429.py</code> on Windows. You need Python 3.11 or later. This is what I get in the terminal.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>milliseconds | HTTP 200 | waits [1.6]</span></span>
+<span class="line"><span>seconds | HTTP 200 | waits [3.1]</span></span>
+<span class="line"><span>no hint | HTTP 429 | waits [1.1, 2.1]</span></span>
+<span class="line"><span>too long | HTTP 429 | waits []</span></span>
+<span class="line"><span>bad request | HTTP 400 | waits []</span></span></code></pre>
+<p>Where did the extra tenth of a second come from? I fixed the extra delay at 0.1 seconds for the test. In the function I use a small random delay. If several clients receive the same 429 theyâll start again at slightly different times.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> bounded_retry</span><span>(send, pause</span><span>=</span><span>sleep, jitter</span><span>=</span><span>uniform, budget</span><span>=</span><span>8.0</span><span>):</span></span>
+<span class="line"><span>    # Three calls including the first one. Budget covers waits only.</span></span>
+<span class="line"><span>    for</span><span> attempt </span><span>in</span><span> range</span><span>(</span><span>3</span><span>):</span></span>
+<span class="line"><span>        reply </span><span>=</span><span> send()</span></span>
+<span class="line"><span>        if</span><span> reply.status_code </span><span>!=</span><span> 429</span><span> or</span><span> attempt </span><span>==</span><span> 2</span><span>:</span></span>
+<span class="line"><span>            return</span><span> reply</span></span>
+<span class="line"><span>        hint </span><span>=</span><span> wait_hint(reply.headers, datetime.now(timezone.utc))</span></span>
+<span class="line"><span>        delay </span><span>=</span><span> (</span><span>2</span><span> **</span><span> attempt </span><span>if</span><span> hint </span><span>is</span><span> None</span><span> else</span><span> hint) </span><span>+</span><span> jitter(</span><span>0.05</span><span>, </span><span>0.25</span><span>)</span></span>
+<span class="line"><span>        if</span><span> delay </span><span>&gt;</span><span> budget:</span></span>
+<span class="line"><span>            return</span><span> reply</span></span>
+<span class="line"><span>        pause(delay)</span></span>
+<span class="line"><span>        budget </span><span>-=</span><span> delay</span></span></code></pre>
+<p><code>send</code> makes one attempt and returns an object with <code>status_code</code> and <code>headers</code>. The <code>wait_hint</code> function in the download handles milliseconds, seconds and an HTTP date. If I get both headers I use the longer delay. Without a hint I wait one second and then two seconds plus the small random delay.</p>
+<p>I allowed eight seconds of waiting time for this example. The duration of the requests comes on top. If the service asks me to wait 30 seconds the function returns the 429 to the caller straight away. Iâd leave that one in a queue for a later run.</p>
+<h2 id="5-check-how-often-your-client-already-retries">5. Check how often your client already retries</h2>
+<p>In <code>retry_429.py</code> change <code>1500</code> in the first test to <code>9000</code>. Run it again. The first line should now show <code>HTTP 429 | waits []</code> as well. You can run the seven additional checks in the download with <code>python3 -m unittest -v</code>.</p>
+<p>If you use the <a href="https://github.com/openai/openai-python#retries">OpenAI Python SDK</a> check the built-in retries. The SDK can raise a <code>RateLimitError</code> for a 429. Our function works with HTTP responses. To let the function control the retries I set <code>max_retries=0</code> for this request and return the <code>response</code> from the exception. Other exceptions still reach the caller.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> one_attempt</span><span>(client, deployment, prompt):</span></span>
+<span class="line"><span>    # Return either an SDK raw response (success) or an HTTP response (429).</span></span>
+<span class="line"><span>    try</span><span>:</span></span>
+<span class="line"><span>        return</span><span> client.with_options(</span><span>max_retries</span><span>=</span><span>0</span><span>, </span><span>timeout</span><span>=</span><span>15</span><span>).with_raw_response.responses.create(</span></span>
+<span class="line"><span>            model</span><span>=</span><span>deployment, </span><span>input</span><span>=</span><span>prompt, </span><span>store</span><span>=</span><span>False</span></span>
+<span class="line"><span>        )</span></span>
+<span class="line"><span>    except</span><span> RateLimitError </span><span>as</span><span> exc:</span></span>
+<span class="line"><span>        return</span><span> exc.response</span></span></code></pre>
+<p>To try the adapter in a Python virtual environment run <code>python3 -m pip install -r requirements.txt</code> followed by <code>python3 sdk_adapter.py</code>. Both responses come from a local HTTP mock. You should see <code>429, 200</code> and one simulated wait of 1.6 seconds.</p>
+<p>For our 20 failed installations Iâd start with one worker, log the headers and increase the number of workers in small steps. If you also want to limit the cost per run, Iâve covered that in my post on <a href="/foundry-agent-costs-budget-limits/">budgets for Foundry agents</a>.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>If all your jobs start on the hour, have a look at the very first second of the run. Iâd much rather have the headers from that second than the average for the whole month.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

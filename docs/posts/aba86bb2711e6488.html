@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to query Intune device compliance in Log Analytics with KQL</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>How to query Intune device compliance in Log Analytics with KQL</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/intune-log-analytics-device-compliance-kql/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">One KQL filter puts a compliant PC back on your list. Try the five rows in Log Analytics, read the latest Intune record and check the last device contact.</p><p>A colleague gets an email saying that his notebook is no longer compliant. He checks the device in Company Portal and sends you a screenshot. Everything is green. You open your report in Log Analytics and his device is still on the list.</p>
+<p>The first thing I would have a look at is the order of two lines in the query. Letâs try it with three PCs.</p>
+<h2 id="1-which-pc-should-still-be-on-the-list">1. Which PC should still be on the list?</h2>
+<p>This is the result of my first query. Both PC-A and PC-B show up as <code>Noncompliant</code>. Have a look at the dates in the last column.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: My first KQL query returns the December 20 report for PC-A and the December 21 report for PC-B." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="My first KQL query returns the December 20 report for PC-A and the December 21 report for PC-B." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_0.webp"/></button><dialog aria-label="My first KQL query returns the December 20 report for PC-A and the December 21 report for PC-B." data-astro-cid-6xrz5jv3=""><img alt="My first KQL query returns the December 20 report for PC-A and the December 21 report for PC-B." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_1.png"/></dialog></figure>
+<p>Now Iâll swap lines 10 and 11. Iâm still using exactly the same data.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: With the two lines swapped, only the December 21 record for PC-B remains." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="With the two lines swapped, only the December 21 record for PC-B remains." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_2.webp"/></button><dialog aria-label="With the two lines swapped, only the December 21 record for PC-B remains." data-astro-cid-6xrz5jv3=""><img alt="With the two lines swapped, only the December 21 record for PC-B remains." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_3.png"/></dialog></figure>
+<p>Where did PC-A go? You donât need an Intune export to try this. I made up the three PCs and the five rows for this post. I took the screenshots while running the queries in my Log Analytics workspace.</p>
+<p>You can <a download="Intune-Log-Analytics-en.zip" href="">download all ten KQL queries as a ZIP file</a>. The first five include the sample data. If you donât have access to a KQL editor at the moment, start by reading the two lines for PC-A in the next example.</p>
+<h2 id="2-create-a-small-intune-report-with-five-rows">2. Create a small Intune report with five rows</h2>
+<p>Open <strong>Logs</strong> in a <strong>Log Analytics workspace</strong> you can use for testing. Close the <strong>Queries hub</strong> if it opens. If you see <strong>Simple mode</strong> in the top right corner, click on it and switch to <strong>KQL mode</strong>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The working mode menu has KQL mode just below Simple mode." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The working mode menu has KQL mode just below Simple mode." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_4.webp"/></button><dialog aria-label="The working mode menu has KQL mode just below Simple mode." data-astro-cid-6xrz5jv3=""><img alt="The working mode menu has KQL mode just below Simple mode." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_5.png"/></dialog></figure>
+<p>KQL stands for Kusto Query Language. The pipe <code>|</code> passes the result of one step on to the next one. If you use PowerShell this probably looks familiar.</p>
+<p>Copy the complete block into an empty query and select <strong>Run</strong>. Keep the semicolon after the closing square bracket. Thatâs where the definition of my table <code>Demo</code> ends.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>let</span><span> Demo </span><span>= </span><span>datatable</span><span>(DeviceId:</span><span>string</span><span>, TimeGenerated:</span><span>datetime</span><span>, ComplianceState:</span><span>string</span><span>, LastContact:</span><span>string</span><span>)</span></span>
+<span class="line"><span>[</span></span>
+<span class="line"><span>    "PC-A"</span><span>, </span><span>datetime</span><span>(</span><span>2026</span><span>-</span><span>12</span><span>-</span><span>20</span><span>), </span><span>"Noncompliant"</span><span>, </span><span>"2026-12-19T13:00:00Z"</span><span>,</span></span>
+<span class="line"><span>    "PC-A"</span><span>, </span><span>datetime</span><span>(</span><span>2026</span><span>-</span><span>12</span><span>-</span><span>21</span><span>), </span><span>"Compliant"</span><span>,    </span><span>"2026-12-20T18:00:00Z"</span><span>,</span></span>
+<span class="line"><span>    "PC-B"</span><span>, </span><span>datetime</span><span>(</span><span>2026</span><span>-</span><span>12</span><span>-</span><span>21</span><span>), </span><span>"Noncompliant"</span><span>, </span><span>"2026-12-03T08:00:00Z"</span><span>,</span></span>
+<span class="line"><span>    "PC-B"</span><span>, </span><span>datetime</span><span>(</span><span>2026</span><span>-</span><span>12</span><span>-</span><span>21</span><span>), </span><span>"Noncompliant"</span><span>, </span><span>"2026-12-03T08:00:00Z"</span><span>,</span></span>
+<span class="line"><span>    "PC-C"</span><span>, </span><span>datetime</span><span>(</span><span>2026</span><span>-</span><span>12</span><span>-</span><span>21</span><span>), </span><span>"Unknown"</span><span>,      </span><span>""</span></span>
+<span class="line"><span>];</span></span>
+<span class="line"><span>Demo</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> arg_max</span><span>(TimeGenerated, *) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>extend</span><span> Contact = </span><span>todatetime</span><span>(LastContact)</span></span>
+<span class="line"><span>| </span><span>project</span><span> DeviceId, ComplianceState, TimeGenerated, Contact</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> DeviceId </span><span>asc</span></span></code></pre>
+<p>This is what I get in my workspace.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: PC-A is now Compliant. PC-B is Noncompliant and last contacted Intune on December 3. The contact date for PC-C is blank." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="PC-A is now Compliant. PC-B is Noncompliant and last contacted Intune on December 3. The contact date for PC-C is blank." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_6.webp"/></button><dialog aria-label="PC-A is now Compliant. PC-B is Noncompliant and last contacted Intune on December 3. The contact date for PC-C is blank." data-astro-cid-6xrz5jv3=""><img alt="PC-A is now Compliant. PC-B is Noncompliant and last contacted Intune on December 3. The contact date for PC-C is blank." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_7.png"/></dialog></figure>
+<ul>
+<li>PC-A was noncompliant on December 20. The next day it was compliant again.</li>
+<li>PC-B appears twice with exactly the same values. I only have one row for it in the result.</li>
+<li>PC-C shows <code>Unknown</code>. I deliberately left the last contact date empty.</li>
+</ul>
+<p>With <code>by DeviceId</code> I group all the rows for the same ID. <a href="https://learn.microsoft.com/en-us/kusto/query/arg-max-aggregation-function?view=microsoft-fabric"><code>arg_max(TimeGenerated, *)</code></a> picks a row with the most recent report time for each ID and returns the other columns from that row as well. With <code>max(TimeGenerated)</code> alone I would only get the time.</p>
+<h2 id="3-move-the-line-with-the-filter">3. Move the line with the filter</h2>
+<p>Keep everything up to and including <code>];</code> in your editor. Replace the rest, starting with the line containing only <code>Demo</code>, with the following query.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>Demo</span></span>
+<span class="line"><span>| </span><span>where</span><span> ComplianceState =~ </span><span>"Noncompliant"</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> arg_max</span><span>(TimeGenerated, *) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>project</span><span> DeviceId, ComplianceState, TimeGenerated</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> DeviceId </span><span>asc</span></span></code></pre>
+<p>PC-A is back. Why? By the time you run <code>arg_max</code> youâve already removed the green record from December 21. If you wanted to know which PCs were noncompliant at least once during this period, the result would make sense.</p>
+<p>Before I send an email to the user I want to know the last reported state. For that I need to swap the two lines.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>Demo</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> arg_max</span><span>(TimeGenerated, *) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>where</span><span> ComplianceState =~ </span><span>"Noncompliant"</span></span>
+<span class="line"><span>| </span><span>project</span><span> DeviceId, ComplianceState, TimeGenerated</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> DeviceId </span><span>asc</span></span></code></pre>
+<p>Try one more thing. In the sample data change the second record for PC-A from <code>Compliant</code> to <code>Noncompliant</code>. Run the entire query again. This time both PCs should be on the list with a report date of <strong>December 21</strong>.</p>
+<h2 id="4-where-does-the-intune-data-come-from">4. Where does the Intune data come from?</h2>
+<p>Open the <a href="https://intune.microsoft.com/">Intune admin center</a>, go to <em>Tenant administration</em> and select <strong>Diagnostics settings</strong>. I already have an entry in my tenant. The blue link under Log Analytics workspace takes me straight to the destination.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: My diagnostic setting has a link to the Log Analytics workspace and an Edit setting option on the right." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="My diagnostic setting has a link to the Log Analytics workspace and an Edit setting option on the right." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_8.webp"/></button><dialog aria-label="My diagnostic setting has a link to the Log Analytics workspace and an Edit setting option on the right." data-astro-cid-6xrz5jv3=""><img alt="My diagnostic setting has a link to the Log Analytics workspace and an Edit setting option on the right." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_9.png"/></dialog></figure>
+<p>If you already have a setting, open <em>Edit setting</em> and check the categories. Here are a few of the ones I have selected in my test environment.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: AuditLogs, DeviceComplianceOrg and Devices are selected under Logs." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="AuditLogs, DeviceComplianceOrg and Devices are selected under Logs." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_10.webp"/></button><dialog aria-label="AuditLogs, DeviceComplianceOrg and Devices are selected under Logs." data-astro-cid-6xrz5jv3=""><img alt="AuditLogs, DeviceComplianceOrg and Devices are selected under Logs." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_11.png"/></dialog></figure>
+<p>I need <strong>DeviceComplianceOrg</strong> for this post. The checkbox for <em>Devices</em> is for a different report. If youâve ever copied a query and wondered why it couldnât find the column, compare the last two letters before <code>State</code>.</p>
+<p>On the right under <em>Destination details</em> I check the workspace. Is this the one where you just ran the query?</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Send to Log Analytics workspace is selected as the destination." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Send to Log Analytics workspace is selected as the destination." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_12.webp"/></button><dialog aria-label="Send to Log Analytics workspace is selected as the destination." data-astro-cid-6xrz5jv3=""><img alt="Send to Log Analytics workspace is selected as the destination." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_13.png"/></dialog></figure>
+<p>If the export is missing and you have permission to set it up, select <strong>Add diagnostic setting</strong>. Enter a name, select the approved category, <strong>Send to Log Analytics workspace</strong>, the subscription and the workspace. Check the costs, retention period and read permissions before saving. This table can contain usernames and serial numbers. I didnât have to change the settings in my tenant for this test.</p>
+<p>The data comes from the Intune report. You can use this export without <a href="/azure-monitor-agent-to-monitor-windows-devices-1-2-setup/">deploying the Azure Monitor Agent to the Windows PC</a>.</p>
+<h2 id="5-check-the-table-and-the-date-before-counting-devices">5. Check the table and the date before counting devices</h2>
+<p>I ran this in the workspace linked in Intune. With <code>take 0</code> I can check the schema without returning a single device record.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>IntuneDeviceComplianceOrg</span></span>
+<span class="line"><span>| </span><span>take</span><span> 0</span></span>
+<span class="line"><span>| </span><span>project</span><span> DeviceId, TimeGenerated, ComplianceState, LastContact</span></span>
+<span class="line"><span>| </span><span>getschema</span></span>
+<span class="line"><span>| </span><span>project</span><span> ColumnName, ColumnType</span></span></code></pre>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: DeviceId and ComplianceState are strings. TimeGenerated is a datetime. LastContact is a string in the actual table." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="DeviceId and ComplianceState are strings. TimeGenerated is a datetime. LastContact is a string in the actual table." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_14.webp"/></button><dialog aria-label="DeviceId and ComplianceState are strings. TimeGenerated is a datetime. LastContact is a string in the actual table." data-astro-cid-6xrz5jv3=""><img alt="DeviceId and ComplianceState are strings. TimeGenerated is a datetime. LastContact is a string in the actual table." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_15.png"/></dialog></figure>
+<p>I would have expected <code>LastContact</code> to be a timestamp. As you can see, itâs a <code>string</code>. Thatâs why I used <a href="https://learn.microsoft.com/en-us/kusto/query/todatetime-function?view=microsoft-fabric"><code>todatetime</code></a> in the first query. If the conversion fails you get a null value. Thatâs what happened to PC-C.</p>
+<p>Use a separate query for each of the following examples. Make sure the time range covers the last seven days. If you share a workspace, first limit your input to the Intune tenant you want to check. The <code>TenantId</code> column here contains the workspace ID.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>IntuneDeviceComplianceOrg</span></span>
+<span class="line"><span>| </span><span>where</span><span> TimeGenerated &gt;= </span><span>ago</span><span>(</span><span>7d</span><span>)</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> Rows=</span><span>count()</span><span>, MissingIDs=</span><span>countif</span><span>(</span><span>isempty</span><span>(DeviceId)),</span></span>
+<span class="line"><span>    LastReport=</span><span>max</span><span>(TimeGenerated) </span><span>by</span><span> Day=</span><span>startofday</span><span>(TimeGenerated)</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> Day </span><span>desc</span></span></code></pre>
+<p>The count is the number of rows. Iâd start on the right with <code>LastReport</code>. <a href="https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor">Microsoft documents a 24-hour export interval for these two Intune reports</a>. Delivery can take up to 48 hours. The export can also include duplicate records. I wouldnât rely on a new report being available at a particular time in the morning.</p>
+<p>No results? Check the workspace, category, read access and time range. If the table name doesnât resolve, changing your filter on <code>ComplianceState</code> wonât get you very far. Once you have data, run <code>08-states.kql</code> from the download to check the actual state values in your export. The strings I used in my little table are examples.</p>
+<p>The report for PC-B is from December 21. The device last contacted Intune on December 3. This is the information Iâd like to have next to the compliance state.</p>
+<p>The following query is for a single Intune tenant. Run <code>09-check-ties.kql</code> first to check for the exception in the next section. Iâm assuming a single unambiguous latest record per ID here.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>IntuneDeviceComplianceOrg</span></span>
+<span class="line"><span>| </span><span>where</span><span> TimeGenerated &gt;= </span><span>ago</span><span>(</span><span>7d</span><span>)</span></span>
+<span class="line"><span>| </span><span>where</span><span> isnotempty</span><span>(DeviceId)</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> arg_max</span><span>(TimeGenerated, ComplianceState, LastContact) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>extend</span><span> Contact = </span><span>todatetime</span><span>(LastContact)</span></span>
+<span class="line"><span>| </span><span>extend</span><span> Signal = </span><span>case</span><span>(</span><span>isnull</span><span>(Contact), </span><span>"No date"</span><span>,</span></span>
+<span class="line"><span>    Contact &gt; </span><span>now</span><span>(), </span><span>"Future date"</span><span>,</span></span>
+<span class="line"><span>    Contact &lt; </span><span>ago</span><span>(</span><span>7d</span><span>), </span><span>"Older than 7 days"</span><span>, </span><span>"Within 7 days"</span><span>)</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> Devices=</span><span>count()</span><span> by</span><span> ComplianceState, Signal</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> Devices </span><span>desc</span><span>, ComplianceState </span><span>asc</span><span>, Signal </span><span>asc</span></span></code></pre>
+<p>Hereâs the result for my three PCs with a fixed reference time of December 22, 2026 at 00:00 UTC. Iâve included this version as <code>04-last-contact.kql</code> so you can still get the same result a few months from now.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: One sample device contacted Intune within the last seven days, one has an older date and one has no date." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="One sample device contacted Intune within the last seven days, one has an older date and one has no date." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_16.webp"/></button><dialog aria-label="One sample device contacted Intune within the last seven days, one has an older date and one has no date." data-astro-cid-6xrz5jv3=""><img alt="One sample device contacted Intune within the last seven days, one has an older date and one has no date." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_17.png"/></dialog></figure>
+<p>The first time filter limits the <strong>reports</strong> I include. The other one compares the <strong>last device contact</strong> with today. The seven days are a choice I made for this report. Your compliance policy doesnât change.</p>
+<p>Youâre counting Intune IDs with at least one record in the selected period. A device with no report is missing. I exclude empty IDs. And if you enrol the same physical PC again it can get a different ID. If you need to combine data from two sources, Iâve covered that in my post about <a href="/mastering-intune-reporting-and-analytics/">Intune and Azure Virtual Desktop</a>.</p>
+<h2 id="7-what-if-two-states-have-exactly-the-same-timestamp">7. What if two states have exactly the same timestamp?</h2>
+<p>Open <code>05-ties.kql</code>. Iâve added a fourth PC. The latest report for PC-D contains both <code>Compliant</code> and <code>Noncompliant</code> at exactly the same time. Which one would you use?</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: PC-D has two different values at the latest report time. The duplicate for PC-B is absent." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="PC-D has two different values at the latest report time. The duplicate for PC-B is absent." decoding="async" fetchpriority="auto" src="assets/aba86bb2711e6488/img_18.webp"/></button><dialog aria-label="PC-D has two different values at the latest report time. The duplicate for PC-B is absent." data-astro-cid-6xrz5jv3=""><img alt="PC-D has two different values at the latest report time. The duplicate for PC-B is absent." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/aba86bb2711e6488/img_19.png"/></dialog></figure>
+<p>I first get the most recent time and join it back to the report. With <code>distinct</code> I combine identical rows across the four columns. If thereâs more than one version left Iâll look up that device ID in Intune. A different last contact date for the same compliance state can also show up here.</p>
+<pre class="astro-code github-dark" data-language="kusto" tabindex="0"><code><span class="line"><span>let</span><span> reports </span><span>=</span></span>
+<span class="line"><span>    IntuneDeviceComplianceOrg</span></span>
+<span class="line"><span>    | </span><span>where</span><span> TimeGenerated &gt;= </span><span>ago</span><span>(</span><span>7d</span><span>)</span></span>
+<span class="line"><span>    | </span><span>where</span><span> isnotempty</span><span>(DeviceId)</span></span>
+<span class="line"><span>    | </span><span>project</span><span> DeviceId, TimeGenerated, ComplianceState, LastContact;</span></span>
+<span class="line"><span>reports</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> Newest = </span><span>max</span><span>(TimeGenerated) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>join</span><span> kind</span><span>=</span><span>inner</span><span> (reports) </span><span>on</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>where</span><span> TimeGenerated == Newest</span></span>
+<span class="line"><span>| </span><span>distinct</span><span> DeviceId, TimeGenerated, ComplianceState, LastContact</span></span>
+<span class="line"><span>| </span><span>summarize</span><span> Variants=</span><span>count()</span><span>, States=</span><span>make_set</span><span>(ComplianceState, </span><span>10</span><span>) </span><span>by</span><span> DeviceId</span></span>
+<span class="line"><span>| </span><span>where</span><span> Variants &gt; </span><span>1</span></span>
+<span class="line"><span>| </span><span>order</span><span> by</span><span> DeviceId </span><span>asc</span></span></code></pre>
+<p>This query returns device IDs. Keep the results in your approved environment. The two values under <code>States</code> can appear in either order.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>By the way, I would include two dates in the email to the colleague from the beginning of this post. When was the report created and when did the notebook last contact Intune? For PC-B the dates are 18 calendar days apart.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

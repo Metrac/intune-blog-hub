@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshoot slow Windows sign-in with Intune</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 21, 2026</span>
+  </div>
+  <h1>Troubleshoot slow Windows sign-in with Intune</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/intune-endpoint-analytics-slow-windows-sign-in/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Use Endpoint analytics to find where a PC loses time. Compare two startups, check the device history and read the Graph data with PowerShell.</p><p>âI can already see the desktop. I click Outlook and nothing happens.â</p>
+<p>I wouldnât start by looking at the boot time here. What I want to know is what happens <strong>after you enter your PIN</strong>. Ask the user to press <strong>Windows + E</strong> while theyâre waiting. If File Explorer opens straight away and Outlook is the only thing that wonât start, thatâs where Iâd look first.</p>
+<h2 id="1-when-does-the-user-have-to-wait">1. When does the user have to wait?</h2>
+<p>Both PCs in this example take 100 seconds. Blue is the time to reach the sign-in screen. Green starts when you enter your PIN and ends when you can use the desktop. Iâve left out the time it takes you to remember your PIN.</p>
+<div aria-labelledby="sample-title" class="startup-comparison" data-astro-cid-cfokymle="" id="startup-check" role="group"><div class="times" data-astro-cid-cfokymle=""><p class="sample-label" data-astro-cid-cfokymle="" id="sample-title">Windows startup<small data-astro-cid-cfokymle="">Sample data</small></p><p aria-hidden="true" class="key" data-astro-cid-cfokymle=""><span data-astro-cid-cfokymle="">Boot</span><span data-astro-cid-cfokymle="">Sign-in</span></p><div class="pc" data-astro-cid-cfokymle=""><p class="pc-label" data-astro-cid-cfokymle=""><b data-astro-cid-cfokymle="">PC A</b><span data-astro-cid-cfokymle="">100 s</span></p><p class="strip" data-astro-cid-cfokymle=""><span data-astro-cid-cfokymle=""><span class="sr-only" data-astro-cid-cfokymle="">Boot </span>19 s</span><span data-astro-cid-cfokymle=""><span class="sr-only" data-astro-cid-cfokymle="">Sign-in </span>81 s</span></p></div><div class="pc" data-astro-cid-cfokymle=""><p class="pc-label" data-astro-cid-cfokymle=""><b data-astro-cid-cfokymle="">PC B</b><span data-astro-cid-cfokymle="">100 s</span></p><p class="strip" data-astro-cid-cfokymle=""><span data-astro-cid-cfokymle=""><span class="sr-only" data-astro-cid-cfokymle="">Boot </span>78 s</span><span data-astro-cid-cfokymle=""><span class="sr-only" data-astro-cid-cfokymle="">Sign-in </span>22 s</span></p></div></div><div class="ticket" data-astro-cid-cfokymle=""><p data-astro-cid-cfokymle="">âI wait over a minute after entering my PIN.â Which PC fits?</p><details data-astro-cid-cfokymle="" name="pc-choice"><summary data-astro-cid-cfokymle="">PC A</summary><p data-astro-cid-cfokymle="">Yes. Sign-in takes 81 seconds. Iâd now check when the desktop appears and when it responds.</p></details><details data-astro-cid-cfokymle="" name="pc-choice"><summary data-astro-cid-cfokymle="">PC B</summary><p data-astro-cid-cfokymle="">PC B takes 78 seconds to boot, then 22 seconds after the PIN. Look at the sign-in portion of PC A.</p></details></div></div>
+<p class="preserved-content"><span id="1-find-the-pc-in-startup-performance"></span></p>
+<h2 id="2-find-the-pc-in-endpoint-analytics">2. Find the PC in Endpoint analytics</h2>
+<p>In the <strong>Intune admin center</strong>, go to <strong>Reports</strong>, select <strong>Endpoint analytics</strong> and open <strong>Startup performance</strong>. Switch from <strong>Startup score</strong> to <strong>Device performance</strong>. Paste the computer name from the ticket into the search box. If all you have is a username, ask the user to open Command Prompt and run <code>hostname</code> on their PC.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Device performance has a search box for the PC name. Device scope shows All Devices on the right." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Device performance has a search box for the PC name. Device scope shows All Devices on the right." decoding="async" fetchpriority="auto" src="assets/855065bf39c8f45d/img_0.webp"/></button><dialog aria-label="Device performance has a search box for the PC name. Device scope shows All Devices on the right." data-astro-cid-6xrz5jv3=""><img alt="Device performance has a search box for the PC name. Device scope shows All Devices on the right." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/855065bf39c8f45d/img_1.png"/></dialog></figure>
+<p><em>Hereâs where I search for the PC. Check the device scope next to the search box. Select <strong>Columns</strong> to change the fields you see.</em></p>
+<p>If the PC is missing, check the assignment and status of the <strong>Intune data collection</strong> policy first. Has the device restarted since then? The portal says it can take up to 24 hours after the restart for a device to appear. My ModernDevMgmt lab didnât have any devices in this view when I took the screenshot. You can try the steps below with just the sample files.</p>
+<p>There are two more things Iâd check if the search comes back empty.</p>
+<ul>
+<li>Your <strong>scope tags</strong> affect which devices you can see. Ask a colleague who manages that PC to search for the same name.</li>
+<li>A PC drops out of this report if it hasnât sent a boot or sign-in event for <strong>29 days</strong>. Think of a spare notebook thatâs been sitting in a cupboard.</li>
+</ul>
+<p>Microsoft documents the <a href="https://learn.microsoft.com/en-us/intune/endpoint-analytics/troubleshoot">data collection checks</a> and <a href="https://learn.microsoft.com/en-us/intune/endpoint-analytics/startup-performance">which devices appear in the report</a>.</p>
+<p class="preserved-content"><span id="2-read-the-two-times-on-the-same-row"></span></p>
+<h2 id="3-why-is-the-desktop-already-visible">3. Why is the desktop already visible?</h2>
+<p>A startup score of 80 doesnât mean the PC needs 80 seconds to start. For PC A Iâd select the device name, find an ordinary restart on the day of the ticket and compare it with the day before.</p>
+<table class="jr-table" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">What the user tells me</th>
+<th role="columnheader" scope="col">Where I start</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="What the user tells me" role="cell">âI canât even enter my PIN yet.â</td>
+<td data-column="Where I start" role="cell"><strong>Core boot time</strong> and Group Policy processing during boot.</td>
+</tr>
+<tr role="row">
+<td data-column="What the user tells me" role="cell">âIâve entered my PIN. Iâm still waiting for the desktop.â</td>
+<td data-column="Where I start" role="cell"><strong>Core sign-in time</strong> and Group Policy processing at sign-in.</td>
+</tr>
+<tr role="row">
+<td data-column="What the user tells me" role="cell">âI can see the icons. I canât open anything.â</td>
+<td data-column="Where I start" role="cell"><strong>Time to responsive desktop</strong> and startup processes.</td>
+</tr>
+</tbody>
+</table>
+<p>Itâs quite easy to miss that last one. In my sample file, core sign-in took 14 seconds. The time it took the desktop to respond has its own field and that one says 63 seconds. Copy just the 14 into your ticket and youâve missed the part the user called you about.</p>
+<p class="preserved-content"><span id="3-find-the-change-in-the-device-history"></span></p>
+<h2 id="4-which-apps-start-with-windows">4. Which apps start with Windows?</h2>
+<p>Open <strong>Startup processes</strong>. Intune shows you how many devices a process delayed and the median delay across those devices. A process has to <a href="https://learn.microsoft.com/en-us/intune/endpoint-analytics/startup-performance">affect at least ten devices</a> to appear here. If only two users have complained so far, you may never see the process in that list.</p>
+<p>On one of the affected PCs press <strong>Ctrl + Shift + Esc</strong>. In Task Manager, select <strong>Startup apps</strong>. Check which apps are enabled and what Windows reports under <strong>Startup impact</strong>. Pick a candidate and compare its name and version with another PC of the same model where sign-in works. <a href="https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows">Startup impact in Task Manager</a> is a rating. You canât attribute those 63 seconds to a single app based on that rating.</p>
+<h2 id="5-read-the-timings-with-powershell">5. Read the timings with PowerShell</h2>
+<p>Extract the files and open <strong>PowerShell 7</strong> in that folder. You can run all three commands without signing in. The script reads <code>sample.json</code>.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>.</span><span>/</span><span>Read-Startup.ps1</span><span> -</span><span>Device LAB</span><span>-</span><span>A</span></span>
+<span class="line"><span>.</span><span>/</span><span>Read-Startup.ps1</span><span> -</span><span>Device LAB</span><span>-</span><span>B</span></span>
+<span class="line"><span>.</span><span>/</span><span>Read-Startup.ps1</span><span> -</span><span>Device LAB</span><span>-</span><span>C</span></span></code></pre>
+<table class="jr-table" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">PC</th>
+<th role="columnheader" scope="col">Expected result</th>
+<th role="columnheader" scope="col">What to check next</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="PC" role="cell">LAB-A</td>
+<td data-column="Expected result" role="cell">CoreBoot_s 19, CoreSignIn_s 14, Desktop_s 63</td>
+<td data-column="What to check next" role="cell">Look at what happens once the desktop is visible.</td>
+</tr>
+<tr role="row">
+<td data-column="PC" role="cell">LAB-B</td>
+<td data-column="Expected result" role="cell">CoreBoot_s 78, SignInPolicy_s blank</td>
+<td data-column="What to check next" role="cell">Start before the PIN. A blank field doesnât mean zero seconds.</td>
+</tr>
+<tr role="row">
+<td data-column="PC" role="cell">LAB-C</td>
+<td data-column="Expected result" role="cell">Error mentioning <code>insufficientData</code></td>
+<td data-column="What to check next" role="cell">The query found the PC. You donât have enough data to diagnose it yet.</td>
+</tr>
+</tbody>
+</table>
+<p>Iâve made up the three records. The command for LAB-C is supposed to fail. Try one more thing. Save a copy of <code>sample.json</code> as <code>copy.json</code> and rename LAB-B to LAB-A in that copy. Run <code>./Read-Startup.ps1 -Path ./copy.json -Device LAB-A</code>. It should stop with <strong>two</strong> matches. Otherwise, changing the sort order might get you a different PC.</p>
+<details><summary>Run the Graph query and see the full PowerShell script</summary><p>Microsoft Graph returns <a href="https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-userexperienceanalyticsdeviceperformance?view=graph-rest-1.0">these fields in milliseconds</a>. <code>63000 / 1000</code> gives you 63 seconds. I keep the columns separate. Adding them up wonât give you the startup score.</p><p>For a live query you need an Intune licence, <a href="https://learn.microsoft.com/en-us/powershell/microsoftgraph/installation?view=graph-powershell-1.0">Microsoft.Graph.Authentication</a> and approved read access with <a href="https://learn.microsoft.com/en-us/graph/api/intune-devices-userexperienceanalyticsdeviceperformance-list?view=graph-rest-1.0">DeviceManagementManagedDevices.Read.All</a>. Open a separate PowerShell session and replace LAB-A with your test PC. The script reads every page of the device list for your tenant in the public Microsoft cloud and filters locally, so it can take a while in a large tenant.</p><pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>Connect-MgGraph</span><span> -</span><span>Scopes DeviceManagementManagedDevices.Read.All </span><span>-</span><span>ContextScope </span><span>Process</span></span>
+<span class="line"><span>try</span><span> {</span></span>
+<span class="line"><span>    .</span><span>/</span><span>Read-Startup.ps1</span><span> -</span><span>Device </span><span>'LAB-A'</span><span> -</span><span>UseGraph</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>finally</span><span> {</span></span>
+<span class="line"><span>    Disconnect-MgGraph</span></span>
+<span class="line"><span>}</span></span></code></pre><p>Take a look at <code>Read-Startup.ps1</code>. I wait until the last page before checking how many matches I have. The next <a href="https://learn.microsoft.com/en-us/graph/paging">page of Graph results</a> might contain another PC with the same name.</p><pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>#</span><span>requires -Version</span><span> 7.0</span></span>
+<span class="line"><span>[</span><span>CmdletBinding</span><span>(</span><span>DefaultParameterSetName</span><span> =</span><span> 'File'</span><span>)]</span></span>
+<span class="line"><span>param</span><span>(</span></span>
+<span class="line"><span>    [</span><span>ValidateNotNullOrEmpty</span><span>()]</span></span>
+<span class="line"><span>    [</span><span>string</span><span>]$Device </span><span>=</span><span> 'LAB-A'</span><span>,</span></span>
+<span class="line"><span>    [</span><span>Parameter</span><span>(</span><span>ParameterSetName</span><span> =</span><span> 'File'</span><span>)]</span></span>
+<span class="line"><span>    [</span><span>string</span><span>]$Path </span><span>=</span><span> (</span><span>Join-Path</span><span> $PSScriptRoot</span><span> 'sample.json'</span><span>)</span><span>,</span></span>
+<span class="line"><span>    [</span><span>Parameter</span><span>(</span><span>ParameterSetName</span><span> =</span><span> 'Graph'</span><span>,</span><span> Mandatory</span><span>)]</span></span>
+<span class="line"><span>    [</span><span>switch</span><span>]$UseGraph</span></span>
+<span class="line"><span>)</span></span>
+<span class="line"></span>
+<span class="line"><span>$ErrorActionPreference</span><span> =</span><span> 'Stop'</span></span>
+<span class="line"><span>if</span><span> ([</span><span>string</span><span>]::IsNullOrWhiteSpace($Device)) { </span><span>throw</span><span> 'Enter a device name.'</span><span> }</span></span>
+<span class="line"></span>
+<span class="line"><span>function</span><span> Get-StartupMatches</span><span> {</span></span>
+<span class="line"><span>    if</span><span> (</span><span>-not</span><span> $UseGraph) {</span></span>
+<span class="line"><span>        $page </span><span>=</span><span> Get-Content</span><span> -</span><span>Raw </span><span>-</span><span>LiteralPath $Path </span><span>|</span><span> ConvertFrom-Json</span><span> -</span><span>AsHashtable</span></span>
+<span class="line"><span>        if</span><span> ($page.value </span><span>-isnot</span><span> [</span><span>System.Collections.IList</span><span>]) { </span><span>throw</span><span> 'Expected a JSON page with a value array.'</span><span> }</span></span>
+<span class="line"><span>        if</span><span> ($page[</span><span>'@odata.nextLink'</span><span>]) { </span><span>throw</span><span> 'The file contains only part of the list.'</span><span> }</span></span>
+<span class="line"><span>        $page.value </span><span>|</span><span> Where-Object</span><span> { </span><span>$_</span><span>.deviceName </span><span>-eq</span><span> $Device }</span></span>
+<span class="line"><span>        return</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"></span>
+<span class="line"><span>    $url </span><span>=</span><span> 'https://graph.microsoft.com/v1.0/deviceManagement/userExperienceAnalyticsDevicePerformance'</span></span>
+<span class="line"><span>    $seen </span><span>=</span><span> [</span><span>System.Collections.Generic.HashSet</span><span>[</span><span>string</span><span>]]::new()</span></span>
+<span class="line"><span>    while</span><span> ($url) {</span></span>
+<span class="line"><span>        $target </span><span>=</span><span> [</span><span>uri</span><span>]$url</span></span>
+<span class="line"><span>        if</span><span> ($target.Scheme </span><span>-ne</span><span> 'https'</span><span> -or</span><span> $target.Authority </span><span>-ne</span><span> 'graph.microsoft.com'</span><span> -or</span><span> $target.UserInfo) {</span></span>
+<span class="line"><span>            throw</span><span> 'Unexpected Graph URL.'</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>        if</span><span> (</span><span>-not</span><span> $seen.Add($url)) { </span><span>throw</span><span> 'Repeated Graph page.'</span><span> }</span></span>
+<span class="line"><span>        $raw </span><span>=</span><span> Invoke-MgGraphRequest</span><span> -</span><span>Method GET </span><span>-</span><span>Uri $url </span><span>-</span><span>OutputType Json</span></span>
+<span class="line"><span>        $page </span><span>=</span><span> $raw </span><span>|</span><span> ConvertFrom-Json</span><span> -</span><span>AsHashtable</span></span>
+<span class="line"><span>        if</span><span> ($page.value </span><span>-isnot</span><span> [</span><span>System.Collections.IList</span><span>]) { </span><span>throw</span><span> 'Missing Graph collection.'</span><span> }</span></span>
+<span class="line"><span>        $page.value </span><span>|</span><span> Where-Object</span><span> { </span><span>$_</span><span>.deviceName </span><span>-eq</span><span> $Device }</span></span>
+<span class="line"><span>        $url </span><span>=</span><span> $page[</span><span>'@odata.nextLink'</span><span>]</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"></span>
+<span class="line"><span>function</span><span> Convert-StartupMs</span><span>($Value) {</span></span>
+<span class="line"><span>    if</span><span> (</span><span>$null</span><span> -eq</span><span> $Value) { </span><span>return</span><span> $null</span><span> }</span></span>
+<span class="line"><span>    if</span><span> (($Value </span><span>-isnot</span><span> [</span><span>int</span><span>] </span><span>-and</span><span> $Value </span><span>-isnot</span><span> [</span><span>long</span><span>]) </span><span>-or</span><span> $Value </span><span>-lt</span><span> 0</span><span>) {</span></span>
+<span class="line"><span>        throw</span><span> 'Expected a non-negative number of milliseconds.'</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>    return</span><span> $Value </span><span>/</span><span> 1000.0</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"></span>
+<span class="line"><span>$found </span><span>=</span><span> @</span><span>(</span><span>Get-StartupMatches</span><span>)</span></span>
+<span class="line"><span>if</span><span> ($found.Count </span><span>-ne</span><span> 1</span><span>) {</span></span>
+<span class="line"><span>    throw</span><span> "Expected one row for </span><span>$Device</span><span>, found </span><span>$</span><span>(</span><span>$found.Count</span><span>)</span><span>. Check the device and scope."</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>$row </span><span>=</span><span> $found[</span><span>0</span><span>]</span></span>
+<span class="line"><span>if</span><span> ($row.healthStatus </span><span>-notin</span><span> 'meetingGoals'</span><span>,</span><span>'needsAttention'</span><span>) {</span></span>
+<span class="line"><span>    throw</span><span> "Check collection first. Device health status is '</span><span>$</span><span>(</span><span>$row.healthStatus</span><span>)</span><span>'."</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span>[</span><span>pscustomobject</span><span>]</span><span>@</span><span>{</span></span>
+<span class="line"><span>    Device           </span><span>=</span><span> $row.deviceName</span></span>
+<span class="line"><span>    CoreBoot_s       </span><span>=</span><span> Convert-StartupMs</span><span> $row.coreBootTimeInMs</span></span>
+<span class="line"><span>    CoreSignIn_s     </span><span>=</span><span> Convert-StartupMs</span><span> $row.coreLoginTimeInMs</span></span>
+<span class="line"><span>    SignInPolicy_s   </span><span>=</span><span> Convert-StartupMs</span><span> $row.groupPolicyLoginTimeInMs</span></span>
+<span class="line"><span>    Desktop_s        </span><span>=</span><span> Convert-StartupMs</span><span> $row.responsiveDesktopTimeInMs</span></span>
+<span class="line"><span>}</span></span></code></pre><p>Run <code>./Test-Startup.ps1</code> to try the same logic with local responses. This lets you check the second page without querying your tenant.</p></details>
+<p class="preserved-content"><span id="4-compare-the-next-ordinary-restart"></span></p>
+<p class="preserved-content"><span id="5-compare-a-fast-sign-in-with-three-ordinary-restarts"></span></p>
+<h2 id="6-did-the-change-save-29-seconds">6. Did the change save 29 seconds?</h2>
+<p>For this test Iâd make one approved change to LAB-A. Same user, same network, normal restart. Iâd leave the second PC, <strong>CONTROL</strong>, alone. Keep first sign-ins and sign-ins straight after a feature update separate. <a href="https://learn.microsoft.com/en-us/intune/endpoint-analytics/startup-performance">Microsoft also excludes them from the sign-in score.</a></p>
+<p>Open <code>starts.csv</code>. Before the change the three sign-ins on LAB-A took 81, 78 and 80 seconds. Sort them and you have 78, <strong>80</strong>, 81. The middle number is the median. After the change the numbers are 49, <strong>51</strong> and 54. Youâll find a 107-second sign-in labelled <code>first-signin</code>.</p>
+<p>With <strong>Python 3</strong> installed, run <code>py -3 pilot.py</code> on Windows or <code>python3 pilot.py</code> on macOS and Linux from the extracted folder.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>LAB-A before: boot=20s sign-in=80s n=3 excluded=0</span></span>
+<span class="line"><span>LAB-A after: boot=20s sign-in=51s n=3 excluded=1</span></span>
+<span class="line"><span>CONTROL before: boot=20s sign-in=79s n=3 excluded=0</span></span>
+<span class="line"><span>CONTROL after: boot=20s sign-in=50s n=3 excluded=0</span></span></code></pre>
+<details><summary>How pilot.py separates a first sign-in from an ordinary restart</summary><p>The CSV already contains seconds. Iâve set a minimum of three ordinary restarts per window for this example. The script stops if there are fewer.</p><pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> csv</span></span>
+<span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"><span>from</span><span> statistics </span><span>import</span><span> median</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span>def</span><span> measure</span><span>(rows, device, window):</span></span>
+<span class="line"><span>    batch </span><span>=</span><span> [r </span><span>for</span><span> r </span><span>in</span><span> rows </span><span>if</span><span> r[</span><span>"device"</span><span>] </span><span>==</span><span> device </span><span>and</span><span> r[</span><span>"window"</span><span>] </span><span>==</span><span> window]</span></span>
+<span class="line"><span>    normal </span><span>=</span><span> [r </span><span>for</span><span> r </span><span>in</span><span> batch </span><span>if</span><span> r[</span><span>"kind"</span><span>] </span><span>==</span><span> "normal"</span><span>]</span></span>
+<span class="line"><span>    if</span><span> len</span><span>(normal) </span><span>&lt;</span><span> 3</span><span>:</span></span>
+<span class="line"><span>        raise</span><span> ValueError</span><span>(</span><span>f</span><span>"</span><span>{</span><span>device</span><span>}</span><span> needs three ordinary starts in </span><span>{</span><span>window</span><span>}</span><span>"</span><span>)</span></span>
+<span class="line"><span>    boot </span><span>=</span><span> median(</span><span>int</span><span>(r[</span><span>"boot"</span><span>]) </span><span>for</span><span> r </span><span>in</span><span> normal)</span></span>
+<span class="line"><span>    signin </span><span>=</span><span> median(</span><span>int</span><span>(r[</span><span>"signin"</span><span>]) </span><span>for</span><span> r </span><span>in</span><span> normal)</span></span>
+<span class="line"><span>    if</span><span> any</span><span>(</span><span>int</span><span>(r[k]) </span><span>&lt;</span><span> 0</span><span> for</span><span> r </span><span>in</span><span> normal </span><span>for</span><span> k </span><span>in</span><span> (</span><span>"boot"</span><span>, </span><span>"signin"</span><span>)):</span></span>
+<span class="line"><span>        raise</span><span> ValueError</span><span>(</span><span>"Times cannot be negative"</span><span>)</span></span>
+<span class="line"><span>    return</span><span> boot, signin, </span><span>len</span><span>(normal), </span><span>len</span><span>(batch) </span><span>-</span><span> len</span><span>(normal)</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span>if</span><span> __name__</span><span> ==</span><span> "__main__"</span><span>:</span></span>
+<span class="line"><span>    with</span><span> Path(</span><span>__file__</span><span>).with_name(</span><span>"starts.csv"</span><span>).open(</span><span>newline</span><span>=</span><span>""</span><span>) </span><span>as</span><span> stream:</span></span>
+<span class="line"><span>        rows </span><span>=</span><span> list</span><span>(csv.DictReader(stream))</span></span>
+<span class="line"></span>
+<span class="line"><span>    for</span><span> device </span><span>in</span><span> (</span><span>"LAB-A"</span><span>, </span><span>"CONTROL"</span><span>):</span></span>
+<span class="line"><span>        for</span><span> window </span><span>in</span><span> (</span><span>"before"</span><span>, </span><span>"after"</span><span>):</span></span>
+<span class="line"><span>            boot, signin, n, skipped </span><span>=</span><span> measure(rows, device, window)</span></span>
+<span class="line"><span>            print</span><span>(</span><span>f</span><span>"</span><span>{</span><span>device</span><span>}</span><span> {</span><span>window</span><span>}</span><span>: boot=</span><span>{</span><span>boot</span><span>}</span><span>s sign-in=</span><span>{</span><span>signin</span><span>}</span><span>s "</span></span>
+<span class="line"><span>                  f</span><span>"n=</span><span>{</span><span>n</span><span>}</span><span> excluded=</span><span>{</span><span>skipped</span><span>}</span><span>"</span><span>)</span></span></code></pre><p>Delete one ordinary restart and run the script again. With the original CSV in place, <code>py -3 -m unittest test_pilot</code> also checks missing values and an outlier.</p></details>
+<p class="preserved-content"><span id="6-add-a-comparison-before-extending-the-pilot"></span></p>
+<h2 id="7-would-you-roll-it-out-now">7. Would you roll it out now?</h2>
+<p>Sign-in on LAB-A is 29 seconds faster. Looks good so far. Now go down two rows. On CONTROL the median went from 79 to 50 seconds. <strong>Thatâs 29 seconds as well.</strong> In this example I havenât touched that PC.</p>
+<p>Iâd go back and check what happened on both PCs on those days. Did an app update itself? Was the user at home one day and in the office the next? Pick one of those conditions, keep it the same and repeat the test.</p>
+<p class="preserved-content"><span id="more-from-me"></span></p>
+<p>If you want to check whether the new app actually made it to both PCs, hereâs <a href="/intune-win32-app-pending-ime-logs/">where I look in the IME logs</a>. Youâll find the other checks in my <a href="/intune-troubleshooting-guide/">Intune troubleshooting guide</a>.</p>
+<p>For me the most useful line of output is the last one. Without it Iâd have given my change on LAB-A credit for the full 29 seconds.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

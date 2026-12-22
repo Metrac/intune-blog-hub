@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collect Diagnostics… Now What? Meet Intune Troubleshooter</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">MSEndpointMgr</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>Collect Diagnostics… Now What? Meet Intune Troubleshooter</h1>
+  <div class="orig">Saved for offline reading · <a href="https://msendpointmgr.com/2026/12/22/collect-diagnostics-now-what-meet-intune-troubleshooter/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p class="wp-block-paragraph" data-block-type="core">All of us at some point need to troubleshoot devices being managed through Intune, either as part of diagnosing Autopilot provisioning issues, or to determine why that application simply keeps failing to install. Further to this we also need to understand if the settings we are pushing from Intune are being applied in full, and if not, why. </p>
+<p class="wp-block-paragraph" data-block-type="core">It is true that Intune provides more information on these issues than we have had at any point with solutions that manage devices and applications, but most of it is high level, and if you have ever used Configuration Manager in the past, you will know the virtue of having verbose logging. </p>
+<h3 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#something-went-wrong" id="something-went-wrong"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Something Went Wrong</h3>
+<p class="wp-block-paragraph" data-block-type="core">It happens. Sometimes the cloud is to blame, sometimes its your poor choice in life to use the CSP based Microsoft 365 App install, other times its that person who always checks their PowerShell scripts before “yeeting to production”. The one reality of life is you will at some point encounter a screen like the below;</p>
+<figure class="wp-block-image size-full" data-block-type="core"><img alt="" class="wp-image-27292" decoding="async" src="assets/7c1370d2f704a3f3/img_0.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core">Of course every good IT technician on the planet will obtain the logs, but what would the end user do, well they would just continue (if the option presented itself) and potentially contact you then when they are missing an app here or an app there. </p>
+<p class="wp-block-paragraph" data-block-type="core">At that point you need to collect the logs of course, and read them line by line, file by file. But how can we do that? Do we need the device in front of us, or can we pull the logs remotely?</p>
+<h3 class="wp-block-heading" id="0-intune-diagnostics"><a aria-hidden="true" class="aal_anchor" href="#remotely-intune-collect-diagnostics" id="remotely-intune-collect-diagnostics"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Remotely – Intune Collect Diagnostics</h3>
+<p class="wp-block-paragraph" data-block-type="core">Within the Microsoft Intune Admin Center, we are blessed with the fact we can pull logs from remote Windows devices, and although this can take a while, this is huge progress. </p>
+<p class="wp-block-paragraph" data-block-type="core">For those of you new to Intune, you might not have realised this was even a thing, so a quick recap on how you collect diagnostic logs from your Windows devices;</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Sign into the Microsoft Intune Admin Center – <a href="https://intune.microsoft.com" rel="noopener" target="_blank">https://intune.microsoft.com</a></li>
+<li data-block-type="core">Go to Devices, Windows, and search for the device you wish to pull the logs from</li>
+<li data-block-type="core">Now you will see the option to Collect Diagnostics;<br/></li>
+</ul>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27287" decoding="async" src="assets/7c1370d2f704a3f3/img_1.png"/></figure>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Clicking on this button will trigger the collection action on the device, which can take up to a couple of hours </li>
+<li data-block-type="core">You can monitor the progress or download the Diagnostics ZIP package then by going to the “Troubleshooting + Support” blade</li>
+<li data-block-type="core">Specify the name of the primary user of the device</li>
+<li data-block-type="core">Click on the Diagnostics tab and you will see something similar to the below:</li>
+</ul>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27284" decoding="async" src="assets/7c1370d2f704a3f3/img_2.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core">Note: Don’t forget to enable the required network endpoints though, as this often gets overlooked – <a href="https://learn.microsoft.com/en-us/intune/device-management/actions/collect-diagnostics?tabs=reg&amp;pivots=windows" rel="noopener" target="_blank">Device Action: Collect Diagnostics – Microsoft Intune | Microsoft Learn</a></p>
+<p class="wp-block-paragraph" data-block-type="core">This however is where things can become a little overwhelming, as although we previously talked about the benefit of verbose logging, but the average diagnostics ZIP contains around 198 files, with a mixture of the following file types to parse;</p>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27291" decoding="async" src="assets/7c1370d2f704a3f3/img_3.png"/></figure>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><em>LOG</em></li>
+<li data-block-type="core"><em>EVTX</em></li>
+<li data-block-type="core"><em>ETL</em></li>
+<li data-block-type="core"><em>REG</em></li>
+<li data-block-type="core"><em>TXT</em></li>
+<li data-block-type="core"><em>XML</em></li>
+<li data-block-type="core"><em>HTML</em></li>
+<li data-block-type="core"><em>JSON</em></li>
+<li data-block-type="core"><em>CAB</em></li>
+<li data-block-type="core"><em>CSV</em></li>
+<li data-block-type="core"><em>Plus other files intended for Microsoft support..</em></li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core">Of course we can today through some of these logs (or all if you don’t care about potential PII) into our favourite AI model and ask for its findings, but of course this requires access to such a platform, and then there is also associated cost in doing so. The other thing is what if you wanted to run the collection locally on the device?</p>
+<h3 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#locally-the-mdm-diagnostics-tool" id="locally-the-mdm-diagnostics-tool"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Locally – The MDM Diagnostics Tool</h3>
+<p class="wp-block-paragraph" data-block-type="core">For local log collection we can run the MDMDiagnosticsTool.exe on the device to get some of the same information collected by the Intune College Diagnostics function (<a href="https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs" rel="noopener" target="_blank">Collect MDM logs | Microsoft Learn</a>), but the key point there is the word “some”. The logs collected by that tool are only one element of the logs collected by the Collect Diagnostics feature, and this is where you realise that a happy middle ground, or better still, a more visual way of deciphering the logs would be a great addition.</p>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27290" decoding="async" src="assets/7c1370d2f704a3f3/img_4.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core"> The trouble is that some of the log file contents are shall we say, difficult to decipher…</p>
+<h2 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#introducing-intunetroubleshooter" id="introducing-intunetroubleshooter"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Introducing IntuneTroubleshooter</h2>
+<p class="wp-block-paragraph" data-block-type="core">Like many of us, having a tool to help visualise an issue provides a clearer understanding of the issue. The issue could be complex in nature, with URL’s being blocked that we asked our network team to unlock, or something as simple as an application failing to install, but being able to visualise the problem helps you not only to understand the why, but also to share with others with a “look, see” moment.</p>
+<p class="wp-block-paragraph" data-block-type="core">As I am currently preparing a session for Workplace Ninja US in January, this shortcoming dawned on me, and I thought wouldn’t it be nice if there were a free community solution to help admins do just this, visualise the issues at hand, with the same data used by the Intune Collect Diagnostics function, and also allowing them to have that full payload through a local command line instruction?</p>
+<p class="wp-block-paragraph" data-block-type="core"><strong>So let me introduce IntuneTroubleshooter in its V1.0.0 instance. </strong></p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">The solution provides you with analysis of your log files learned from sample diagnostics data, Microsoft documentation, and real-world experience to provide you with a dynamic HTML report which outlines findings in key areas, such including;</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">This single HTML output file is both mobile and desktop friendly, and helps you to identify issues during the flow of Autopilot as well as post provisioning.</p>
+<p class="wp-block-paragraph" data-block-type="core">Below is a list of all of the details currently evaluated by the module;</p>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Apps, scripts and the Intune agent</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Intune Management Extension registry state: Win32 apps, scripts, remediations</li>
+<li data-block-type="core">Intune Management Extension logs:
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><code>IntuneManagementExtension.log</code>: check-ins and policy requests</li>
+<li data-block-type="core"><code>AppWorkload.log</code>: download, install, exit codes, detection</li>
+<li data-block-type="core"><code>AppActionProcessor.log</code>: detection and applicability decisions</li>
+<li data-block-type="core"><code>AgentExecutor.log</code>: script runs and exit codes</li>
+<li data-block-type="core"><code>HealthScripts.log</code>: remediations and custom compliance</li>
+<li data-block-type="core"><code>ClientHealth.log</code>: agent health</li>
+<li data-block-type="core"><code>ClientCertCheck.log</code>: MDM client certificate</li>
+<li data-block-type="core"><code>NotificationInfraLogs.log</code>: push notification channel</li>
+</ul>
+</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Policy, enrolment and Autopilot</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">MDM enrolments and Enrollment Status Page settings</li>
+<li data-block-type="core">MDM diagnostics tool and the cab it writes:
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><code>MDMDiagReport.xml</code>: applied policies and what set them</li>
+<li data-block-type="core">Registry dump: setup tracking, Autopilot profile, app state, policy manager</li>
+<li data-block-type="core">Autopilot profile*</li>
+<li data-block-type="core">Autopilot hardware hash* (shown, not analysed)</li>
+<li data-block-type="core">Diagnostics framework data and log metadata: time zone, model, Windows build</li>
+<li data-block-type="core">TPM state and <code>certutil</code> TPM information*</li>
+<li data-block-type="core">MDM event logs: Admin, Sync, Enrollment, Autopilot</li>
+<li data-block-type="core">ModernDeployment Autopilot event log</li>
+<li data-block-type="core">Shell-Core event log: setup phases</li>
+</ul>
+</li>
+<li data-block-type="core">Shell-Core event log, collected separately as well</li>
+<li data-block-type="core">Autopilot device preparation agent event log, when present</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Identity</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><code>dsregcmd /status</code>: join and registration</li>
+<li data-block-type="core">Last signed-in user</li>
+<li data-block-type="core">Microsoft Entra ID (AAD) event log</li>
+<li data-block-type="core">User Device Registration event log</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Windows Update and Delivery Optimization</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">System event log</li>
+<li data-block-type="core">Windows Update client event log, when present</li>
+<li data-block-type="core">Delivery Optimization configuration, downloads by source, cache and errors†</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Device and network</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">System information report (msinfo32)*</li>
+<li data-block-type="core">Device details and every Windows service, from WMI†</li>
+<li data-block-type="core"><code>ipconfig /all</code>: adapters, addresses, gateways, DNS</li>
+<li data-block-type="core">Record of how the collection went†</li>
+<li data-block-type="core">Endpoint test†, 114 endpoints:
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Intune: 49</li>
+<li data-block-type="core">Autopilot: 38</li>
+<li data-block-type="core">Entra ID: 6</li>
+<li data-block-type="core">Delivery Optimization: 5</li>
+<li data-block-type="core">Microsoft Store: 5</li>
+<li data-block-type="core">Windows Update: 4</li>
+<li data-block-type="core">PowerShell Gallery: 3</li>
+<li data-block-type="core">Push notifications: 3</li>
+<li data-block-type="core">Time: 1</li>
+</ul>
+</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core">* Needs a switch when you collect with the module: <code>-IncludeAutopilot</code>, <code>-IncludeTpm</code> or <code>-IncludeMsInfo</code>. † Added by the module; not on Intune’s list.</p>
+<p class="wp-block-paragraph" data-block-type="core">In addition to this, to be on par with the Collect Diagnostics function in Intune, the following details are also collected for your review (and will be evaluated in upcoming releases);</p>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Registry (22)</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Application compatibility</li>
+<li data-block-type="core">Winlogon</li>
+<li data-block-type="core">Internet and proxy settings</li>
+<li data-block-type="core">Cloud-managed updates</li>
+<li data-block-type="core">Declared configuration</li>
+<li data-block-type="core">Device inventory agent</li>
+<li data-block-type="core">Endpoint Privilege Management agent</li>
+<li data-block-type="core">Device health monitoring policy</li>
+<li data-block-type="core">Third-party root certificates</li>
+<li data-block-type="core">Out-of-box experience host</li>
+<li data-block-type="core">Out-of-box experience settings</li>
+<li data-block-type="core">App access to device features</li>
+<li data-block-type="core">NDUP</li>
+<li data-block-type="core">Windows setup settings</li>
+<li data-block-type="core">Installed apps, 64-bit</li>
+<li data-block-type="core">Installed apps, 32-bit</li>
+<li data-block-type="core">Update orchestrator</li>
+<li data-block-type="core">TLS policy</li>
+<li data-block-type="core">SCHANNEL</li>
+<li data-block-type="core">MDM firewall rules</li>
+<li data-block-type="core"><code>SYSTEM\Setup</code></li>
+<li data-block-type="core">SetupDiag results</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Command output (15)</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Defender support files‡</li>
+<li data-block-type="core">Intermediate certificates</li>
+<li data-block-type="core">User certificates</li>
+<li data-block-type="core">Installed Windows packages (<code>-IncludeDism</code>)</li>
+<li data-block-type="core">Provisioned Store apps (<code>-IncludeDism</code>)</li>
+<li data-block-type="core">Firewall profiles</li>
+<li data-block-type="core">Firewall global settings</li>
+<li data-block-type="core">Wired profiles</li>
+<li data-block-type="core">Wireless profiles</li>
+<li data-block-type="core">Wireless report‡</li>
+<li data-block-type="core">WinHTTP proxy</li>
+<li data-block-type="core">Ping of the device itself (<code>-IncludePing</code>)</li>
+<li data-block-type="core">Installed drivers</li>
+<li data-block-type="core">Battery report</li>
+<li data-block-type="core">Energy report (<code>-IncludeEnergyReport</code>)</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Event logs (16)</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Application</li>
+<li data-block-type="core">AppLocker (4 logs)</li>
+<li data-block-type="core">Store and MSIX app deployment (3 logs)</li>
+<li data-block-type="core">BitLocker</li>
+<li data-block-type="core">Windows Hello for Business</li>
+<li data-block-type="core">Defender for Endpoint (2 logs)</li>
+<li data-block-type="core">Windows Firewall</li>
+<li data-block-type="core">WinRM</li>
+<li data-block-type="core">WMI activity</li>
+<li data-block-type="core">Setup</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core"><strong>Files and folders (24)</strong></p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core">MDM and Autopilot traces</li>
+<li data-block-type="core">Defender support cab‡</li>
+<li data-block-type="core">Wireless report file‡</li>
+<li data-block-type="core">Update orchestrator traces</li>
+<li data-block-type="core">Device inventory agent logs</li>
+<li data-block-type="core">Endpoint Privilege Management logs</li>
+<li data-block-type="core">Update Health Tools logs</li>
+<li data-block-type="core">Cloud PC logs</li>
+<li data-block-type="core">Battery report file</li>
+<li data-block-type="core">Energy report file (<code>-IncludeEnergyReport</code>)</li>
+<li data-block-type="core">WinGet logs</li>
+<li data-block-type="core">Configuration Manager client logs</li>
+<li data-block-type="core">Configuration Manager setup logs</li>
+<li data-block-type="core">Component servicing log (CBS)</li>
+<li data-block-type="core">Measured boot logs</li>
+<li data-block-type="core">SetupDiag results file</li>
+<li data-block-type="core">Windows Update traces</li>
+<li data-block-type="core">Windows setup logs (2 files)</li>
+<li data-block-type="core">Endpoint analytics traces</li>
+<li data-block-type="core">Windows Update history (<code>ReportingEvents.log</code>)</li>
+<li data-block-type="core">MDM client logs</li>
+<li data-block-type="core">Windows temp folder logs</li>
+<li data-block-type="core">Microsoft 365 Apps install logs</li>
+</ul>
+<p class="wp-block-paragraph" data-block-type="core">‡ Only in packages from Intune. The module’s own command doesn’t collect these.</p>
+<p class="wp-block-paragraph" data-block-type="core">Six files inside the evaluated folders are also kept unread:</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><code>DeviceHealthMonitoring.log</code></li>
+<li data-block-type="core"><code>Sensor.log</code></li>
+<li data-block-type="core"><code>SignatureValidation.log</code></li>
+<li data-block-type="core"><code>Win32AppInventory.log</code></li>
+<li data-block-type="core">The MDM Operational event log</li>
+<li data-block-type="core">The device preparation progress log</li>
+</ul>
+<h2 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#an-example" id="an-example"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>An Example</h2>
+<p class="wp-block-paragraph" data-block-type="core">Going back to something I mentioned earlier, but many seasoned Intune admins will recognise that the Microsoft 365 CSP backed install can be something that causes a lot of failures during Autopilot provisioning, due to the timing of the application install and clashes with Win32 apps.</p>
+<p class="wp-block-paragraph" data-block-type="core">Below is an example of such, where the technician is only aware of the fact that devices appear to be failing in Autopilot, but continuing to the desktop, they get all of the apps they targeted installed on the device, i.e. a “nothing issue”, but how can I determine what went wrong?</p>
+<p class="wp-block-paragraph" data-block-type="core">Launching a PowerShell prompt, we start by installing the module;</p>
+<p class="wp-block-paragraph" data-block-type="core">Install-Module IntuneTroubleshooter</p>
+<p class="wp-block-paragraph" data-block-type="core">Now we can run the module, and in this case I am going to collect optional information about Autopilot, the TPM, and network endpoints by specifying the switches as follows;</p>
+<p class="wp-block-paragraph" data-block-type="core">New-IntuneDiagnosticPackage -IncludeTPM -IncludeAutopilot -IncludePing -Zip</p>
+<p class="wp-block-paragraph" data-block-type="core">I’m now presented with a dialog to continue, collecting the Autopilot information, including the device hash, and I am given estimates on the predicted run times for both PowerShell 5.1 and 7.x;</p>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27304" decoding="async" src="assets/7c1370d2f704a3f3/img_5.png"/></figure>
+<p class="wp-block-paragraph" data-block-type="core">Now the script starts its collection and analysis process;</p>
+<p class="wp-block-paragraph" data-block-type="core">Once the script has completed, I am presented with the HTML report;</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">Clicking on the “Apps and Installs” failed link, I am brought to the “Apps &amp; Scripts” page, where not only do I get a visual map of where the failure occurred, but it has also detected the type of Autopilot deployment I am running (APDP in this example), and I can see that it failed at the LOB/Microsoft 365 app phase;</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">With this laid out in front of you, it provides you with the evidence to remind your Intune admin that indeed your recommendation to move to a Win32 application wrapped deployment of the Microsoft 365 apps is something they should consider. </p>
+<p class="wp-block-paragraph" data-block-type="core">But what about if the issue was network related? Perhaps some of the URL’s were being blocked by your friendly network team? </p>
+<p class="wp-block-paragraph" data-block-type="core">On the network page we can also see this detail;</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core"></p>
+<h2 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#get-it-now-powershell-gallery" id="get-it-now-powershell-gallery"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Get it now – PowerShell Gallery</h2>
+<p class="wp-block-paragraph" data-block-type="core">The IntuneTroubleshooter module is live on the PowerShell Gallery now – <a href="https://www.powershellgallery.com/packages/IntuneTroubleshooter/1.0.0" rel="noopener" target="_blank">PowerShell Gallery | IntuneTroubleshooter 1.0.0</a>. Note that this is the first release and I will be continuing to evolve the solution post holiday season, as I have some additional ideas that I think might be useful. In the mean time, if you could give it a try out, and please report any issues or wants / asks through the GitHub Repo – <a href="https://github.com/maurice-daly/IntuneTroubleshooter" rel="noopener" target="_blank">maurice-daly/IntuneTroubleshooter: Diagnostics solution for Microsoft Intune</a>.</p>
+<h2 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#companion-website-now-live" id="companion-website-now-live"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Companion Website – Now Live</h2>
+<p class="wp-block-paragraph" data-block-type="core">To provide a full walk through of the solution, including a full demo of the HTML based report, a companion website has been created. Go to<a href="https://www.intunetroubleshooter.com" rel="noreferrer noopener" target="_blank"> https://www.intunetroubleshooter.com</a> for more information!</p>
+<figure class="wp-block-image size-large" data-block-type="core"><img alt="" class="wp-image-27313" decoding="async" src="assets/7c1370d2f704a3f3/img_6.png"/></figure>
+<h2 class="wp-block-heading"><a aria-hidden="true" class="aal_anchor" href="#conclusion" id="conclusion"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Conclusion</h2>
+<p class="wp-block-paragraph" data-block-type="core">Troubleshooting is hard, and I hope that this helps Intune administrators see the issues through the weeds. This is my last post of 2026, and I would like to wish each and every one of you, a very merry Christmas or holiday season, and all the best for 2027!</p>
+<p class="post-views content-post post-27283 entry-meta pvc-container pvc-views load-static" data-pvc-id="27283" data-pvc-metric="views" data-pvc-period="total" data-pvc-server-formatted="true" data-pvc-type="post"><span aria-hidden="true" class="pvc-icon"></span> <span class="post-views-label pvc-label">Views:</span> <span class="post-views-count pvc-count">21</span></p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

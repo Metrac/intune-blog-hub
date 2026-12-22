@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why can I see the screen in Intune Remote Help but can’t control it?</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>Why can I see the screen in Intune Remote Help but can’t control it?</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/intune-remote-help-view-only-full-control/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">Intune Remote Help stuck in view only? Check the Windows apps, the helperâs role and the access the user approved. Test full control and UAC separately.</p><p>âCan you click OK for me?â Your colleague waits and you click. Nothing happens on his PC. You can see the mouse and the window. If you ask him to move the window, you can even see it move.</p>
+<p>Before you reinstall Remote Help, ask him <strong>what he used to open the session</strong>. Even if both of you are on Windows this would be my first question.</p>
+<p>For this post Iâm assuming that your colleague is sitting in front of his Windows PC and youâve started an attended session together. If you havenât set up Remote Help yet, have a look at <a href="/intune-suite-part-1-easy-start-with-remote-help/">the installation and your first connection</a>.</p>
+<div aria-labelledby="support-question" class="support" data-astro-cid-hwjbunju="" id="remote-help-check" role="group"><p><small data-astro-cid-hwjbunju="">Intune Remote Help</small></p><p data-astro-cid-hwjbunju="" id="support-question">Where do you get stuck?</p><details data-astro-cid-hwjbunju="" name="help-symptom"><summary data-astro-cid-hwjbunju="">I can only watch.</summary><p data-astro-cid-hwjbunju="">Did your colleague open the session in a browser? On Windows, sharing from the browser is view only. Check both apps before changing a role.</p></details><details data-astro-cid-hwjbunju="" name="help-symptom"><summary data-astro-cid-hwjbunju="">I can type until I see a UAC prompt.</summary><p data-astro-cid-hwjbunju="">You already have control. Check the separate Elevation permission and the Windows policy for credential prompts.</p></details><details data-astro-cid-hwjbunju="" name="help-symptom"><summary data-astro-cid-hwjbunju="">I can help one colleague, but not the other.</summary><p data-astro-cid-hwjbunju="">Use the same helper account. Compare the licence, enrolment and role assignment scope for both colleagues.</p></details></div>
+<h2 id="1-did-your-colleague-open-the-browser-or-the-windows-app">1. Did your colleague open the browser or the Windows app?</h2>
+<p>For my little test Iâd ask my colleague to open Notepad and type <code>42</code>. Read the number back to him. Now agree to try typing <code>43</code> on the next line from the help desk side. You already have a good indication of where to look. Iâd save the installer that asks for admin credentials for later.</p>
+<table class="jr-table" data-columns="3" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">On the PC needing help</th>
+<th role="columnheader" scope="col">At the help desk</th>
+<th role="columnheader" scope="col">What you can test with this combination</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="On the PC needing help" role="cell">Windows web app</td>
+<td data-column="At the help desk" role="cell">Web app on Windows</td>
+<td data-column="What you can test with this combination" role="cell">View the screen</td>
+</tr>
+<tr role="row">
+<td data-column="On the PC needing help" role="cell">Installed Windows app</td>
+<td data-column="At the help desk" role="cell">Installed Windows app</td>
+<td data-column="What you can test with this combination" role="cell">View the screen, take control with consent and, with the appropriate permission, respond to a UAC prompt</td>
+</tr>
+</tbody>
+</table>
+<p>The combination matters. If your colleague shares his Windows screen from the browser, you can watch. If you need control, end the sharing session and use the installed Windows app on both sides for attended support. You can find the other combinations in <a href="https://learn.microsoft.com/en-us/intune/remote-help/plan?tabs=windows">Microsoftâs platform overview</a>.</p>
+<h2 id="2-what-did-you-select-when-you-connected">2. What did you select when you connected?</h2>
+<p>In the Windows app you can request screen sharing or full control. If you started with <strong>View screen</strong>, a helper with the appropriate role can request control during the session. Your colleague still has to accept the request on the other end.</p>
+<p>Try it once. Ask your colleague to decline the first request for control. Can you enter <code>43</code> now? You shouldnât be able to. Ask for control again and have your colleague approve the request for your test. Keep the same account and role for both attempts.</p>
+<p>Iâve put together <a download="Intune-Remote-Help-en.zip" href="">a CSV with four test cases and space for your results</a>. If the help desk is only supposed to see the screen, successfully reading back the first number is the result you want.</p>
+<h2 id="3-where-do-i-find-the-helpers-role-in-intune">3. Where do I find the helperâs role in Intune?</h2>
+<p>In the <a href="https://intune.microsoft.com/">Intune admin center</a> go to <em>Tenant administration</em>, <em>Roles</em> and <em>All roles</em>. Open the role assigned to your help desk. To show you the settings I opened <strong>Help Desk Operator</strong> in my test tenant.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The breadcrumb leads from Tenant admin through Intune roles to the Help Desk Operator properties." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The breadcrumb leads from Tenant admin through Intune roles to the Help Desk Operator properties." decoding="async" fetchpriority="auto" src="assets/25622a470401b8b6/img_0.webp"/></button><dialog aria-label="The breadcrumb leads from Tenant admin through Intune roles to the Help Desk Operator properties." data-astro-cid-6xrz5jv3=""><img alt="The breadcrumb leads from Tenant admin through Intune roles to the Help Desk Operator properties." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/25622a470401b8b6/img_1.png"/></dialog></figure>
+<p>Click on <em>Properties</em> and scroll down to <strong>Remote Help app</strong>. Here you can see the individual permissions in my environment.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: View screen, Elevation and Take full control are separate entries. Just below them you can see Read for Remote assistance connectors." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="View screen, Elevation and Take full control are separate entries. Just below them you can see Read for Remote assistance connectors." decoding="async" fetchpriority="auto" src="assets/25622a470401b8b6/img_2.webp"/></button><dialog aria-label="View screen, Elevation and Take full control are separate entries. Just below them you can see Read for Remote assistance connectors." data-astro-cid-6xrz5jv3=""><img alt="View screen, Elevation and Take full control are separate entries. Just below them you can see Read for Remote assistance connectors." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/25622a470401b8b6/img_3.png"/></dialog></figure>
+<table class="jr-table" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Permission</th>
+<th role="columnheader" scope="col">What do I need it for?</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="Permission" role="cell">View screen</td>
+<td data-column="What do I need it for?" role="cell">I want to read the message in Notepad.</td>
+</tr>
+<tr role="row">
+<td data-column="Permission" role="cell">Take full control</td>
+<td data-column="What do I need it for?" role="cell">My colleague approves control and I type the second number myself.</td>
+</tr>
+<tr role="row">
+<td data-column="Permission" role="cell">Elevation</td>
+<td data-column="What do I need it for?" role="cell">I need to interact with a Windows User Account Control prompt.</td>
+</tr>
+</tbody>
+</table>
+<p>You donât have to give every helper all three permissions. <strong>Elevation</strong> already goes quite a long way. It also lets a helper view and control the device once the user grants access. The unattended Android access in the screenshot has nothing to do with our Windows test.</p>
+<p>If you use a custom role, have a look at two other sections. You need <strong>Read</strong> under <strong>Remote assistance connectors</strong>. Further down under <strong>Remote tasks</strong> youâll find <strong>Offer remote assistance</strong>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Offer remote assistance appears between Rotate BitLockerKeys and Retire in the list of remote tasks." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Offer remote assistance appears between Rotate BitLockerKeys and Retire in the list of remote tasks." decoding="async" fetchpriority="auto" src="assets/25622a470401b8b6/img_4.webp"/></button><dialog aria-label="Offer remote assistance appears between Rotate BitLockerKeys and Retire in the list of remote tasks." data-astro-cid-6xrz5jv3=""><img alt="Offer remote assistance appears between Rotate BitLockerKeys and Retire in the list of remote tasks." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/25622a470401b8b6/img_5.png"/></dialog></figure>
+<p>Have a look at the entry just below <code>Offer remote assistance</code>. It says <code>Retire</code>. Thatâs a good reason to go through the full list before assigning a built-in role for a single task. For a team that only needs to view the screen I would use <a href="https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/create-custom-role">a custom Intune role</a> with the two permissions above and View screen.</p>
+<h2 id="4-it-works-for-one-colleague-but-not-for-the-other">4. It works for one colleague but not for the other</h2>
+<p>Under Properties Iâve only checked what the role can do. To find out who can use it and where, open <em>Assignments</em>. Select the assignment and compare these two groups.</p>
+<ul>
+<li><strong>Admin Groups</strong> contains the helpers from first level support in my example. This is where your helper account needs to receive the permissions.</li>
+<li><strong>Scope (Groups)</strong> limits the users or devices these helpers can support. This is where you check the colleague who needs help and the PC theyâre using.</li>
+</ul>
+<p>Compare it with a working connection using the same helper account. If you can already see the screen in both cases, start with the apps and the access the user approved. If you canât connect to the second colleague at all, check both licences, the accounts and the <a href="https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role">role assignment</a>.</p>
+<p>Is the second PC even enrolled in Intune? Go to Tenant administration, <em>Remote Help</em> and <em>Settings</em>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: In my test tenant Remote Help is Enabled and Remote Help to unenrolled devices is Allowed." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="In my test tenant Remote Help is Enabled and Remote Help to unenrolled devices is Allowed." decoding="async" fetchpriority="auto" src="assets/25622a470401b8b6/img_6.webp"/></button><dialog aria-label="In my test tenant Remote Help is Enabled and Remote Help to unenrolled devices is Allowed." data-astro-cid-6xrz5jv3=""><img alt="In my test tenant Remote Help is Enabled and Remote Help to unenrolled devices is Allowed." data-astro-cid-6xrz5jv3="" decoding="async" src="assets/25622a470401b8b6/img_7.png"/></dialog></figure>
+<p>In my case the tenant would allow support for an unenrolled device. The <em>All devices</em> group still doesnât include that device. If you intentionally support this scenario, check the relevant user group in the role assignment scope. Iâd leave the tenant setting alone for a test with a managed Windows PC.</p>
+<h2 id="5-you-can-type-in-notepad-but-you-get-stuck-at-the-uac-prompt">5. You can type in Notepad but you get stuck at the UAC prompt</h2>
+<p>Youâve already proved that control works. Now weâre talking about Windows User Account Control. Check Elevation and your approved process for administrative access. The Remote Help permission doesnât give your regular account local admin rights.</p>
+<p>Thereâs another setting worth checking. The Windows policy <code>EnableSecureCredentialPrompting</code> can block elevation in Remote Help when enabled. Microsoft describes it in the <a href="https://learn.microsoft.com/en-us/intune/remote-help/start-session?tabs=windows%2Cwindowsintune">Windows session walkthrough</a>. Ask the team responsible for that policy to review it. You donât need to change it for our Notepad test.</p>
+<p>Save your work before you finish. In a session with elevation the person sharing can get a sign-out warning if they end the session themselves. Microsoft documents that the sharer stays signed in when the helper ends the session.</p>
+<h2 id="6-what-was-recorded-for-the-session">6. What was recorded for the session?</h2>
+<p>Go back to Remote Help and open the <em>Remote Help sessions</em> tab. You can see it next to Settings in my screenshot. Compare the start time, the two participants and the type of control recorded. <a href="https://learn.microsoft.com/en-us/intune/remote-help/troubleshoot">Reporting is limited</a> for unenrolled devices.</p>
+<p>For this post I checked the settings and the role in my test tenant. The four cases in the download are a test plan. I didnât start a session on someone elseâs machine or extend anyoneâs permissions.</p>
+<h2 id="more-from-me">More from me</h2>
+<p>If I get a ticket saying âRemote Help doesnât workâ, thereâs one sentence Iâd love to see underneath it. âI can see the 42, I can type the 43 and Iâm stuck at the installer.â That would save me the first four steps.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
