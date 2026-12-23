@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does “Try again” do in Windows Autopilot?</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 23, 2026</span>
+  </div>
+  <h1>What does “Try again” do in Windows Autopilot?</h1>
+  <div class="orig">Saved for offline reading · <a href="https://patchmypc.com/blog/what-does-try-again-do-in-windows-autopilot/?utm_term=rss" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="post-content">
+<p class="wp-block-paragraph">When you click <strong>Try again</strong> after <strong>Apps</strong> fails on the Windows Autopilot Enrollment Status Page (ESP), does Intune actually try to install the app again?</p>
+<figure class="wp-block-image size-full is-resized"><a data-caption="Device setup stopped at Apps. The error shown here is 0x80070002." data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-fef5926a.jpg"><picture class="wp-image-205583" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-fef5926a.jpg.webp 805w, https://patchmypc.com/app/uploads/2026/12/image-fef5926a-300x225.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-fef5926a-768x576.png.webp 768w" sizes="(max-width: 805px) 100vw, 805px" type="image/webp"/>
+<img alt="Device setup stopped at Apps. The error shown here is 0x80070002." data-lazy-sizes="(max-width: 805px) 100vw, 805px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-fef5926a.jpg 805w, https://patchmypc.com/app/uploads/2026/12/image-fef5926a-300x225.png 300w, https://patchmypc.com/app/uploads/2026/12/image-fef5926a-768x576.png 768w" decoding="async" src="assets/97e4ad42a001a0c5/img_0.jpg"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Back in 2022, I wrote <a href="https://call4cloud.nl/retry-failed-win32app-installation/">Retry Win32 App Lola Retry</a>. If that blue button could force a reinstall, I could have saved myself a lot of typing.</p>
+<h2 class="wp-block-heading" id="h-what-does-try-again-do">What does Try again do?<span class="clth-copy-icon" data-heading-id="h-what-does-try-again-do"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph"><strong>Try again</strong> restarts the ESP timer and asks Windows to check the unfinished steps again. Windows keeps the completed steps and can start another sync with Intune.</p>
+<p class="wp-block-paragraph">The <strong>Intune Management Extension (IME)</strong> still decides whether to run the Win32 installer again. Clicking the button doesn’t force a new download or another install.</p>
+<figure class="wp-block-image size-large is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-15709575-1024x436.png"><picture class="wp-image-205587" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-15709575-1024x436.png.webp 1024w, https://patchmypc.com/app/uploads/2026/12/image-15709575-300x128.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-15709575-766x326.png.webp 766w, https://patchmypc.com/app/uploads/2026/12/image-15709575.png.webp 1175w" sizes="(max-width: 1024px) 100vw, 1024px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 1024px) 100vw, 1024px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-15709575-1024x436.png 1024w, https://patchmypc.com/app/uploads/2026/12/image-15709575-300x128.png 300w, https://patchmypc.com/app/uploads/2026/12/image-15709575-766x326.png 766w, https://patchmypc.com/app/uploads/2026/12/image-15709575.png 1175w" decoding="async" src="assets/97e4ad42a001a0c5/img_1.png"/>
+</picture>
+</a></figure>
+<h2 class="wp-block-heading" id="h-when-does-a-little-more-time-help">When does a little more time help?<span class="clth-copy-icon" data-heading-id="h-when-does-a-little-more-time-help"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Say the ESP is waiting for ten required Win32 apps. At <strong>10:00</strong>, it times out at <strong>9 of 10</strong>. You click <strong>Try again</strong>. A minute later, all ten apps show as installed.</p>
+<p class="wp-block-paragraph">Did the IME just install the last app in a minute? Have a look at when the installer started.</p>
+<figure class="wp-block-image size-large is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-1024x354.png"><picture class="wp-image-205584" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-1024x354.png.webp 1024w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-300x104.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-767x265.png.webp 767w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079.png.webp 1129w" sizes="(max-width: 1024px) 100vw, 1024px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 1024px) 100vw, 1024px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-1024x354.png 1024w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-300x104.png 300w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079-767x265.png 767w, https://patchmypc.com/app/uploads/2026/12/image-b6bbc079.png 1129w" decoding="async" src="assets/97e4ad42a001a0c5/img_2.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">The IME started the installer at <strong>9:58</strong>. It was still running when you clicked the button. At <strong>10:01</strong> the IME reported success, and the ESP picked up the result. <strong>The installer ran once.</strong></p>
+<h3 class="wp-block-heading" id="h-why-can-the-same-apps-error-come-straight-back">Why can the same Apps error come straight back?<span class="clth-copy-icon" data-heading-id="h-why-can-the-same-apps-error-come-straight-back"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">At <strong>9 of 10</strong>, you can’t tell from the count alone whether the installer failed. Sometimes the app is already installed and the IME simply can’t find it.</p>
+<p class="wp-block-paragraph">Take Contoso Viewer, a required Win32 app with no dependencies. Its installer returns <strong>0</strong> and I can open Viewer.exe. So why does Intune report a failure? Have a look at my <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32#step-4-detection-rules">file detection rule</a>.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-c1d9ff2d.png"><picture class="wp-image-205586" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-c1d9ff2d.png.webp 653w, https://patchmypc.com/app/uploads/2026/12/image-c1d9ff2d-300x72.png.webp 300w" sizes="(max-width: 653px) 100vw, 653px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 653px) 100vw, 653px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-c1d9ff2d.png 653w, https://patchmypc.com/app/uploads/2026/12/image-c1d9ff2d-300x72.png 300w" decoding="async" src="assets/97e4ad42a001a0c5/img_3.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">I left <strong>bin</strong> out of the rule. The IME looks one folder too high and reports <a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/app-management/app-install-error-codes">0x87D1041C</a>. I can give the ESP another hour to check, but as long as Windows reports that failure, the same error can come straight back.</p>
+<p class="wp-block-paragraph">I need to add <strong>bin</strong> to the path in Intune. Once the IME receives the corrected rule and checks the file again, the ESP can reach <strong>10 of 10</strong> without another install. Clicking <strong>Try again</strong> won’t force the IME to pick up that change immediately.</p>
+<h2 class="wp-block-heading" id="h-what-windows-resets-when-you-click-try-again">What Windows resets when you click Try again<span class="clth-copy-icon" data-heading-id="h-what-windows-resets-when-you-click-try-again"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">During Windows setup, <strong>CloudExperienceHost</strong> displays the ESP. When you click <strong>Try again</strong>, it checks which stages failed, were cancelled or had to wait for an earlier stage.</p>
+<p class="wp-block-paragraph">Those stages can go back to notStarted. That value belongs to the <strong>ESP stage</strong>. The IME keeps its own record of the installation.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd.png"><picture class="wp-image-205585" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd.png.webp 895w, https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd-300x122.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd-767x311.png.webp 767w" sizes="(max-width: 895px) 100vw, 895px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 895px) 100vw, 895px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd.png 895w, https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd-300x122.png 300w, https://patchmypc.com/app/uploads/2026/12/image-1c08c8bd-767x311.png 767w" decoding="async" src="assets/97e4ad42a001a0c5/img_4.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Look at <strong>Security policies</strong> in the screenshot. The ESP keeps <strong>1 of 1 applied</strong> and checks Apps again. Account setup still has to wait for Device setup to finish.</p>
+<h3 class="wp-block-heading" id="h-what-goes-back-to-zero">What goes back to zero?<span class="clth-copy-icon" data-heading-id="h-what-goes-back-to-zero"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Windows resets four FirstSync counters that track how long it has waited for policies, network settings, apps and certificates. <strong>ApplicationsDuration</strong> goes back to zero. The nine completed apps still count.</p>
+<p class="wp-block-paragraph">Windows also sets IsSyncDone to 0 so it can sync again. The ESP restarts its timer using the <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/dmclient-csp">timeout in your profile</a>. Let’s say you configured <a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page">60 minutes</a>.</p>
+<figure class="wp-block-image size-large is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-1024x223.png"><picture class="wp-image-205588" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-1024x223.png.webp 1024w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-764x166.png.webp 764w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-300x65.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2.png.webp 1141w" sizes="(max-width: 1024px) 100vw, 1024px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 1024px) 100vw, 1024px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-1024x223.png 1024w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-764x166.png 764w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2-300x65.png 300w, https://patchmypc.com/app/uploads/2026/12/image-ccf7e8d2.png 1141w" decoding="async" src="assets/97e4ad42a001a0c5/img_5.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">Click <strong>Try again</strong> at 10:00 and the ESP can wait until <strong>11:00</strong>. That’s the longest it will wait in this example. A result at 10:01 can let setup continue or bring the error straight back.</p>
+<p class="wp-block-paragraph">In Windows.Internal.Management.dll 10.0.26100.9711, the FirstSync reset also sets ProvisioningStatus to 2.</p>
+<h2 class="wp-block-heading" id="h-how-does-the-esp-know-an-app-has-finished">How does the ESP know an app has finished?<span class="clth-copy-icon" data-heading-id="h-how-does-the-esp-know-an-app-has-finished"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">As Device setup checks Apps again, it can request a mobile device management (MDM) sync with Intune. Windows can run that session while the ESP checks app progress.</p>
+<figure class="wp-block-image size-large is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-1024x347.png"><picture class="wp-image-205590" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-1024x347.png.webp 1024w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-300x102.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-768x260.png.webp 768w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2.png.webp 1187w" sizes="(max-width: 1024px) 100vw, 1024px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 1024px) 100vw, 1024px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-1024x347.png 1024w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-300x102.png 300w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2-768x260.png 768w, https://patchmypc.com/app/uploads/2026/12/image-e29f8ca2.png 1187w" decoding="async" src="assets/97e4ad42a001a0c5/img_6.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">The sync request tells Windows to stop these sessions when Device setup finishes. It contains no app ID. So where does the number next to Apps come from?</p>
+<h3 class="wp-block-heading" id="h-what-9-of-10-tells-you">What 9 of 10 tells you<span class="clth-copy-icon" data-heading-id="h-what-9-of-10-tells-you"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">The IME reports the state of each tracked Win32 app through the <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/enrollmentstatustracking-csp">EnrollmentStatusTracking CSP</a>. The ESP asks Windows for <strong>Applications</strong>, resource type 2. Windows returns the completed count, the expected count and whether a restart is blocking progress.</p>
+<figure class="wp-block-image size-full is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-4623cf44.png"><picture class="wp-image-205589" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-4623cf44.png.webp 995w, https://patchmypc.com/app/uploads/2026/12/image-4623cf44-300x97.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-4623cf44-766x248.png.webp 766w" sizes="(max-width: 995px) 100vw, 995px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 995px) 100vw, 995px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-4623cf44.png 995w, https://patchmypc.com/app/uploads/2026/12/image-4623cf44-300x97.png 300w, https://patchmypc.com/app/uploads/2026/12/image-4623cf44-766x248.png 766w" decoding="async" src="assets/97e4ad42a001a0c5/img_7.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">While the ESP is waiting, <strong>9 of 10</strong> is a progress update. When Windows returns <strong>9 of 10</strong> as the final result, the Apps row fails unless a <a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp">required restart</a> is blocking progress. If the other rows succeeded, the ESP can resume after the restart.</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><td><strong>What Windows reports</strong></td><td><strong>What the ESP shows</strong></td></tr></thead><tbody><tr><td><strong>10 of 10</strong></td><td>All ten apps have completed. The Apps row can finish.</td></tr><tr><td><strong>0 of 0</strong></td><td>No setup needed.</td></tr><tr><td><strong>Expected count of −1</strong></td><td>Identifying while in progress. A final −1 means monitoring failed.</td></tr></tbody></table></figure>
+<p class="wp-block-paragraph">Windows.Management.Service.dll 10.0.26100.9711 handles the sync request. The ESP checks a local flag once a second. Windows uses a separate interval for MDM sessions.</p>
+<h2 class="wp-block-heading" id="h-does-try-again-clear-or-bypass-grs">Does Try again clear or bypass GRS?<span class="clth-copy-icon" data-heading-id="h-does-try-again-clear-or-bypass-grs"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">For the required Win32 app in our example, <strong>no</strong>. When the IME starts the installer, it records a timestamp for the <a href="https://msendpointmgr.com/2026/11/22/deep-dive-how-intune-grs-retries-required-and-failed-apps/">Global Reevaluation Schedule (GRS)</a>. Restarting the ESP timer leaves that timestamp alone.</p>
+<h3 class="wp-block-heading" id="h-when-does-the-ime-clear-grs">When does the IME clear GRS?<span class="clth-copy-icon" data-heading-id="h-when-does-the-ime-clear-grs"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">The IME can clear GRS when it first registers an app for ESP tracking. The clue is in <a href="https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-enrollment/understand-troubleshoot-esp">TrackingPoliciesCreated</a>. It tells the IME whether it has already created the tracking policies for this phase.</p>
+<figure class="wp-block-image size-large is-resized"><a data-fancybox="post-gallery" href="https://patchmypc.com/app/uploads/2026/12/image-c2879961-1024x263.png"><picture class="wp-image-205591" decoding="async">
+<source data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-c2879961-1024x263.png.webp 1024w, https://patchmypc.com/app/uploads/2026/12/image-c2879961-300x77.png.webp 300w, https://patchmypc.com/app/uploads/2026/12/image-c2879961-767x197.png.webp 767w, https://patchmypc.com/app/uploads/2026/12/image-c2879961.png.webp 1422w" sizes="(max-width: 1024px) 100vw, 1024px" type="image/webp"/>
+<img alt="" data-lazy-sizes="(max-width: 1024px) 100vw, 1024px" data-lazy-srcset="https://patchmypc.com/app/uploads/2026/12/image-c2879961-1024x263.png 1024w, https://patchmypc.com/app/uploads/2026/12/image-c2879961-300x77.png 300w, https://patchmypc.com/app/uploads/2026/12/image-c2879961-767x197.png 767w, https://patchmypc.com/app/uploads/2026/12/image-c2879961.png 1422w" decoding="async" src="assets/97e4ad42a001a0c5/img_8.png"/>
+</picture>
+</a></figure>
+<p class="wp-block-paragraph">By the time Viewer fails detection, the ESP already tracks it. The IME reviews its existing record. Clicking <strong>Try again</strong> doesn’t register Viewer a second time.</p>
+<h3 class="wp-block-heading" id="h-can-the-ime-run-detection-again">Can the IME run detection again?<span class="clth-copy-icon" data-heading-id="h-can-the-ime-run-detection-again"><span class="clth-tooltip">Copy Link</span></span></h3>
+<p class="wp-block-paragraph">Yes. During ESP, the IME can check a group of apps again without waiting for its usual interval. The IME calls this group a <strong>subgraph</strong>, even when it contains just one app. You might see this in <strong>AppWorkload.log</strong>: <strong>Ignoring reevaluation interval for subgraph.</strong></p>
+<p class="wp-block-paragraph">The IME still checks the app’s GRS timestamp before another install. For Viewer, a successful installer exit followed by failed detection leaves that timestamp in place. Under the same policy, a timestamp less than a day old still blocks another install attempt. That’s why you can also see “<strong>is in GRS. The app will not be enforced.</strong>” for that app. The IME can check for Viewer again while GRS still prevents another install.</p>
+<p class="wp-block-paragraph">Certain download failures can prompt the IME to clear GRS and schedule another check on its own. So even if you see <strong>ESP retry</strong> in the IME log, that alone won’t tell you whether anyone clicked the button.</p>
+<h2 class="wp-block-heading" id="summary">Summary<span class="clth-copy-icon" data-heading-id="summary"><span class="clth-tooltip">Copy Link</span></span></h2>
+<p class="wp-block-paragraph">Clicking <strong>Try again</strong> restarts the ESP timer and asks Windows to check the unfinished steps again. Windows keeps the completed steps and can start another sync with Intune.</p>
+<p class="wp-block-paragraph">Sometimes the ESP just needs another minute to go from <strong>9 of 10</strong> to <strong>10 of 10</strong>. The last installer may have been running all along.</p>
+<p class="wp-block-paragraph"><strong>Try again</strong> doesn’t force a reinstall. For the required Win32 app in our example, it doesn’t clear or bypass GRS either. With my original detection rule, I could click it all morning and I’d still be one folder short.</p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

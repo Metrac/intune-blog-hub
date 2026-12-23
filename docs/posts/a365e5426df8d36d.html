@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Autopilot Monitor</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Oliver Kieselbach</span>
+    <span class="date">December 22, 2026</span>
+  </div>
+  <h1>Introducing Autopilot Monitor</h1>
+  <div class="orig">Saved for offline reading · <a href="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content container container-small clear">
+<p class="has-large-font-size wp-block-paragraph"><strong>TL;DR</strong></p>
+<p class="wp-block-paragraph"><strong>Autopilot Monitor</strong> shows you live what happens on a device during a Windows Autopilot enrollment. A small temporary agent reads the Intune Management Extension logs from the very first second of the enrollment and streams everything relevant to a web portal. Analyze rules explain failures and tell you how to fix them, reports show how all your enrollments perform, and you can connect your own AI assistant to dig deeper. The agent removes itself when the enrollment is done. The Community plan is free and the setup takes only a few minutes. <a href="#GettingStarted">Click here</a> to jump directly to the setup section.</p>
+<p class="has-large-font-size wp-block-paragraph"><strong>Table of content</strong></p>
+<h2 class="wp-block-heading" id="Introduction">A brief introduction</h2>
+<p class="wp-block-paragraph">It’s been a while since my last post here, but there is a good reason for it. I was busy building a solution for a problem I had for years, and I’m pretty sure many of you out there had it as well: there is no real visibility into what a device is doing during a Windows Autopilot enrollment.</p>
+<p class="wp-block-paragraph">Everyone who has done a few <a href="https://learn.microsoft.com/en-us/autopilot/overview?WT.mc_id=EM-MVP-5003177">Windows Autopilot</a> rollouts knows this situation. A device is sitting at the <a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page?WT.mc_id=EM-MVP-5003177">Enrollment Status Page</a> (ESP), the progress doesn’t move for half an hour, and the only question in the room is: what is the device actually doing right now? Is it still downloading this huge app, is it stuck in a detection rule, or is it waiting for something that will never come? Normally we have exactly two options. Wait, or reset the device and start over. Afterwards we collect the <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm-collect-logs?WT.mc_id=EM-MVP-5003177">MDM diagnostics</a> and the <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/management-extension-windows?WT.mc_id=EM-MVP-5003177">Intune Management Extension</a> (IME) logs and dig through them to find the one line that tells us what went wrong. If you have read my <a href="https://oliverkieselbach.com/2017/11/29/deep-dive-microsoft-intune-management-extension-powershell-scripts/">IME deep dive series</a> you know I like these logs :-), but honestly, nobody wants to read them under time pressure while a user is waiting for the new laptop.</p>
+<p class="wp-block-paragraph">That’s exactly the gap I wanted to close with <strong>Autopilot Monitor</strong>. A small agent starts on the device during the enrollment, reads the IME logs from the very first second, picks out what matters and streams it live to a portal. You see every app download and install, the scripts, the ESP phases and the reboots, while the device is still sitting at the ESP. And if something fails, analyze rules already tell you what went wrong and how to fix it.</p>
+<p class="wp-block-paragraph">But the live view is only one part of it. Autopilot Monitor brings three things together:</p>
+<ul class="wp-block-list">
+<li><strong><a href="#LiveView">Live observability</a>:</strong> you see what happens on a device while the enrollment is still running.</li>
+<li><strong><a href="#Reporting">Reporting</a>:</strong> success rate, enrollment times, failing apps and models, locations and SLA targets. You see how all your enrollments perform over time and where it’s worth taking a closer look.</li>
+<li><strong><a href="#WhyDidItFail">Analysis</a>:</strong> analyze rules check every session automatically for known problems. For everything beyond that you connect <a href="#AIIntegration">your own AI assistant</a>, and it investigates a single session or looks for patterns across all your enrollments.</li>
+</ul>
+<p class="wp-block-paragraph">It started as a small minimum viable product (MVP) in a night session and quickly turned into a working solution. After a short private preview it was clear to me that I would continue and really solve this issue. I basically put all my experience from enrollment scenarios into this product, and everyone in the community can participate with their own rules (more on this <a href="#CommunityRules">later in this post</a>).</p>
+<p class="wp-block-paragraph">In this post I want to give you a complete overview. What Autopilot Monitor can do and what it is meant for, how it was received so far, and finally how easy the initial setup is. It’s a long post, so better grab a coffee :-).</p>
+<h2 class="wp-block-heading" id="HowItWorks">How it works</h2>
+<p class="wp-block-paragraph">The idea is simple. During the enrollment we need someone on the device who watches and reports. That someone is the Autopilot Monitor agent. Here is the big picture:</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-architecture.png"><img alt="Autopilot Monitor architecture: Intune deploys the agent, the device streams enrollment telemetry to the service, admins follow it in the portal" class="wp-image-18855" data-attachment-id="18855" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Architecture" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-architecture.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-architecture.png" data-orig-size="2320,1440" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-architecture/" src="assets/a365e5426df8d36d/img_0.png"/></a></figure>
+<p class="wp-block-paragraph">Intune delivers a small PowerShell <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows?WT.mc_id=EM-MVP-5003177">platform script</a> early in the enrollment. The script checks a few guards first (more on that in the setup section) and installs the agent only on a device that is really in the middle of an enrollment right now. Devices that are already in use are skipped, so you can assign the script broadly without worrying.</p>
+<p class="wp-block-paragraph">Then the agent does the trick that makes the whole thing work. The IME writes detailed logs from the first second of the enrollment, long before the agent exists on the device. On its first start the agent reads these logs from byte zero, the rotated ones included. The timeline therefore starts at T=0 and not at the moment the agent arrived. The agent doesn’t send every log line to the backend, though. A set of IME log patterns picks out the lines that matter, like app downloads and installs, ESP phase changes and errors, and turns them into structured events. After this backfill the agent switches to real-time mode, processes only the new lines and streams the events to the backend. In addition, it collects its own signals like device information, performance snapshots and the security posture.</p>
+<p class="wp-block-paragraph">Every upload is authenticated with the device’s MDM client certificate, the one Intune issues to the device during the enrollment. The backend accepts data only from devices that are registered in your own tenant. Analyze rules evaluate each session while it runs, and you follow everything live in the portal.</p>
+<p class="wp-block-paragraph">When the enrollment is finished, the agent does a final upload and removes itself. Only a small registry marker stays on the device, so the agent is never installed there again. It is a helper for the enrollment and not another permanent agent on your devices.</p>
+<p class="wp-block-paragraph">Autopilot Monitor supports the enrollment scenarios we use in practice, for Microsoft Entra joined and Hybrid joined devices:</p>
+<h2 class="wp-block-heading" id="LiveView">Watching an enrollment live</h2>
+<p class="wp-block-paragraph">As soon as the agent starts, the device appears on the dashboard. The status is <strong>In Progress</strong>, and you see the serial number, the model and how long the enrollment is already running:</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-dashboard.png"><img alt="Autopilot Monitor dashboard with stat cards and enrollment sessions, one device In Progress" class="wp-image-18856" data-attachment-id="18856" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Dashboard" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-dashboard.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-dashboard.png" data-orig-size="2880,1810" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-dashboard/" src="assets/a365e5426df8d36d/img_1.png"/></a></figure>
+<p class="wp-block-paragraph">A click on the session opens the session detail page. This is the page I always wanted to have during a rollout. It updates live, there is nothing to refresh:</p>
+<p class="wp-block-paragraph">At the top you find the session info and the device details with OS build, network configuration (Wi-Fi, proxy), Secure Boot, TPM and BitLocker state, and the versions of the agent and the IME. Below it, the <strong>Enrollment Progress</strong> shows the phases of the enrollment. Click on a phase and you jump to its events.</p>
+<p class="wp-block-paragraph">During a running enrollment I look at <strong>Downloads / Install Progress</strong> first. It shows every app with its download progress and the full install lifecycle. After the installer finished, you also see the result of Intune’s detection check, so a <strong>Not detected after install</strong> is visible right away:</p>
+<p class="wp-block-paragraph">Further down is the <strong>Event Timeline</strong>, the raw event stream grouped by phase and filterable by severity. Press <strong>/</strong> anywhere on the page and type to filter. For example <code>type=app_install</code> shows only the app install events, and <code>-perf -heartbeat</code> hides the noise. If the device enrolled before, a banner on top tells you which attempt this is. So you know immediately if this machine is a new problem or has been fighting with you all week.</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-event-timeline.png"><img alt="Autopilot Monitor event timeline grouped by phase, with the Apps (User) phase open and a VPN client that changes from installed to failed" class="wp-image-18890" data-attachment-id="18890" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Event Timeline" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-event-timeline.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-event-timeline.png" data-orig-size="2488,2568" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-event-timeline/" src="assets/a365e5426df8d36d/img_2.png"/></a></figure>
+<h2 class="wp-block-heading" id="WhyDidItFail">Why did it fail?</h2>
+<p class="wp-block-paragraph">Seeing what happens is one half. The other half is understanding why something went wrong, and this is where the analyze rules come in. While the events stream in, the rules evaluate the session automatically. They look for failed detection rules that break the ESP, app install error codes, blocking app timeouts, content download and proxy failures, TPM attestation errors, Hybrid join problems, low disk space and a lot more. Each finding is a card with a severity, a confidence score, an explanation and concrete remediation steps:</p>
+<p class="wp-block-paragraph">The card also shows the context from your own tenant, how often this rule fired in your enrollments over the last weeks. So you see at a glance whether this is a one-off or something that hits many of your devices.</p>
+<p class="wp-block-paragraph">The screenshot shows a classic, the error 0x87D1041C. The installer finished without an error, but Intune’s detection check afterwards didn’t find the app, because the <a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/win32?WT.mc_id=EM-MVP-5003177">detection rule</a> doesn’t match what the installer really did. If it’s an app the ESP waits for, the whole ESP fails. Normally you find this after some searching in the IME log. Here it’s on the session page a few seconds after it happened, together with hints what to check in the detection rule.</p>
+<p class="wp-block-paragraph">For the bigger picture there is the <strong>Diagnosis</strong> button. It opens one page that answers the question: what happened to this enrollment, and what do I do about it? The verdict comes first, with the failed ESP step, the error code and the cause in one sentence. Then the circumstances, for example that a policy forced a restart or that the device went to sleep, and how the same app did in your other enrollments of the last 7 days. And finally the remediation steps, filled in with the values of this enrollment:</p>
+<p class="wp-block-paragraph">The diagnosis page leaves out the device details section and the admin controls. That makes it a good link to send to a colleague who just needs to fix the device.</p>
+<p class="wp-block-paragraph">And what if no rule explains a failure? Then you still have the full timeline, and with the diagnostics upload turned on you also have the IME and agent logs of the device attached to the session. On a running session you can press <strong>Collect Logs</strong>, and the agent uploads a diagnostics package, typically within a minute, without waiting for the end of the enrollment. If you connected an AI assistant (see <a href="#ThereIsMore">below</a>), the session page offers a ready-made investigation prompt. It ends with a draft analyze rule for the cause, so the next time the problem is detected automatically.</p>
+<h2 class="wp-block-heading" id="WhereDidTheTimeGo">Where did the time go?</h2>
+<p class="wp-block-paragraph">The second most common question during a rollout is: why does it take so long? Every finished session gets a <strong>Time attribution</strong> bar that shows where the minutes really went. It splits the enrollment into segments like device preparation, the apps in the ESP, Windows Update, waiting for sign-in, Identity &amp; Hello and the user ESP. Badges show how much time went into reboots and standby. And the list of ESP-blocking apps shows which apps the user was really waiting for, with the critical path where parallel installs count only once:</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-time-attribution.png"><img alt="Time attribution bar of a finished enrollment with reboot and standby badges and the ESP-blocking apps" class="wp-image-18861" data-attachment-id="18861" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Time Attribution" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-time-attribution.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-time-attribution.png" data-orig-size="1476,376" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-time-attribution/" src="assets/a365e5426df8d36d/img_3.png"/></a></figure>
+<p class="wp-block-paragraph">Time that can’t be assigned to a segment is shown as unattributed and not distributed somewhere, so the bar always adds up to the real enrollment duration.</p>
+<h2 class="wp-block-heading" id="Reporting">Reporting across all enrollments</h2>
+<p class="wp-block-paragraph">From one session to the whole fleet, that’s <strong>Fleet Health</strong>. You get the success rate, the median enrollment time with the P90, a daily timeline, the top failure reasons, the slowest and most failing models and apps, and the success rate per group tag and device model:</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-fleet-health.png"><img alt="Fleet Health page with success rate, median enrollment time, daily timeline and top failure reasons" class="wp-image-18862" data-attachment-id="18862" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Fleet Health" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-fleet-health.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-fleet-health.png" data-orig-size="2376,1990" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-fleet-health/" src="assets/a365e5426df8d36d/img_4.png"/></a></figure>
+<p class="wp-block-paragraph">Two parts of it I find especially useful. The time attribution per enrollment class shows where the median enrollment spends its minutes, and it ranks the blocking apps that cost the most time across all your enrollments. And there is the first-time-right rate. A device that fails twice and succeeds on the third attempt ends up enrolled and counts as a success in the normal success rate. For the user it was still a bad experience. First-time-right shows exactly these devices.</p>
+<p class="wp-block-paragraph">When one office keeps telling you that the enrollment takes forever, <strong>Geographic Performance</strong> turns this into data. It groups the sessions by city, region or country, marks outliers and shows how much content came from <a href="https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization?WT.mc_id=EM-MVP-5003177">Delivery Optimization</a> peers instead of the internet. The location is IP-based and an optional setting.</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-geographic-performance.png"><img alt="Autopilot Monitor Geographic Performance page with a world map, locations colored by enrollment duration and one outlier" class="wp-image-18891" data-attachment-id="18891" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Geographic Performance" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-geographic-performance.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-geographic-performance.png" data-orig-size="2428,1676" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-geographic-performance/" src="assets/a365e5426df8d36d/img_5.png"/></a><figcaption class="wp-element-caption">Geographic Performance with demo data</figcaption></figure>
+<p class="wp-block-paragraph">And if you committed to service levels, <strong>SLA Compliance</strong> compares your enrollments with your own targets for the success rate, the duration and the app installs. It also lists every enrollment that failed or took too long.</p>
+<h2 class="wp-block-heading" id="Notifications">Notifications and the Progress Portal</h2>
+<p class="wp-block-paragraph">Nobody wants to stare at a dashboard all day. Autopilot Monitor sends notifications to Microsoft Teams (via Workflow webhook), Slack, Discord or any HTTPS endpoint with a generic JSON webhook. You choose the triggers: start, success or failure of an enrollment, a rejected device, and SLA alerts when a target is breached or several enrollments fail in a row:</p>
+<p class="wp-block-paragraph">There are push notifications to your phone or browser as well, without any app from an app store. You pair the device once in the portal with a QR code, and every push is encrypted end to end for this one device. A small button I like a lot is <strong>Notify me when done</strong> on the session page. Start the enrollment, press the button, go and get a coffee, and your phone tells you when the device is finished :-).</p>
+<p class="wp-block-paragraph">The other side are people who don’t need the session details at all: the helpdesk, a technician on site or the user. For them there is the <strong>Progress Portal</strong>. Enter the serial number of the device and you get a friendly status with a progress bar, the enrollment steps and what is currently downloading or installing. Live and strictly read-only:</p>
+<p class="wp-block-paragraph">Users without a role in the portal see only this page, and for them the full and exact serial number is the key to a device. So the user waiting in front of the new device can follow the progress without seeing any session details.</p>
+<h2 class="wp-block-heading" id="ThereIsMore">There is more</h2>
+<p class="wp-block-paragraph">I could write a separate post about each of the following features, and maybe I will. Here the short version.</p>
+<h3 class="wp-block-heading">Software inventory and vulnerabilities</h3>
+<p class="wp-block-paragraph">With the software inventory turned on, the agent lists the installed software at the start and at the end of the enrollment, and the portal matches it against known vulnerabilities. You see which CVEs affect your freshly enrolled devices, and the known exploited ones are counted separately. Per app there is a deep dive with the failure rate by version, install time trends and a warning when a new version installs much slower than its predecessor:</p>
+<figure class="wp-block-image size-large"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-vulnerabilities.png"><img alt="Software inventory, Vulnerabilities tab with known exploited CVEs" class="wp-image-18865" data-attachment-id="18865" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Vulnerabilities" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-vulnerabilities.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-vulnerabilities.png" data-orig-size="2400,1930" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-vulnerabilities/" src="assets/a365e5426df8d36d/img_6.png"/></a></figure>
+<h3 class="wp-block-heading" id="AIIntegration">AI integration with MCP</h3>
+<p class="wp-block-paragraph">Autopilot Monitor offers a <a href="https://modelcontextprotocol.io/">Model Context Protocol</a> (MCP) server. Connect Claude, ChatGPT, Microsoft 365 Copilot, GitHub Copilot in VS Code or a command line client like Claude Code, and ask questions about your enrollments in plain language. Some examples:</p>
+<ul class="wp-block-list">
+<li><em>“Show me all failed enrollments from the last 24 hours”</em></li>
+<li><em>“Which apps cause the most timeouts during enrollment?”</em></li>
+<li><em>“Where does enrollment time go in our user-driven enrollments, and which blocking app costs the most?”</em></li>
+<li><em>“Which devices needed more than one attempt this month, and what failed the first time?”</em></li>
+</ul>
+<div class="wp-block-image">
+<figure class="aligncenter size-large is-resized"><a href="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-ai-dialog.png"><img alt="Chat with an AI assistant connected to Autopilot Monitor: it lists two failed enrollments, explains why the VPN client failed and checks whether other devices are affected" class="wp-image-18904" data-attachment-id="18904" data-comments-opened="1" data-image-caption="" data-image-description="" data-image-title="Autopilot Monitor Ai Dialog" data-large-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-ai-dialog.png?w=860" data-orig-file="https://oliverkieselbach.com/wp-content/uploads/2026/12/autopilot-monitor-ai-dialog.png" data-orig-size="1520,1741" data-permalink="https://oliverkieselbach.com/2026/12/22/introducing-autopilot-monitor/autopilot-monitor-ai-dialog/" src="assets/a365e5426df8d36d/img_7.png"/></a><figcaption class="wp-element-caption">Example dialog with demo data, the look depends on your AI client</figcaption></figure>
+</div>
+<p class="wp-block-paragraph">The assistant sees only what your portal role allows, and the MCP server stores no credentials. Your sign-in token is passed through and the backend checks every request like in the portal. The server URL to add in your AI client is:</p>
+<h3 class="wp-block-heading">MSP delegation</h3>
+<p class="wp-block-paragraph">For managed service providers there is delegated administration. One login gives read-only access to a defined set of customer tenants, with a fleet view across exactly these tenants. Secrets like SAS URLs or webhook credentials are redacted, and every grant is written to the audit log of the customer’s tenant, so the customer always sees who got access to the data. Delegation is part of the Pro plan.</p>
+<p class="wp-block-paragraph">The built-in analyze rules and IME log patterns are community-maintained. You can adapt template rules, write your own analyze rules, or use gather rules to collect registry, file or WMI data when a certain event happens. If one of your own rules would help others as well, submit it from the portal to the community rule pool. You decide if it is published anonymously, with your company name or with your own name.</p>
+<h2 class="wp-block-heading" id="Security">Security and privacy</h2>
+<p class="wp-block-paragraph">A tool that runs on every enrolling device raises questions, and rightly so. Here the short answers:</p>
+<ul class="wp-block-list">
+<li><strong>Enrollment telemetry, no user data.</strong> The agent collects ESP phases, app and script results, device information like model and OS build, and performance snapshots. There is no browsing history, no file content, no keystrokes and no screen capture.</li>
+<li><strong>Data in Germany.</strong> All customer data is stored in Azure Germany West Central and isn’t replicated to another region.</li>
+<li><strong>Only authenticated devices.</strong> The agent authenticates every call with the device’s MDM client certificate, and the certificate must be issued for your tenant. On top, the device validation checks that the device is registered in your tenant before any data is accepted.</li>
+<li><strong>Read-only permissions.</strong> Besides the sign-in, Autopilot Monitor needs one read-only Microsoft Graph permission (<code>DeviceManagementServiceConfig.Read.All</code>) for the device validation. No permission can change anything in your tenant, and the agent itself needs no permission at all.</li>
+<li><strong>Signed code.</strong> Scripts and agent binaries are signed by glueckkanja AG. The loader refuses to run a bootstrapper that isn’t signed by them, and the bootstrapper checks the signed catalog of the agent package on the device.</li>
+<li><strong>Temporary by design.</strong> The agent removes itself after the enrollment. As a backstop it stops after 6 hours of active time, and it removes itself when its enrollment is older than 48 hours.</li>
+</ul>
+<p class="wp-block-paragraph">All details are in the <a href="https://docs.autopilotmonitor.com/trust-and-security/security-faq">Security &amp; Privacy FAQ</a>. If your security team has a question that isn’t answered there, let me know.</p>
+<h2 class="wp-block-heading" id="Response">The response so far</h2>
+<p class="wp-block-paragraph">After the private preview, Autopilot Monitor became publicly available at the end of July 2026. As of December 22, 2026, more than 600 organizations have signed up, and more than 50,000 enrollments were monitored. And one number makes me especially happy: since the public availability, more than half of the organizations that monitor devices saw their first enrollment on the same day they signed up. For me that’s the best proof that the setup is as quick as I wanted it to be.</p>
+<p class="wp-block-paragraph">I received a lot of good feedback in the meanwhile. One example:</p>
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Wow — for the first time I can actually see all of our enrollments running out there.</p>
+<cite>Head of Endpoint Management</cite></blockquote>
+<p class="wp-block-paragraph">Thank you all for that, it keeps me going!</p>
+<h2 class="wp-block-heading" id="Plans">Plans</h2>
+<p class="wp-block-paragraph">There are two plans, and you can find the full comparison in the <a href="https://docs.autopilotmonitor.com/plans">docs</a>.</p>
+<p class="wp-block-paragraph">The <strong>Community</strong> plan is free, and it stays free. It includes the complete feature set described in this post, and production use is fine. It’s meant for real fleets and not only for labs. Data is kept for up to 90 days, support is community-based via <a href="https://github.com/okieselbach/AutopilotMonitor/issues">GitHub issues</a>, and the AI integration comes with usage limits. Be aware that Autopilot Monitor is under active development. On the Community plan there are frequent updates and no availability guarantees.</p>
+<p class="wp-block-paragraph">The <strong>Pro</strong> plan is for larger fleets and managed service providers. It adds 365 days of data retention, higher rate limits, a larger AI usage quota, the MSP delegation, reliability commitments and priority support. Pro is contracted with glueckkanja AG, which operates Autopilot Monitor for both plans, and you can buy it via the Microsoft Marketplace or Cleverbridge. A Tenant Admin can start a free 30-day trial under <strong>Settings</strong> &gt; <strong>Tenant</strong> &gt; <strong>Plan</strong>.</p>
+<h2 class="wp-block-heading" id="GettingStarted">Getting started</h2>
+<p class="wp-block-paragraph">Now the part I’m most proud of, the setup. What you need is Microsoft Intune with Windows Autopilot, the permission to create a platform script in Intune, and a Global Administrator or Privileged Role Administrator who approves one read-only permission.</p>
+<h3 class="wp-block-heading">Sign in</h3>
+<p class="wp-block-paragraph">Go to <a href="https://www.autopilotmonitor.com">www.autopilotmonitor.com</a> and sign in with your work account. There is no signup form. On the first sign-in of a new organization you see a short activation screen, and the activation usually completes within a couple of minutes. The first user of your organization becomes the Tenant Admin.</p>
+<h3 class="wp-block-heading">Follow the setup guide</h3>
+<p class="wp-block-paragraph">As long as your tenant has no enrollment, the dashboard shows a <strong>Get started</strong> checklist with four steps. Click <strong>Start guided setup</strong> and the guide walks you through it:</p>
+<ol class="wp-block-list">
+<li><strong>Apply recommended settings.</strong> The device timezone is set from the IP location, diagnostics packages are uploaded when an enrollment fails, and the software inventory is turned on. Uncheck what you don’t want.</li>
+<li><strong>Check your hardware.</strong> Data is accepted only from manufacturers on the hardware whitelist, by default <code>Dell*</code>, <code>HP*</code>, <code>Lenovo*</code> and <code>Microsoft Corporation</code>. If you test with VMware, QEMU, Proxmox or Parallels VMs, add them here with one click. Hyper-V VMs report <code>Microsoft Corporation</code> and are already covered.</li>
+<li><strong>Turn on device validation.</strong> This one is required: without it the backend rejects all agent data. Click <strong>Turn on and approve</strong> and approve the read-only permission. If you can’t approve it yourself, <strong>Copy approval link</strong> gives you a link for your Global Administrator.</li>
+<li><strong>Deploy the agent with Intune.</strong> One platform script, see below.</li>
+</ol>
+<h3 class="wp-block-heading">Create the platform script</h3>
+<p class="wp-block-paragraph">Download the loader script <code>Start-AutopilotMonitor.ps1</code>, either from the guide or with PowerShell:</p>
+<p class="wp-block-paragraph">This is the only file you upload to Intune. On each device the loader fetches the current bootstrapper, checks the signature and runs it. When the agent gets an update, the script in Intune stays valid, and the platform changelog tells you when a new loader is worth uploading.</p>
+<p class="wp-block-paragraph">In the Intune admin center go to <strong>Devices</strong> &gt; <strong>Scripts and remediations</strong> &gt; <strong>Platform scripts</strong> &gt; <strong>+ Add</strong> &gt; <strong>Windows 10 and later</strong> and use these settings:</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Name</td><td>Start Autopilot Monitor</td></tr><tr><td>Script</td><td>Start-AutopilotMonitor.ps1</td></tr><tr><td>Run this script using the logged on credentials</td><td><strong>No</strong></td></tr><tr><td>Enforce script signature check</td><td><strong>No</strong></td></tr><tr><td>Run script in 64 bit PowerShell Host</td><td><strong>Yes</strong></td></tr></tbody></table></figure>
+<p class="wp-block-paragraph">The script must run as SYSTEM, that’s why the logged on credentials are set to <strong>No</strong>. The signature check might look strange for a signed script. With <strong>Yes</strong>, PowerShell trusts only publishers from the Trusted Publishers store of the device, and an enrolling device doesn’t have the certificate there. The script would never start. The signature is checked by the loader itself instead.</p>
+<h3 class="wp-block-heading">Assign it to your Autopilot devices</h3>
+<p class="wp-block-paragraph">I recommend a <a href="https://learn.microsoft.com/en-us/autopilot/enrollment-autopilot?WT.mc_id=EM-MVP-5003177">dynamic device group</a> that contains only Autopilot registered devices:</p>
+<p class="wp-block-paragraph"><strong>All devices</strong> works as well, but then the script also reaches every other managed Windows device like Teams Rooms devices. It won’t do any harm there, because of the guards. Before installing anything, the bootstrapper checks that there is no marker of a previous deployment, no real user profile and no previous user logon, that the device has been up for less than 12 hours, and that no agent is present already. Only if all guards pass, the agent is installed. If you want to see the decision for a specific machine, run the read-only dry run in PowerShell:</p>
+<p class="wp-block-paragraph">On a device that is already in use, the (shortened) output looks like this:</p>
+<pre class="wp-block-code"><code>=== Autopilot Monitor Bootstrap Guard Test (Dry Run) ===
+
+[PASS] Guard 1: No previous deployment marker found.
+...
+[SKIP] Guard 2: Real user profile(s) found (Admin). Device appears productive.
+[SKIP] Guard 3: LastLoggedOnUser found (.\Admin). Device appears productive.
+[SKIP] Guard 4: Device uptime is 255h. Older than accepted bootstrap window of 12h.
+[PASS] Agent check: No agent binary at 'C:\ProgramData\AutopilotMonitor\Agent\AutopilotMonitor.Agent.exe' and no agent task.
+
+=== Result ===
+
+[DECISION] WOULD SKIP agent installation on this device.</code></pre>
+<h3 class="wp-block-heading">Enroll a test device</h3>
+<p class="wp-block-paragraph">That’s it. Reset a test device or start a fresh one in OOBE, and within seconds after the agent started, the session shows up on the dashboard. The checklist then changes to <strong>Your first enrollment is here</strong> with a link to the session.</p>
+<p class="wp-block-paragraph">Two tips from practice. If you test with VMs, remember to add the VM manufacturer to the hardware whitelist (step 2), otherwise the device is rejected. And if your network does TLS inspection, exclude the Autopilot Monitor endpoints from break-and-inspect. The client certificate authentication doesn’t survive TLS interception. The full walkthrough is in the docs under <a href="https://docs.autopilotmonitor.com/getting-started/portal-setup">Portal Setup</a> and <a href="https://docs.autopilotmonitor.com/getting-started/deploy-the-agent">Deploy the Agent</a>.</p>
+<p class="wp-block-paragraph">You made it through this long post :-), congratulations! Autopilot Monitor is the tool I wished I had during all the Autopilot rollouts of the past years, and I hope it helps you as much as it helps me.</p>
+<p class="wp-block-paragraph">I’m open for any feedback. If something is missing or doesn’t work the way you expect, or if you have an enrollment problem that should be detected automatically, tell me. Use <strong>?</strong> &gt; <strong>Send feedback</strong> in the portal, open a <a href="https://github.com/okieselbach/AutopilotMonitor/issues">GitHub issue</a>, start a thread in <a href="https://github.com/okieselbach/AutopilotMonitor/discussions">GitHub Discussions</a>, or leave a comment here.</p>
+<p class="wp-block-paragraph">Happy monitoring everyone!</p>
+<p class="wp-block-paragraph">And as it’s only a few days until Christmas: I wish you and your families a Merry Christmas, some quiet days without a device stuck at the ESP :-), and a good start into 2027! 🎄</p>
+</div>
+</div></div>
+</article>
+</body>
+</html>
