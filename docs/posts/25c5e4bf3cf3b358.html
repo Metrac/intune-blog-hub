@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Agents and the Missing Release Notes</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Call4Cloud (Rudy Ooms)</span>
+    <span class="date">December 28, 2026</span>
+  </div>
+  <h1>Four Agents and the Missing Release Notes</h1>
+  <div class="orig">Saved for offline reading · <a href="https://call4cloud.nl/where-are-the-intune-agent-release-notes/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p>We’ve got several Intune agents running on our device (IME, EPM, Device Inventory). How do we get notified when a new version is available? And how do we find out what changed or got fixed?</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_page_title" id="ezoic-pub-ad-placeholder-102"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_I_needed_IME_release_notes"></span>Why I needed IME release notes<span class="ez-toc-section-end"></span></h2>
+<p>Remember when the <a href="https://patchmypc.com/blog/company-portal-stuck-on-downloading-idx12729-0x80131040/" rel="noopener" target="_blank">Company Portal was stuck on “Downloading”</a>? On some devices, the <a href="https://learn.microsoft.com/en-us/intune/device-management/tools/management-extension-windows" rel="noopener" target="_blank">Intune Management Extension (IME)</a> had updated, but it still used an <strong>outdated config file</strong>.</p>
+<p>Then came <a href="https://patchmypc.com/blog/it1272653-company-portal-stuck-on-downloading/" rel="noopener" target="_blank">IT1272653</a>. Win32 apps got stuck again. This time, the config file could <strong>disappear</strong> during the upgrade to IME <strong>1.101.103.0</strong>. If I still had the old config file, <strong>would IME 1.101.109.0 replace it?</strong></p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_first_paragraph" id="ezoic-pub-ad-placeholder-110"></p>
+<p>No. The new repair step restored a missing file. It left an existing file alone, even if it was out of date. I couldn’t find that detail in <a href="https://learn.microsoft.com/en-us/intune/whats-new/" rel="noopener" target="_blank">What’s new in Intune</a>. Back in May, I wrote about automating those comparisons in <a href="https://patchmypc.com/blog/intune-management-extension-release-notes/" rel="noopener" target="_blank">my IME release notes post on Patch My PC</a>.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="How_I_track_Intune_agent_updates"></span>How I track Intune agent updates<span class="ez-toc-section-end"></span></h2>
+<p>Agents enhance what Intune can do on Windows. The IME installs Win32 apps, EPM handles elevation and Device Inventory collects device details. Users check compliance and install apps in Company Portal. Our tracker checks all four daily. A new highest version triggers a Windows notification.</p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b8b43"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26421" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_0.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>“First detected” shows 26 December. That’s when I first ran the tracker.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="under_second_paragraph" id="ezoic-pub-ad-placeholder-111"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Where_can_I_download_an_older_IME_version"></span>Where can I download an older IME version?<span class="ez-toc-section-end"></span></h2>
+<p>The tracker remembers the highest version it’s seen for each product. When a new one turns up, I save the installer. To write the release notes, I need the previous one too. I started with two values in the registry, CurrentDownloadUrl and DownloadUrlList. Here’s the Primary download address for Europe.</p>
+<p><a href="https://imeswdb-afd-primary.manage.microsoft.com/IntuneWindowsAgent.msi" rel="noopener" target="_blank">https://imeswdb-afd-primary.manage.microsoft.com/IntuneWindowsAgent.msi</a></p>
+<p>See a version number in there? Me neither. Once Microsoft replaces the MSI, yesterday’s link will happily give me today’s version. The tracker checks 21 IME download URLs. Here’s what <a href="https://learn.microsoft.com/en-us/intune/fundamentals/endpoints?tabs=north-america" rel="noopener" target="_blank">Microsoft’s regional endpoints</a> offered when I opened the <strong>Rollout map</strong> on 27 December 2026.</p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b8cc1"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26419" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_1.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>Primary offered 1.109.102.0 everywhere I checked. The file dates were a month apart in Europe (7 November) and US Government (8 December). Here’s what I found when I checked all three European addresses.</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><td>European channel</td><td>IME version</td><td>File last modified (UTC)</td></tr></thead><tbody><tr><td>Primary</td><td>1.109.102.0</td><td>7 Nov 2026, 22:10:04</td></tr><tr><td>Secondary</td><td>1.108.101.0</td><td>22 Oct 2026, 05:49:52</td></tr><tr><td>Hotfix</td><td>1.106.151.0</td><td>20 Oct 2026, 01:52:46</td></tr></tbody></table></figure>
+<p>There it was. I could right-click the previous version on Secondary and save the MSI.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="mid_content" id="ezoic-pub-ad-placeholder-112"></p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_check_both_Primary_and_Secondary"></span>Why check both Primary and Secondary?<span class="ez-toc-section-end"></span></h2>
+<p>From what I’ve seen, Microsoft switches between Primary and Secondary when it rolls out a new IME version.</p>
+<p>In this case, Microsoft could leave the old installer on Secondary, put the new one on Primary and use that URL in new <a href="https://learn.microsoft.com/en-us/windows/client-management/mdm/enterprisedesktopappmanagement-csp#downloadinstall-xsd-schema" rel="noopener" target="_blank">MSI installation jobs</a>. Next time, Secondary could have the newer build.</p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b8e53"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26418" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_2.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>On Secondary, I turned on ASU pins and Timeline. The orange pin marks AMSUA0102 in Central US. The locations come from my <a href="https://github.com/call4cloud-code/Intune-ASU-Finder" rel="noopener" target="_blank"><em>Intune ASU Finder</em></a>.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="When_did_my_laptop_get_the_IME_update"></span>When did my laptop get the IME update?<span class="ez-toc-section-end"></span></h2>
+<p>The <strong>Timeline</strong> sorts the regions by date. On Primary, the European file was a month older than the one on the US Government endpoint. Did that mean my laptop got the update in November?</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="long_content" id="ezoic-pub-ad-placeholder-113"></p>
+<p>Those dates show when each file was last modified. The ASU pins show roughly where the Intune scale units are. To see when my laptop got the update, I’d check its installation log.</p>
+<p>I could still get both IME installers. A couple of weeks earlier, the version of Company Portal I needed was there in the morning and gone by that evening.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="The_day_Company_Portal_went_backwards"></span>The day Company Portal went backwards<span class="ez-toc-section-end"></span></h2>
+<p>On the morning of 10 December, I was trying to figure out <a href="https://call4cloud.nl/company-portal-store-error-0x87d30017-and-rollback/">why Company Portal crashed when I opened the details of a failed compliance check</a>. I downloaded <strong>11.2.2099.0</strong> from the <a href="https://apps.microsoft.com/detail/9wzdncrfj3pz" rel="noopener" target="_blank">Microsoft Store</a> and kept the original .appxbundle.</p>
+<p>That evening I ran my <a href="https://github.com/call4cloud-code/CompanyPortalDownloader" rel="noopener" target="_blank">Company Portal Downloader</a> again. It gave me <strong>11.2.2044.0</strong>. Microsoft had rolled Company Portal back.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longer_content" id="ezoic-pub-ad-placeholder-114"></p>
+<p>Two days later I checked again. My downloader asks the Store two questions. Which version is in the catalog? Which versions can I actually download?</p>
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><td>12 December 2026</td><td>Versions returned</td><td>What I learned</td></tr></thead><tbody><tr><td>Store catalog</td><td>11.2.2044.0</td><td>The catalog still listed 2044</td></tr><tr><td>Downloads (FE3)</td><td>11.2.2115.0 and 11.2.2044.0</td><td>I could already download 2115</td></tr></tbody></table></figure>
+<p>I could have compared 2044 with 2115, but <strong>2044 didn’t crash on my laptop</strong>. The version that did, 2099, was missing from both lists.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Why_I_saved_the_old_Company_Portal_version"></span>Why I saved the old Company Portal version<span class="ez-toc-section-end"></span></h2>
+<p>The tracker uses the same downloader. It looks up Company Portal by its Store ID, 9WZDNCRFJ3PZ, and checks what I can download in the Netherlands for x64. I can ask for a specific version as long as the Store still offers it.</p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b90be"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26417" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_3.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>By 28 December, the Store offered me only 2115. The file was last modified on 11 December. The Store created the update record on the 21st. The tracker first saw it on the 26th.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="longest_content" id="ezoic-pub-ad-placeholder-115"></p>
+<p>The SHA-256 hash of my saved 2099 bundle matched the one in my <a href="https://github.com/call4cloud-code/CompanyPortal-Tracker/blob/main/Company%20Portal%20Changes/companyportal-11.2.2044.0-to-11.2.2099.0.MD" rel="noopener" target="_blank">2044 to 2099 comparison</a>.</p>
+<p>In 2099, Company Portal could crash if the action button had no label. In 2115, the app uses an empty string when the label is missing. I opened the same failed compliance check again. This time I got a <strong>Done</strong> button and a date. <a href="https://github.com/call4cloud-code/CompanyPortal-Tracker/blob/main/Company%20Portal%20Changes/companyportal-11.2.2099.0-to-11.2.2115.0.MD" rel="noopener" target="_blank">Company Portal release notes for 11.2.2115.0</a>.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="How_did_four_Device_Inventory_URLs_turn_into_48_installers"></span>How did four Device Inventory URLs turn into 48 installers?<span class="ez-toc-section-end"></span></h2>
+<p>What if I hadn’t saved the older installer? I went back to HKLM\SOFTWARE\Microsoft\EnterpriseDesktopAppManagement. I found four Device Inventory URLs. Here’s one path on extensibilityagent.manage.microsoft.com.</p>
+<p>/extensibilityagent/oemagentmsi/26.11.2.1/InventoryAdaptorPackaging.msi</p>
+<p>This time the version is in the URL. The first part of the path, extensibilityagent, is the Azure Blob container. I used <a href="https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs" rel="noopener" target="_blank">List Blobs</a> to ask for files starting with oemagentmsi/. That’s the prefix below.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_5" id="ezoic-pub-ad-placeholder-116"></p>
+<p><strong>?restype=container&amp;comp=list&amp;prefix=oemagentmsi%2F</strong></p>
+<p>The tracker reads the version from the path and the size and dates from the XML. NextMarker points to the next page.</p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b9298"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26416" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_4.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>The tracker found 48 versions. The newest can check installed apps against software compliance rules and report the result. <a href="https://github.com/call4cloud-code/deviceinventory-change-tracker/blob/main/device-inventory-26.10.17.2000-to-26.11.2.1.md" rel="noopener" target="_blank"><em>Device Inventory release notes for 26.11.2.1</em></a>.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="How_I_track_Endpoint_Privilege_Management_EPM_versions"></span>How I track Endpoint Privilege Management (EPM) versions<span class="ez-toc-section-end"></span></h2>
+<p>The clue was in <a href="https://call4cloud.nl/epm-enrollment-mmpc-mmp-c/">my EPM enrollment post</a>. The download URL in the registry had a blob.core.windows.net hostname. That made List Blobs worth a try.</p>
+<p>/epmagentpeeus/epmagentmsi/6.2303.42.1000-1/EPMAgent.msi</p>
+<p>On epmagent.manage.microsoft.com the container is epmagentpeeus and the prefix is epmagentmsi/. I got 191 entries for EPMAgent.msi, including that old version. For both agents, I can select a version and click <strong>Download</strong>. The tracker checks each MSI’s version and Microsoft signature. </p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_6" id="ezoic-pub-ad-placeholder-117"></p>
+<figure class="wp-block-image size-large wp-lightbox-container" data-wp-context='{"imageId":"6b327857b946c"}' data-wp-interactive="core/image"><img alt="" class="wp-image-26415" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on-async--click="actions.showLightbox" data-wp-on-async--load="callbacks.setButtonStyles" data-wp-on-async-window--resize="callbacks.setButtonStyles" decoding="async" src="assets/25c5e4bf3cf3b358/img_5.png"/><button aria-haspopup="dialog" aria-label="Enlarge" class="lightbox-trigger" data-wp-init="callbacks.initTriggerButton" data-wp-on-async--click="actions.showLightbox" data-wp-style--right="state.imageButtonRight" data-wp-style--top="state.imageButtonTop" type="button">
+<svg fill="none" viewbox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" fill="#fff"></path>
+</svg>
+</button></figure>
+<p>I picked the two newest installers. <a href="https://github.com/call4cloud-code/epm-change-tracker/blob/main/epm-26.11.23.2000-to-26.11.24.2000.md" rel="noopener" target="_blank"><em>EPM release notes for 26.11.24.2000</em></a>.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="How_I_use_AI_to_compare_two_versions"></span>How I use AI to compare two versions<span class="ez-toc-section-end"></span></h2>
+<p>Both EPM installers showed 11.2 MB. So what changed? I let AI compare the two packages. Here’s what I’d ask.</p>
+<p>“Compare these two MSI files and write the release notes in a single Markdown (<code>.md</code>) file for GitHub. Put the old and new version numbers at the top. Start with an executive summary. What changed? Which changes could an Intune admin notice on a Windows device? If all you found was a rebuild or a packaging change, say so. Next, give me the technical details. Compare the MSI tables, installation sequence, custom actions and files in both packages. Show me what was added, removed or changed. Include the relevant file names, versions, commands and MSI table entries so I can check your findings. If a change affects how something works, add a Mermaid flowchart showing what happens before and after the update. Show what starts the process, what gets checked, which path it takes and what happens next. Use the actual steps you can verify from the packages.”</p>
+<p>AI is pretty good at comparing stuff. Before I publish the <code>.md</code> file on GitHub, I check the findings against both installers. If I want to say an update fixed a problem, I’ll try it on a device where I can reproduce the issue.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Where_to_find_the_release_notes_on_GitHub"></span>Where to find the release notes on GitHub<span class="ez-toc-section-end"></span></h2>
+<p>I use the tracker privately. The release notes are on GitHub. Click a product for its full history or a pair of versions to see what changed.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_7" id="ezoic-pub-ad-placeholder-118"></p>
+<figure class="wp-block-table"></figure>
+<p>The first row in the <a href="https://github.com/call4cloud-code/IME-Change-Tracker#version-history" rel="noopener" target="_blank">IME version history</a> matches the two versions we found on the map.</p>
+<figure class="wp-block-image size-full"><img alt="" class="wp-image-26410" decoding="async" src="assets/25c5e4bf3cf3b358/img_6.jpg"/></figure>
+<p>Click <a href="https://github.com/call4cloud-code/IME-Change-Tracker/blob/main/release-notes/ime-1.108.101.0-to-1.109.102.0.md" rel="noopener" target="_blank"><em>View changes</em></a> to read what changed between IME 1.108 and 1.109.</p>
+<p>Want a heads-up when I publish new notes? Copy the <strong>Feed</strong> link into your Atom reader.</p>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Intune_agent_release_notes_by_version"></span>Intune agent release notes by version<span class="ez-toc-section-end"></span></h2>
+<p>Click a pair of version numbers to open the release notes. This list includes all 32 comparisons I’d published by 28 December 2026. The two baseline reports each cover a single version.</p>
+<figure class="wp-block-table"></figure>
+<figure class="wp-block-table"></figure>
+<h2 class="wp-block-heading"><span class="ez-toc-section" id="Summary"></span>Summary<span class="ez-toc-section-end"></span></h2>
+<p>If something worked yesterday and fails today, I want to know <strong>what changed on the device</strong>. You can leave every policy in Intune alone and still get an agent update overnight.</p><p data-inserter="wp-plugin" data-inserter-version="2" data-placement-location="incontent_8" id="ezoic-pub-ad-placeholder-119"></p>
+<p>I’d look up the version that worked and the one on the device now. The <a href="#ReleaseNotes">release notes</a> give me a place to start.</p>
+<p>If Company Portal still says “Downloading” after the IME update, I’d check the config file. Is it missing? Or is the old file still there? That’s the difference I wanted to see in the release notes.</p>
+</div>
+</div></div>
+</article>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intune and MCP, Part 1: Where does my data go?</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">MSEndpointMgr</span>
+    <span class="date">December 28, 2026</span>
+  </div>
+  <h1>Intune and MCP, Part 1: Where does my data go?</h1>
+  <div class="orig">Saved for offline reading · <a href="https://msendpointmgr.com/2026/12/28/intune-and-mcp-part-1-where-does-my-data-go/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="entry-content">
+<p class="wp-block-paragraph" data-block-type="core">I’ve had some time off over Christmas and I’ve been using some of my turkey digestion time to catch up on <a href="https://techcommunity.microsoft.com/blog/microsoft-entra-blog/ai-is-changing-access-see-how-microsoft-entra-helps-you-stay-ahead-/4556456" rel="noopener" target="_blank">what came out of Ignite</a>. Microsoft now has an MCP server that can read Intune, and I wanted to dig into it.</p>
+<p class="wp-block-paragraph" data-block-type="core">It’s called <strong>Microsoft MCP Server for IT Admins</strong>, and it covers Entra and Intune. Not to be confused with <strong>Work IQ MCP</strong>, which is also from Microsoft. That one lets an assistant work with somebody’s Microsoft 365 data, such as email, files and Teams. So if you want help with your inbox, that’s Work IQ.</p>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-1 wp-block-paragraph" data-block-type="core">You may also know <strong>Microsoft MCP Server for IT Admins</strong> by its old name, <strong>Microsoft MCP Server for Enterprise.</strong> That name and its /enterprise address <a href="https://learn.microsoft.com/en-us/graph/mcp-server/overview" rel="noopener" target="_blank">are deprecated</a>.</p>
+<p class="wp-block-paragraph" data-block-type="core">We’ve previously looked at <a href="https://msendpointmgr.com/2025/11/17/getting-started-with-microsoft-security-copilot-for-intune/">getting started with Security Copilot</a> and the <a href="https://msendpointmgr.com/2026/03/03/security-copilot-agents-in-the-intune-admin-center/">Security Copilot agents in Intune</a>, so this felt like the obvious next thing to poke at. My plan was a quick beginner’s guide. Grant a permission, ask a question, take a screenshot, job done. But the rabbit hole went deeper than I had anticipated. </p>
+<p class="wp-block-paragraph" data-block-type="core">That’s how this guide became four parts. This one is about where your data goes, and part two is about what the assistant can do. Part three is the guide I meant to write in the first place, and part four looks at what else you could let it read.</p>
+<ul class="wp-block-list" data-block-type="core">
+<li data-block-type="core"><strong>Intune and MCP, part 1: Where does my data go?</strong></li>
+<li data-block-type="core">Intune and MCP, part 2: What can this thing actually do?</li>
+<li data-block-type="core">Intune and MCP, part 3: Ask Intune a question, with least privilege</li>
+<li data-block-type="core">Intune and MCP, part 4: What else can Copilot see?</li>
+</ul>
+<nav class="wp-block-stackable-table-of-contents stk-block-table-of-contents stk-block stk-6014eed" data-block-id="6014eed"><p class="stk-table-of-contents__title"><strong>Table of Contents</strong></p></nav>
+<h2 class="wp-block-heading" id="what-is-mcp"><a aria-hidden="true" class="aal_anchor" href="#what-is-mcp" id="what-is-mcp"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>What is MCP?</h2>
+<p class="wp-block-paragraph" data-block-type="core">Model Context Protocol (MCP) is a standard way for an AI assistant to use tools. The model can’t reach into your tenant on its own. All it can do is ask the app you’re typing into to run a tool for it, and with Microsoft’s server those tools make Microsoft Graph calls.</p>
+<p class="wp-block-paragraph" data-block-type="core">Microsoft hosts the <strong>IT Admins</strong> server for you. It’s <a href="https://learn.microsoft.com/en-us/graph/mcp-server/overview" rel="noopener" target="_blank">free to use with no extra license</a>, which makes a nice change. No E10 (sic) SKU needed here 😉</p>
+<p class="wp-block-paragraph" data-block-type="core">Let’s say John wants to know which Windows devices haven’t synced in the last 30 days (John shows up frequently in my imaginary Contoso world). He asks in the GitHub Copilot app. The model can’t look that up by itself, so it asks the app to run a tool. I’m using the Copilot app here, but it’s much the same in VS Code, or whichever app you type into.</p>
+<p class="wp-block-paragraph" data-block-type="core">This is the journey his question takes.</p>
+<figure class="wp-block-image size-large" data-block-type="core"></figure>
+<ol class="wp-block-list" data-block-type="core">
+<li data-block-type="core">John’s question goes from the Copilot app to the AI model.</li>
+<li data-block-type="core">The model asks the Copilot app to run a tool.</li>
+<li data-block-type="core">The app calls Microsoft’s MCP server, signed in as John.</li>
+<li data-block-type="core">The server makes a Graph request, and the permission and role are checked.</li>
+<li data-block-type="core">Graph sends the device data back to the MCP server.</li>
+<li data-block-type="core">The server passes it back to the Copilot app.</li>
+<li data-block-type="core">The app sends the device data to the AI model.</li>
+<li data-block-type="core">The model writes John’s answer.</li>
+</ol>
+<p class="wp-block-paragraph" data-block-type="core">The first six hops I’m fairly-ish relaxed about. The Graph calls run <a href="https://learn.microsoft.com/en-us/graph/mcp-server/overview" rel="noopener" target="_blank">as the signed-in user</a>, so Copilot can’t fetch anything that John couldn’t already see for himself. It’s delegated access, the same as we’re used to with Graph. John’s question has already gone to the model by then though, so he should watch what he types. n short: the Graph data at rest and the MCP server itself stay inside Microsoft’s infrastructure. The new hop is hop 7, where the tool results (and the original prompt) are sent to whatever model provider is answering.</p>
+<p class="wp-block-paragraph" data-block-type="core">Hop 7 is the one that bothers me more. For the model to write John an answer, it has to be given the results. That means John’s device data has just been sent to an AI model. Relax Ben, get with the times. Yeah, I hear you. But I wanted to know which model that was, where it runs and whose terms apply. My Contoso company is rightly cautious about what company data ends up cooking the next generation of AI models.</p>
+<h2 class="wp-block-heading" id="copilot-means-it-stays-in-microsoft-right"><a aria-hidden="true" class="aal_anchor" href="#copilot-means-it-stays-in-microsoft-right" id="copilot-means-it-stays-in-microsoft-right"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Copilot means it stays in Microsoft, right?</h2>
+<figure class="wp-block-image size-large is-resized" data-block-type="core"></figure>
+<p class="wp-block-paragraph" data-block-type="core">This was my first thought. Use GitHub Copilot, pick a GPT model, everything stays inside Microsoft and we can all go home.</p>
+<p class="wp-block-paragraph" data-block-type="core">Not so fast. I’d always been told that GPT models stay inside Microsoft, so I went to check. GitHub has a page on <a href="https://docs.github.com/en/copilot/reference/ai-models/model-hosting" rel="noopener" target="_blank">where its models are hosted</a>, and for the GPT models it lists OpenAI as well as GitHub’s own Azure infrastructure. I couldn’t find anything which conclusively told me which model runs where (maybe I should try harder here).</p>
+<p class="wp-block-paragraph" data-block-type="core">I’m not an expert on how all this is hosted, and it changes often, so please don’t take my word for it. Read that page, look up the model you want to use and decide whether you’re happy with the answer. If it isn’t clear, ask GitHub or whoever looks after your contract.</p>
+<p class="wp-block-paragraph" data-block-type="core">The same goes for any other assistant. The app you type into and the model that reads your data can come from different companies, and the terms can change with the plan you’re on. Microsoft has its own pages on using <a href="https://learn.microsoft.com/en-us/copilot/implement/openai-subprocessor" rel="noopener" target="_blank">OpenAI</a> and <a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor" rel="noopener" target="_blank">Claude</a> models in its products, and they’re worth a read too.</p>
+<h2 class="wp-block-heading" id="could-my-data-train-a-model"><a aria-hidden="true" class="aal_anchor" href="#could-my-data-train-a-model" id="could-my-data-train-a-model"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Could my data train a model?</h2>
+<p class="wp-block-paragraph" data-block-type="core">For me, this is the showstopper. If John walks into a meeting with his security team and can’t answer this one, it’s going to be a short meeting. Here is where things stood when I checked:</p>
+<figure class="wp-block-table" data-block-type="core"></figure>
+<p class="has-gridlove-acc-color has-gridlove-highlight-acc-background-color has-text-color has-background has-link-color wp-elements-2 wp-block-paragraph" data-block-type="core"><strong>Note</strong> that Microsoft 365 Copilot and Copilot Studio have their own rules for Claude models, so <a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor" rel="noopener" target="_blank">check Microsoft’s page</a> if you use those. Anthropic also says <a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training" rel="noopener" target="_blank">raw content from MCP servers isn’t included</a> in what it trains on, unless it’s copied into the chat. That’s about training though, not whether the data is processed or kept.</p>
+<p class="wp-block-paragraph" data-block-type="core">So it mostly comes down to the plan. A personal subscription is fine for learning, in a test tenant full of made-up users. I wouldn’t point one at production, even with the training option switched off. Opting out changes a setting, it doesn’t give your employer a contract.</p>
+<p class="wp-block-paragraph" data-block-type="core">Watch out for retention as well. A model that doesn’t train on your data can still keep it for a while. GitHub’s <a href="https://docs.github.com/en/copilot/reference/ai-models/model-hosting" rel="noopener" target="_blank">model hosting page</a> lists some Claude models where Anthropic keeps prompts and outputs by default, so look up the exact model you’re going to use.</p>
+<p class="wp-block-paragraph" data-block-type="core">There may be a copy closer to home, too. Microsoft warns that <a href="https://learn.microsoft.com/en-us/graph/mcp-server/overview" rel="noopener" target="_blank">your AI client might store prompts and the data that comes back</a>, so the model provider’s retention policy is only half the story…what’s left behind in your user profile on disk?</p>
+<p class="wp-block-paragraph" data-block-type="core">I’m not suggesting to use A over B. I will say that before you connect corporate data to any MCP server, somebody should be able to answer these:</p>
+<ol class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Whose terms cover the assistant, and does your organisation have a contract with them?</li>
+<li data-block-type="core">Which model reads the data, who runs it, and could it change without you noticing?</li>
+<li data-block-type="core">Can prompts and results be used for training, and who controls that setting?</li>
+<li data-block-type="core">Where is it all processed and stored, and for how long?</li>
+</ol>
+<p class="wp-block-paragraph" data-block-type="core">Then check again in a few months / weeks / days / nano-seconds…because this stuff changes.</p>
+<p class="wp-block-paragraph" data-block-type="core">The EU Data Boundary picture is still moving. As of early December 2026, eligible EU and EFTA customers can choose “Models hosted within the EU” for Claude Opus 5.5 and Claude Sonnet 5.5 in Microsoft Copilot. Other Claude models are not yet covered. Even with the EU option selected, you also have to turn off flex routing if you want all processing to stay inside the boundary. Copilot Studio is less clear than the main Copilot experiences, so check the <a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor" rel="noopener" target="_blank">current Microsoft subprocessor documentation </a>before relying on it.</p>
+<h2 class="wp-block-heading" id="so-which-model-do-i-pick"><a aria-hidden="true" class="aal_anchor" href="#so-which-model-do-i-pick" id="so-which-model-do-i-pick"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a><strong>So which model do I pick?</strong></h2>
+<p class="wp-block-paragraph" data-block-type="core">I’m not going to name one, but this is how I’d choose:</p>
+<ol class="wp-block-list" data-block-type="core">
+<li data-block-type="core">Start with a business plan, not a personal one.</li>
+<li data-block-type="core">Find the model on <a href="https://docs.github.com/en/copilot/reference/ai-models/model-hosting" rel="noopener" target="_blank">GitHub’s hosting page</a>. Check who hosts it and whether prompts are kept.</li>
+<li data-block-type="core">Pick that model by name and don’t leave it on automatic.</li>
+<li data-block-type="core">If the page doesn’t answer your question, pick another model or ask GitHub.</li>
+<li data-block-type="core">Get your security team to agree before it goes near production.</li>
+</ol>
+<h2 class="wp-block-heading" id="a-word-on-gdpr"><a aria-hidden="true" class="aal_anchor" href="#a-word-on-gdpr" id="a-word-on-gdpr"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>A word on GDPR</h2>
+<p class="wp-block-paragraph" data-block-type="core">If, like me, the term “GDPR” is often thrown your way like a spear at a buffalo, this bit’s for you. I’m not a lawyer, so take this to your data protection officer as a set of questions and not as legal advice.</p>
+<p class="wp-block-paragraph" data-block-type="core">Is Intune data even personal data? Yes, potentially. A device record can hold a name and an email address, and GDPR covers <a href="https://gdpr-info.eu/art-4-gdpr/" rel="noopener" target="_blank">anything relating to a person who can be identified, directly or indirectly</a>. That means you need <a href="https://gdpr-info.eu/art-28-gdpr/" rel="noopener" target="_blank">a binding contract</a> with whoever processes it for you, which is another reason the business column in that table matters. You also need <a href="https://gdpr-info.eu/art-6-gdpr/" rel="noopener" target="_blank">a lawful basis</a> for putting it through an AI model, and the reason you collected the data in the first place may not stretch that far. And if John only wants to know how many devices haven’t synced, does the model really need every device record?</p>
+<p class="wp-block-paragraph" data-block-type="core">Then there’s location. Sending personal data outside the EEA has to meet <a href="https://gdpr-info.eu/art-44-gdpr/" rel="noopener" target="_blank">GDPR’s transfer rules</a>. GitHub Enterprise Cloud with data residency has <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency" rel="noopener" target="_blank">a policy to restrict Copilot to compliant models</a>, but it’s off by default. Anthropic says data from its business products is <a href="https://privacy.claude.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers" rel="noopener" target="_blank">stored in the US, and by default may be routed through the US, Europe, Asia and Australia</a>.</p>
+<p class="wp-block-paragraph" data-block-type="core">Don’t forget about employees either. Device records are usually records about your own staff, and <a href="https://gdpr-info.eu/art-88-gdpr/" rel="noopener" target="_blank">countries can add their own rules for employee data</a>. In Germany, for example, works councils have <a href="https://apps.eurofound.europa.eu/legislationdb/employee-monitoring-and-surveillance/germany" rel="noopener" target="_blank">a say over technology that can monitor staff</a>. So John may need to buy HR a coffee and cake. While he’s there, he should ask whether an <a href="https://gdpr-info.eu/art-35-gdpr/" rel="noopener" target="_blank">impact assessment</a> is needed before going anywhere near production.</p>
+<h2 class="wp-block-heading" id="final-thoughts"><a aria-hidden="true" class="aal_anchor" href="#final-thoughts" id="final-thoughts"><svg aria-hidden="true" class="aal_svg" version="1.1" viewbox="0 0 16 16"><path d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z" fill-rule="evenodd"></path></svg></a>Final thoughts</h2>
+<p class="wp-block-paragraph" data-block-type="core">So does John even need an MCP server? Should he just learn Graph? Absolutely, he should learn Graph. If he can’t read the query, he can’t tell whether the answer is right. But MCP is interesting, and I like to keep up with what Microsoft is doing.</p>
+<p class="wp-block-paragraph" data-block-type="core">It gets more interesting when nobody’s watching. Microsoft is planning <a href="https://entra.news/p/microsofts-mcp-server-for-it-admins" rel="noopener" target="_blank">an option to turn off the confirmation prompt</a> for specific operations, so that agents can run on their own. Then the question isn’t only where the data goes, it’s how much an agent should be doing in Graph at all.</p>
+<p class="wp-block-paragraph" data-block-type="core">I’m OK with read. I’m not ready to let it write, even with step-up authorization and elicitation in the way (more on both in part two). Intune is read-only through this server for now, but Entra isn’t.</p>
+<p class="wp-block-paragraph" data-block-type="core">For now I’m sticking to a test tenant with made-up users, and a model where I can find out who’s running it. Production can wait until there’s a business plan and somebody whose job it is has read the terms. If you take one thing from this to your security team, make it those four questions about terms, models, training and storage.</p>
+<p class="wp-block-paragraph" data-block-type="core">That’s where the data goes. In part two I’ll look at what the agent can do once it’s connected, and who gets to stop it. In part three we’ll build it, and in part four we’ll see what else it could read.</p>
+<p class="wp-block-paragraph" data-block-type="core">Happy Prompting!</p>
+<p class="post-views content-post post-27318 entry-meta pvc-container pvc-views load-static" data-pvc-id="27318" data-pvc-metric="views" data-pvc-period="total" data-pvc-server-formatted="true" data-pvc-type="post"><span aria-hidden="true" class="pvc-icon"></span> <span class="post-views-label pvc-label">Views:</span> <span class="post-views-count pvc-count">17</span></p>
+</div>
+</div></div>
+</article>
+</body>
+</html>
