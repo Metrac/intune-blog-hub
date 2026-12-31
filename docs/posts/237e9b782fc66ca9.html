@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Copilot or Microsoft Perception? When I use each</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 30, 2026</span>
+  </div>
+  <h1>Security Copilot or Microsoft Perception? When I use each</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/security-copilot-vs-microsoft-perception/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">I can ask Copilot to summarize a Defender incident and give Perception the very same incident to investigate. What do I get from each?</p><p>A phishing email was sent to 50 users. How many of them were affected? All 50? The three who actually received the email in their inbox? Or the one who clicked the link?</p>
+<p>If you open the <a href="https://security.microsoft.com/">Microsoft Defender portal</a>, you will find <strong>Security Copilot</strong> and <strong>Perception</strong>. You can ask both a question and you will find agents in both. So what is the difference?</p>
+<figure class="portal-pair narrow" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Both entries in the same Defender portal.</span></figcaption></figure>
+<p>I use <strong>Security Copilot</strong> to get an overview of the incident and ask follow-up questions. With <strong>Perception</strong> I can have an agent investigate it. I can use the very same incident ID for both.</p>
+<p>Do I need both? Let me show you what I would do with the email.</p>
+<p class="preserved-content"><span id="1-what-is-the-difference-between-security-copilot-and-microsoft-perception"></span></p>
+<h2 id="what-is-microsoft-security-copilot">What is Microsoft Security Copilot?</h2>
+<p>Security Copilot is an AI assistant for security and IT admins. What I like about it is the integration into the products I already use. In Defender I can ask a question about the incident I have open. In Intune I can do the same for a device or a policy.</p>
+<p>You can also open the <a href="https://securitycopilot.microsoft.com/">Security Copilot portal</a> and select the data sources under <strong>Sources</strong>. If I use the Intune plugin, for example, my Intune permissions and scope tags still apply.</p>
+<p>Open the incident under <strong>Incidents</strong> in Defender. Depending on your settings, you will see the <strong>Incident summary</strong> in the <strong>Tasks</strong> pane or you can select <strong>Generate summary</strong>.</p>
+<figure class="portal-pair" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Open the three dots on the summary card to continue in Security Copilot. <small>Used with permission from Microsoft.</small></span></figcaption></figure>
+<p>Select <strong>See prompts</strong> for suggested follow-up questions. In our case I would select <strong>Open in Security Copilot</strong> and ask the following question.</p>
+<blockquote>
+<p>Who received the email? For which users do you have evidence of a URL click? List the time, the Safe Links action and the related alert for each user.</p>
+</blockquote>
+<p>Why do I ask about delivery? Have a look at <strong>Original delivery location</strong> and <strong>Latest delivery location</strong> in Explorer in Defender. An email that is now in quarantine could have been in the userâs inbox earlier.</p>
+<p>In our example, 47 of the 50 messages were blocked before delivery. For the other three I would open <strong>URL clicks</strong> and check whether Safe Links allowed or blocked a click.</p>
+<p>For one of the three users I find both a click and a suspicious sign-in. <strong>Are they related?</strong></p>
+<p class="preserved-content"><span id="3-which-playbook-should-i-use-in-microsoft-perception"></span></p>
+<h2 id="what-is-microsoft-perception">What is Microsoft Perception?</h2>
+<p>Perception brings together specialized security agents in Defender. You select a task and, in our case, provide the incident ID. The agent investigates the related alerts and events and writes a report with its verdict, the supporting evidence and recommended actions.</p>
+<figure class="portal-pair" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>You can start work from Agents or Playbooks. Open Sessions to find a particular run.</span></figcaption></figure>
+<ul>
+<li>Under <strong>Agents</strong> you will find the individual agents. The <strong>Attack Investigation Agent</strong>, for example, can investigate our incident.</li>
+<li>A <strong>playbook</strong> defines the agents and inputs for a task. <strong>Investigate attack</strong> uses one agent. <strong>Protect against a threat</strong> uses several.</li>
+<li>A <strong>session</strong> is one run with its own inputs and results.</li>
+</ul>
+<h3 id="how-to-investigate-the-same-incident">How to investigate the same incident</h3>
+<ol>
+<li>Copy the <strong>Incident ID</strong> in Defender. For your first test I would take an incident you have already investigated. The agent supports incidents and alerts up to 30 days old.</li>
+<li>In Perception open <strong>Playbooks</strong>, <strong>Investigate attack</strong>, <strong>New session</strong>. Enter the incident ID and check the selection under <strong>Agents</strong>.</li>
+<li>Select <strong>Start session</strong> to start the billable investigation. Open the run under <strong>Sessions</strong>. You will find your ID under <strong>Inputs</strong> and the individual steps under <strong>Progress</strong>.</li>
+<li>Open the investigation report under <strong>Artifacts</strong>. You can also download the Markdown file.</li>
+</ol>
+<p>Now put the Copilot summary and the investigation report side by side. You might see the same users and the same sequence of events in both. So what did I gain from running the investigation?</p>
+<p>In the report I can go from the verdict to the timeline and down to <strong>Evidence and related alerts</strong>. This is where I compare the two events for the same account.</p>
+<p>Letâs say the successful sign-in was at <strong>09:14</strong> and the first recorded click at <strong>09:24</strong>, both in UTC. The sign-in happened ten minutes <strong>before</strong> the click. We can rule out this click as the cause of that sign-in. I would now check what happened to the account <strong>before 09:14</strong>.</p>
+<p class="preserved-content"><span id="does-microsoft-perception-replace-security-copilot"></span><span id="how-can-i-reuse-my-questions-for-the-next-ticket"></span></p>
+<h2 id="where-do-security-copilot-and-perception-overlap">Where do Security Copilot and Perception overlap?</h2>
+<p>You can use the <strong>Phishing Triage Agent</strong> in Security Copilot to assess an email reported by a user. Perception has a <strong>Triage alert</strong> playbook for supported alerts. I would pick one of these for the initial assessment. When I want to investigate how the alerts in the incident fit together, I choose <strong>Investigate attack</strong>.</p>
+<p>Try the following. In Defender open <strong>Perception</strong>, <strong>New Chat</strong> and replace the placeholder with your incident ID.</p>
+<blockquote>
+<p>Investigate incident [Incident ID]. Which other accounts and devices are affected?</p>
+</blockquote>
+<p>There is no switch between Copilot and Perception in this chat. Have a look at the playbook card it suggests. <strong>Input selected</strong> shows the incident it picked. You start a separate Perception session when you select <strong>Run playbook</strong>.</p>
+<p><strong>What about promptbooks?</strong> In Security Copilot I can select my questions, click <strong>Create promptbook</strong> and replace a fixed device ID with <code>&lt;DeviceId&gt;</code>. Next time I only have to enter the ID. In Perception I select an existing playbook with a predefined set of agents and inputs.</p>
+<p class="preserved-content"><span id="a-colleague-has-sent-me-a-specific-advisory"></span></p>
+<h2 id="what-does-a-phishing-email-have-to-do-with-my-intune-policies">What does a phishing email have to do with my Intune policies?</h2>
+<p>This is the part I find interesting as an Intune admin. Letâs assume you have a threat intelligence article on a phishing campaign. What would you change first in your environment?</p>
+<figure class="portal-pair center" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Open Protect against a threat under Playbooks. Check Required inputs before you start.</span></figcaption></figure>
+<p>Select <strong>New session</strong> and choose the threat intelligence article. The agents analyze the article, check for potential attack paths, prioritize changes and suggest ways to detect the activity.</p>
+<p>Have a look at the output of the <strong>Posture Prioritization Agent</strong> for Storm-3202.</p>
+<figure class="portal-pair" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Look at Why Prioritized and TI Relevance in the first two rows. Click the screenshot to enlarge it. <small>Used with permission from Microsoft.</small></span></figcaption></figure>
+<p><strong>Five endpoints come before 35 Azure Key Vaults.</strong> Why? This campaign relies on getting a user to open a phishing site. The five devices lack a control that can block that connection. That gives me a chance to stop the attack early. The recommendation for the Key Vaults concerns private network access.</p>
+<p><strong>Does this mean the five devices were attacked?</strong> The list shows a gap in our protection. If I want to look for evidence of a supported campaign in my environment, I would use <strong>Hunt threat activity</strong>.</p>
+<p>Now count the device names under <strong>Critical Assets</strong>. Two. I am still missing three for my deployment. The column only lists examples. I open the recommendation in Defender to get the current list of affected devices.</p>
+<p class="preserved-content"><span id="i-have-a-long-list-of-outstanding-updates"></span><span id="we-have-agreed-on-a-priority-what-do-we-do-next"></span><span id="5-does-the-task-appear-in-intune-automatically"></span><span id="my-colleague-has-created-a-security-task"></span><span id="i-have-a-suggestion-under-agents"></span><span id="all-i-have-is-a-perception-session"></span></p>
+<h3 id="which-playbook-can-i-use-without-a-threat-intelligence-article">Which playbook can I use without a threat intelligence article?</h3>
+<figure class="portal-pair center" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Plan for posture remediation ranks the existing recommendations. You can run it without an additional input.</span></figcaption></figure>
+<p>If I have already selected the recommendations, I can use <strong>Reduce exposures risk</strong> to plan the next steps. The <strong>Risk Reduction Agent</strong> is in preview. It requests approval before applying supported changes.</p>
+<figure class="portal-pair center" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Here you provide the recommendations you have selected.</span></figcaption></figure>
+<p class="preserved-content"><span id="2-how-do-i-use-security-copilot-for-one-pc"></span><span id="6-why-does-intune-say-installed-while-defender-still-finds-the-old-version"></span><span id="how-can-i-reproduce-this-with-powershell"></span><span id="reader-case"></span></p>
+<h2 id="how-do-i-check-the-recommendation-in-intune">How do I check the recommendation in Intune?</h2>
+<p>Why is <strong>Network Protection</strong> missing on one of the five devices? I have already deployed the policy. This is where I would go back to Security Copilot.</p>
+<ol>
+<li>In the <a href="https://intune.microsoft.com/">Intune admin center</a>, open <strong>Devices</strong>, <strong>All devices</strong> and select <strong>Copilot</strong>.</li>
+<li>Enter <code>compare</code> and select <strong>Compare two Intune devices</strong>. As the second device, take a Windows device from the same rollout where the setting works. I use the two Intune device IDs.</li>
+<li>Select the <strong>Comparison type</strong> and click <strong>Submit</strong>.</li>
+</ol>
+<figure class="portal-pair" data-astro-cid-pte7m742=""><figcaption data-astro-cid-pte7m742=""><span>Enter the affected device and the device you want to compare it with. <small>Used with permission from Microsoft.</small></span></figcaption></figure>
+<p>Next I open each device and use <code>show policies</code> to list the assigned configuration profiles. If one device is missing the profile, I check group membership, exclusions and assignment filters. If both have it, I look at the status of the individual setting.</p>
+<p>Under <strong>Endpoint security</strong>, <strong>Antivirus</strong> I open my <strong>Microsoft Defender Antivirus</strong> profile. What did I select for <strong>Enable network protection</strong>? With <strong>Enabled (audit mode)</strong> Intune can successfully apply the policy and the device can still allow the connection.</p>
+<p>On the client open Event Viewer and go to <strong>Applications and Services Logs</strong>, <strong>Microsoft</strong>, <strong>Windows</strong>, <strong>Windows Defender</strong>, <strong>Operational</strong>. Event ID <strong>1125</strong> means Network Protection audited the connection. With <strong>1126</strong> it blocked the connection.</p>
+<p>For the pilot I check which applications would be affected in audit mode. Before moving to block mode I also verify that Defender Antivirus is in active mode and real-time protection is on.</p>
+<p class="preserved-content"><span id="4-who-can-run-a-playbook-and-who-can-approve-the-update"></span><span id="7-does-microsoft-365-e5-include-perception-and-how-much-does-security-copilot-cost"></span><span id="scu-help"></span></p>
+<h2 id="is-perception-included-in-microsoft-365-e5">Is Perception included in Microsoft 365 E5?</h2>
+<p>For <strong>Security Copilot</strong> I first check which capacity is available in our workspace. Eligible Microsoft 365 E5 or E7 subscriptions include an allowance once provisioned. The Intune plugin also needs to be enabled for my device comparison.</p>
+<p>To get started with <strong>Perception</strong> you need at least one supported Defender P2 workload. You might already have it through E5. Perception runs are billed separately through <strong>Pay as you go</strong>. Your included Copilot capacity does not cover them. Direct questions in Perception chat do not consume Security Compute Units. Starting the suggested playbook does.</p>
+<p>Each agent has its own requirements. For <strong>Investigate attack</strong> you need Microsoft 365 E5, Defender XDR and onboarding to the Defender data lake and unified security experience. If you use device groups in Defender for Endpoint, check the <strong>agent identityâs</strong> access to the relevant groups. Your own access to the device only covers you.</p>
+<p><strong>Would I use both?</strong> If you ask me why the setting is missing on the fifth PC, I would stay in Intune and use Security Copilot. If you ask me how I came up with these five devices in the first place, I would show you the first row in Perception.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>

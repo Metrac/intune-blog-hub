@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to list the MCP tools in a Microsoft Foundry toolbox</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1b2430; --muted: #5d6b7d;
+    --border: #e2e8f0; --accent: #0b6efd; --accent-soft: #e7f0ff;
+    --official: #0b6efd; --community: #2fa37a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #19212c; --text: #e6edf5; --muted: #93a1b3;
+      --border: #2a3543; --accent: #4d97ff; --accent-soft: #1b2a40;
+      --official: #4d97ff; --community: #43c39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .bar {
+    position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+  .bar a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; }
+  article { max-width: 760px; margin: 26px auto 80px; padding: 0 22px; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.official { color: var(--official); }
+  .badge.community { color: var(--community); }
+  .date { color: var(--muted); font-size: 13px; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 4px 0 14px; }
+  .orig { font-size: 13px; }
+  .orig a { color: var(--accent); }
+  .content { margin-top: 22px; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 16px 0; }
+  .content pre {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; font-size: 13.5px;
+  }
+  .content code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .content :not(pre) > code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .content a { color: var(--accent); }
+  .content blockquote {
+    margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--border); color: var(--muted);
+  }
+  .content table { border-collapse: collapse; max-width: 100%; overflow-x: auto; display: block; }
+  .content th, .content td { border: 1px solid var(--border); padding: 6px 10px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Back to Intune Blog Hub</a></div>
+<article>
+  <div class="meta">
+    <span class="badge community">Jannik Reinhard</span>
+    <span class="date">December 31, 2026</span>
+  </div>
+  <h1>How to list the MCP tools in a Microsoft Foundry toolbox</h1>
+  <div class="orig">Saved for offline reading · <a href="https://jannikreinhard.com/microsoft-foundry-toolbox-mcp-tools-list/" target="_blank" rel="noopener">Open original ↗</a></div>
+  <hr>
+  <div class="content"><div><div class="prose" data-article-body=""><p class="standfirst">The toolbox shows one connection. How many tools can a client actually see? Inspect tools/list, check the approval setting and compare two tool lists.</p><p>If you open my toolbox in Microsoft Foundry youâll see <strong>Included (1)</strong>. Connect an MCP client to the toolbox and you may get two tools back. Neither of them has Microsoft Learn in its name.</p>
+<p>Iâll show you where those numbers come from using my <code>MSLearn</code> toolbox. Weâll then compare two lists of tools with Python. Thereâs one change Iâm particularly interested in. The tool still has the same name after an update but your application now sends the wrong parameter.</p>
+<p>In your project open <strong>Tools</strong> and select <strong>Toolboxes</strong>. I filtered the list for <code>MSLearn</code>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: Tools lists MSLearn version 1 and a Get code button for the endpoint and samples." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="Tools lists MSLearn version 1 and a Get code button for the endpoint and samples." decoding="async" fetchpriority="auto" src="assets/6610d747c85da25b/img_0.webp"/></button><dialog aria-label="Tools lists MSLearn version 1 and a Get code button for the endpoint and samples." class="jr-image-viewer" data-astro-cid-6xrz5jv3=""></dialog></figure>
+<p>In the <strong>Version</strong> column you can see a 1. Click on <strong>Get code</strong> to see the endpoint and samples. Have a look at the part after the project name. For the first version of my toolbox it follows this <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox">version-specific MCP endpoint format</a>.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>/toolboxes/MSLearn/versions/1/mcp?api-version=v1</span></span></code></pre>
+<p>Leave out <code>/versions/1</code> and youâll get the default version. Once someone changes the default this can be a different version from the one you have open in the portal. To compare it with version 2 youâd change the number after <code>versions</code>. The <code>v1</code> at the end is the API version. Iâd also make a note of the identity used for each test. My developer account and the identity of the agent can have different permissions.</p>
+<h2 id="2-open-the-entry-under-included">2. Open the entry under Included</h2>
+<p>I have one connection in my toolbox called <code>MicrosoftLearnMCPserver</code>. Just below the connection you can see that <strong>Tool search</strong> is enabled.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The MSLearn toolbox includes MicrosoftLearnMCPserver and has Tool search enabled." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The MSLearn toolbox includes MicrosoftLearnMCPserver and has Tool search enabled." decoding="async" fetchpriority="auto" src="assets/6610d747c85da25b/img_1.webp"/></button><dialog aria-label="The MSLearn toolbox includes MicrosoftLearnMCPserver and has Tool search enabled." class="jr-image-viewer" data-astro-cid-6xrz5jv3=""></dialog></figure>
+<p>This is the setting I would check first if I canât find a tool. With <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/tool-search">tool search enabled in Foundry</a> these two names can appear in the initial response.</p>
+<table class="jr-table" data-columns="2" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Name</th>
+<th role="columnheader" scope="col">What the agent uses it for</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-column="Name" role="cell"><code>tool_search</code></td>
+<td data-column="What the agent uses it for" role="cell">Find a suitable function, for example to search the Microsoft documentation</td>
+</tr>
+<tr role="row">
+<td data-column="Name" role="cell"><code>call_tool</code></td>
+<td data-column="What the agent uses it for" role="cell">Call a function it found with the required parameters</td>
+</tr>
+</tbody>
+</table>
+<p>You can also see pinned tools in the initial list. If the search function you expected is missing, check the Tool search setting and the toolbox version. In my example <code>Included (1)</code> counts the single MCP server I added. You canât tell how many functions are available behind the connection from that number.</p>
+<p>Iâve already covered <a href="/foundry-tool-search-mcp-context/">how much space tool descriptions take up in the model context</a>. For this post I want to see the list the client gets when it connects.</p>
+<h2 id="3-check-the-approval-setting-on-the-mcp-connection">3. Check the approval setting on the MCP connection</h2>
+<p>Click on the connection. In my screenshot <strong>Allowed MicrosoftLearnMCPserver tools</strong> is blank. Under <strong>Ask before running tools</strong> you can see <strong>Never auto-approve tools</strong>.</p>
+<figure class="zoom-image" data-astro-cid-6xrz5jv3=""><button aria-label="Enlarge image: The allowed tools field is blank and Ask before running tools reads Never auto-approve tools." data-astro-cid-6xrz5jv3="" data-image-zoom="" type="button"><img alt="The allowed tools field is blank and Ask before running tools reads Never auto-approve tools." decoding="async" fetchpriority="auto" src="assets/6610d747c85da25b/img_2.webp"/></button><dialog aria-label="The allowed tools field is blank and Ask before running tools reads Never auto-approve tools." class="jr-image-viewer" data-astro-cid-6xrz5jv3=""></dialog></figure>
+<p>Which functions should the toolbox expose? When should someone have to confirm a call? Those are separate settings. I wouldnât use an empty field as proof of the effective permissions. Iâll leave the settings as they are for this check. You can also see a note at the top about other agents using the same project connection.</p>
+<p>You can retrieve the definitions with <a href="https://modelcontextprotocol.io/specification/latest/server/tools"><code>tools/list</code> in the MCP specification</a>. We wonât execute any of these functions during the comparison.</p>
+<h2 id="4-find-the-parameter-that-changed">4. Find the parameter that changed</h2>
+<p>Extract the download and run this command in the folder using Python 3.11 or later. You can use <code>py -3</code> with the Python launcher on Windows.</p>
+<pre class="astro-code github-dark" data-language="bash" tabindex="0"><code><span class="line"><span>python3</span><span> list_toolbox.py</span><span> compare</span><span> before.json</span><span> after.json</span></span></code></pre>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>added get_warranty</span></span>
+<span class="line"><span>removed get_location</span></span>
+<span class="line"><span>changed look_up_device</span></span></code></pre>
+<p>Open both files in VS Code. In the first file look for <code>look_up_device</code> and check the parameter under <code>inputSchema</code>. Youâll find <code>name</code>. In the second file the tool expects <code>serialNumber</code>. If, like me, you start by comparing the names of the tools youâll miss this change.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>def</span><span> tool_index</span><span>(tools):</span></span>
+<span class="line"><span>    result </span><span>=</span><span> {}</span></span>
+<span class="line"><span>    for</span><span> tool </span><span>in</span><span> tools:</span></span>
+<span class="line"><span>        name </span><span>=</span><span> tool.get(</span><span>"name"</span><span>)</span></span>
+<span class="line"><span>        if</span><span> not</span><span> isinstance</span><span>(name, </span><span>str</span><span>) </span><span>or</span><span> not</span><span> name.strip() </span><span>or</span><span> name </span><span>in</span><span> result:</span></span>
+<span class="line"><span>            raise</span><span> ValueError</span><span>(</span><span>f</span><span>"Missing or duplicate name: </span><span>{</span><span>name</span><span>!r</span><span>}</span><span>"</span><span>)</span></span>
+<span class="line"><span>        result[name] </span><span>=</span><span> {key: tool.get(key) </span><span>for</span><span> key </span><span>in</span><span> (</span><span>"description"</span><span>, </span><span>"inputSchema"</span><span>, </span><span>"outputSchema"</span><span>)}</span></span>
+<span class="line"><span>    return</span><span> result</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span>def</span><span> compare</span><span>(before, after):</span></span>
+<span class="line"><span>    left </span><span>=</span><span> tool_index(before)</span></span>
+<span class="line"><span>    right </span><span>=</span><span> tool_index(after)</span></span>
+<span class="line"><span>    return</span><span> {</span></span>
+<span class="line"><span>        "added"</span><span>: </span><span>sorted</span><span>(right.keys() </span><span>-</span><span> left.keys()),</span></span>
+<span class="line"><span>        "removed"</span><span>: </span><span>sorted</span><span>(left.keys() </span><span>-</span><span> right.keys()),</span></span>
+<span class="line"><span>        "changed"</span><span>: </span><span>sorted</span><span>(name </span><span>for</span><span> name </span><span>in</span><span> left.keys() </span><span>&amp;</span><span> right.keys() </span><span>if</span><span> left[name] </span><span>!=</span><span> right[name]),</span></span>
+<span class="line"><span>    }</span></span></code></pre>
+<p>I compare the description and the input and output schemas. A change to the description alone can put a tool under <code>changed</code>. Open the diff to see whether you need to adjust the call in your code. Try <code>python3 list_toolbox.py compare before.json before.json</code> as a quick check. You should now see a dash on each line.</p>
+<p>This step is optional. Youâll need the Azure CLI, access to the project and the version-specific endpoint from step 1. The script expects the endpoint format shown here for the Azure public cloud. Check the hostname against Get code before entering your values.</p>
+<p>The following commands are for PowerShell on Windows. Replace <code>ACCOUNT</code>, <code>PROJECT</code>, the toolbox name and the version with your own values. For <code>ACCOUNT</code> use just the part before <code>.services.ai.azure.com</code>.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>py </span><span>-3</span><span> -</span><span>m venv .venv</span></span>
+<span class="line"><span>$python </span><span>=</span><span> ".\.venv\Scripts\python.exe"</span></span>
+<span class="line"><span>&amp;</span><span> $python </span><span>-</span><span>m pip install </span><span>-</span><span>r requirements.txt</span></span>
+<span class="line"><span>&amp;</span><span> $python mock_mcp.py</span></span>
+<span class="line"><span>az login</span></span>
+<span class="line"><span>az account show </span><span>--</span><span>query </span><span>"{tenant:tenantId, subscription:name}"</span></span>
+<span class="line"><span>&amp;</span><span> $python list_toolbox.py snapshot ACCOUNT PROJECT MSLearn </span><span>1</span><span> my</span><span>-</span><span>v1.json</span></span></code></pre>
+<p>Before you even sign in, <code>mock_mcp.py</code> checks whether the script follows the cursor to the second page of results using local data. When you run the snapshot command, the script uses <code>AzureCliCredential</code> to get a token for <code>https://ai.azure.com/.default</code>. It opens the MCP session, calls <code>initialize</code> and reads the list one page at a time.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>async</span><span> def</span><span> list_all</span><span>(session):</span></span>
+<span class="line"><span>    tools </span><span>=</span><span> []</span></span>
+<span class="line"><span>    cursor </span><span>=</span><span> None</span></span>
+<span class="line"><span>    seen </span><span>=</span><span> set</span><span>()</span></span>
+<span class="line"><span>    for</span><span> _ </span><span>in</span><span> range</span><span>(</span><span>100</span><span>):</span></span>
+<span class="line"><span>        page </span><span>=</span><span> await</span><span> session.list_tools(</span><span>cursor</span><span>=</span><span>cursor)</span></span>
+<span class="line"><span>        tools.extend(item.model_dump(</span><span>mode</span><span>=</span><span>"json"</span><span>, </span><span>by_alias</span><span>=</span><span>True</span><span>, </span><span>exclude_none</span><span>=</span><span>True</span><span>) </span><span>for</span><span> item </span><span>in</span><span> page.tools)</span></span>
+<span class="line"><span>        cursor </span><span>=</span><span> page.nextCursor</span></span>
+<span class="line"><span>        if</span><span> not</span><span> cursor:</span></span>
+<span class="line"><span>            tool_index(tools)</span></span>
+<span class="line"><span>            return</span><span> sorted</span><span>(tools, </span><span>key</span><span>=lambda</span><span> tool: tool[</span><span>"name"</span><span>])</span></span>
+<span class="line"><span>        if</span><span> cursor </span><span>in</span><span> seen:</span></span>
+<span class="line"><span>            raise</span><span> ValueError</span><span>(</span><span>"Repeated cursor. No snapshot saved."</span><span>)</span></span>
+<span class="line"><span>        seen.add(cursor)</span></span>
+<span class="line"><span>    raise</span><span> ValueError</span><span>(</span><span>"Unexpected pagination. No snapshot saved."</span><span>)</span></span></code></pre>
+<p>If you have a second version in your project save it to a new file and compare the two.</p>
+<pre class="astro-code github-dark" data-language="powershell" tabindex="0"><code><span class="line"><span>&amp;</span><span> $python list_toolbox.py snapshot ACCOUNT PROJECT MSLearn </span><span>2</span><span> my</span><span>-</span><span>v2.json</span></span>
+<span class="line"><span>&amp;</span><span> $python list_toolbox.py compare my</span><span>-</span><span>v1.json my</span><span>-</span><span>v2.json</span></span></code></pre>
+<p>The files can contain internal names, descriptions and parameters. Iâd only share the relevant part when opening a support case. Youâll need to verify the live result using your project permissions. I tested the comparison, pagination and a repeated cursor locally.</p>
+<h2 id="6-would-the-call-in-your-application-still-work">6. Would the call in your application still work?</h2>
+<p>My script used to pass <code>PC-012</code> as the <code>name</code>. How can I catch the missing parameter before I deploy the app? Have a look at <code>required.py</code> in the download. For both files I read the required fields for <code>look_up_device</code> and remove the keys my application already supplies.</p>
+<pre class="astro-code github-dark" data-language="python" tabindex="0"><code><span class="line"><span>import</span><span> json</span></span>
+<span class="line"><span>from</span><span> pathlib </span><span>import</span><span> Path</span></span>
+<span class="line"><span>from</span><span> list_toolbox </span><span>import</span><span> tool_index</span></span>
+<span class="line"></span>
+<span class="line"><span>arguments </span><span>=</span><span> {</span><span>"name"</span><span>: </span><span>"PC-012"</span><span>}</span></span>
+<span class="line"><span>for</span><span> filename </span><span>in</span><span> (</span><span>"before.json"</span><span>, </span><span>"after.json"</span><span>):</span></span>
+<span class="line"><span>    tools </span><span>=</span><span> json.loads(Path(filename).read_text(</span><span>encoding</span><span>=</span><span>"utf-8"</span><span>))</span></span>
+<span class="line"><span>    schema </span><span>=</span><span> tool_index(tools)[</span><span>"look_up_device"</span><span>][</span><span>"inputSchema"</span><span>]</span></span>
+<span class="line"><span>    missing </span><span>=</span><span> sorted</span><span>(</span><span>set</span><span>(schema.get(</span><span>"required"</span><span>, [])) </span><span>-</span><span> arguments.keys())</span></span>
+<span class="line"><span>    print</span><span>(filename, </span><span>"missing:"</span><span>, </span><span>", "</span><span>.join(missing) </span><span>or</span><span> "-"</span><span>)</span></span></code></pre>
+<p>Run <code>python3 required.py</code> in the extracted folder. You can skip step 5 for this test. You donât need an Azure login.</p>
+<pre class="astro-code github-dark" data-language="text" tabindex="0"><code><span class="line"><span>before.json missing: -</span></span>
+<span class="line"><span>after.json missing: serialNumber</span></span></code></pre>
+<p>Change the key from <code>name</code> to <code>serialNumber</code>. Both lines change. The new schema now gets its required field and the old one is missing <code>name</code>. Is <code>PC-012</code> a serial number now? All I did was rename the parameter. Iâm still passing the computer name.</p>
+<p>This little check only covers the fields listed under <code>required</code> at the top level. For full validation youâd also need to check the types and any other constraints in the JSON schema. To find out whether your application passes the correct serial number, use a test device where you know both values.</p>
+<p>Once <code>tools/list</code> works you know which definitions the client sees. To check whether the agent can find the right function, call it and use the result, run an approved test question and open the trace for that request. You can find an example of a task like this in my post about <a href="/foundry-voice-agent-microsoft-learn-video/">building a voice agent with Microsoft Learn</a>.</p>
+<p>Iâd add the check for <code>name</code> and <code>serialNumber</code> to the application tests before the next update. Iâd prefer to find out during the build and save my colleague at the service desk the trouble of sending me a screenshot of an empty device search.</p>
+<p><em>Stay healthy, Cheers<br/>
+Jannik</em></p></div></div></div>
+</article>
+</body>
+</html>
